@@ -13,7 +13,7 @@ import type { Marker, ScreenThreat } from '../../render/scene';
 import { clock, END_TEXT } from '../screens/labels';
 import type { MissionData } from '../../core/types';
 import { desktopPanels, enemyLineY, FIRST_BASELINE_PX, missionLineY, pauseLayout, ROW_PX, touchHud, touchPanels, type PauseLayout } from './layout';
-import { COLOR, corners, icon, panel, segmentBar, shieldCells, slantBar } from './theme';
+import { COLOR, corners, icon, panel, segmentBar, shieldCells, slantBar, fontFor } from './theme';
 
 const HELP = [
   'WASD 移動  Space / C 升降  滑鼠 視角  左 Shift Boost  X 急停  F 閃避',
@@ -53,6 +53,7 @@ const NOTICE_SEC = 1.5;
 
 export interface Markers {
   zone?: Marker | null;
+  recon?: Marker | null;
   lock: Marker | null;
   lead: Marker | null;
   cores: readonly Marker[];
@@ -105,7 +106,7 @@ export class Hud {
     maxWidth?: number,
   ): void {
     const c = this.ctx;
-    c.font = `${size}px ui-monospace, monospace`;
+    c.font = fontFor(value, size);
     c.textAlign = align;
     c.lineWidth = 3;
     c.strokeStyle = 'rgba(10,20,29,0.7)';
@@ -159,7 +160,7 @@ export class Hud {
     this.drawEnemies(world, w, h, threats, touch);
     this.drawMarkers(world, markers);
     this.drawFeedback(world, w, h, !!touch, markers.lock);
-    this.drawMission(world, w, h, touch, markers.zone ?? null);
+    this.drawMission(world, w, h, touch, markers.zone ?? null, markers.recon ?? null);
     this.drawSniperScope(world, w, h);
     this.drawJetGauge(world, w, h, !!touch);
     if (performance.now() < this.notice.until) this.text(this.notice.text, w / 2, h / 2 + 78, 16, COLOR.warn, 'center', w - 24);
@@ -195,7 +196,7 @@ export class Hud {
   }
 
   /** Objective, waves, resupply, convoy and the result banner. */
-  private drawMission(world: WorldState, w: number, h: number, touch: TouchOverlay | null, zone: Marker | null): void {
+  private drawMission(world: WorldState, w: number, h: number, touch: TouchOverlay | null, zone: Marker | null, recon: Marker | null): void {
     const state = world.mission;
     const mission = this.mission;
     if (!state || !mission) return;
@@ -206,10 +207,21 @@ export class Hud {
     const width = touch ? w / 2 - x - 32 : w / 2 - x;
     const alive = world.enemies.length;
     const ships = mission.convoy ? `  船 ${world.convoy.filter((s) => s.alive).length}/${mission.convoy.count}` : '';
+    const { objective } = mission;
+    const point = objective.reconPoints?.[state.reconIndex];
+    let goal = '';
+    if (objective.surviveSec) goal = `  撐過 ${clock(Math.max(0, objective.surviveSec - state.timeSec))}`;
+    else if (objective.targetCount) goal = `  目標 ${Math.min(state.huntKills, objective.targetCount)}/${objective.targetCount}`;
+    else if (point) {
+      const [px, py, pz] = point.centerM;
+      const away = Math.round(Math.hypot(p.position.x - px, p.position.y - py, p.position.z - pz));
+      const scan = state.reconSec > 0 ? `掃描 ${state.reconSec.toFixed(1)}/${objective.reconDwellSec} s` : `${away} m`;
+      goal = `  偵察 ${state.reconIndex + 1}/${objective.reconPoints!.length} ${scan}`;
+    }
     const line =
       mission.objective.type === 'endless'
         ? `無限模式  第 ${Math.max(1, state.nextWave)} 波  分數 ${world.score?.points ?? 0}  敵 ${alive}`
-        : `${clock(state.timeSec)}/${clock(mission.timeLimitSec)}  波 ${state.nextWave}/${mission.waves.length}  敵 ${alive}${ships}${mission.objective.surviveSec ? `  撐過 ${clock(Math.max(0, mission.objective.surviveSec - state.timeSec))}` : ''}`;
+        : `${clock(state.timeSec)}/${clock(mission.timeLimitSec)}  波 ${state.nextWave}/${mission.waves.length}  敵 ${alive}${ships}${goal}`;
     this.text(line, x, y, 12, COLOR.text, 'left', width);
     const [zx, zy, zz] = mission.resupplyZone.centerM;
     const range = Math.round(Math.hypot(p.position.x - zx, p.position.y - zy, p.position.z - zz));
@@ -222,6 +234,10 @@ export class Hud {
     if (zone?.visible && state.usesLeft > 0) {
       corners(this.ctx, zone.x, zone.y - 4, 16, COLOR.ok);
       this.text('補給', zone.x, zone.y, 12, COLOR.ok, 'center');
+    }
+    if (recon?.visible && point) {
+      corners(this.ctx, recon.x, recon.y - 4, 16, COLOR.text);
+      this.text('偵察', recon.x, recon.y, 12, COLOR.text, 'center');
     }
     if (p.chillSec > 0) this.text(`結霜：推力 ${Math.round(p.chillMul * 100)}%`, w / 2, h / 2 + 96, 14, '#bfe8ff', 'center', w - 24);
     const result = state.result;
@@ -371,7 +387,7 @@ export class Hud {
         ? `✖ 引擎故障 降速 ${p.jetFaultSec.toFixed(1)}s`
         : p.jetHeat >= 75
           ? `⚠ 過熱危險 ${Math.round(p.jetHeat)}%`
-          : `噴射溫度 ${Math.round(p.jetHeat)}%`;
+          : `引擎溫度 ${Math.round(p.jetHeat)}%`;
     this.text(label, w / 2, gy - 4, 11, color, 'center');
   }
 

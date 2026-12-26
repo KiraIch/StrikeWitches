@@ -822,7 +822,8 @@
             "enum": [
               "none",
               "belly",
-              "sidepods"
+              "sidepods",
+              "floats"
             ]
           },
           "pushVanes": {

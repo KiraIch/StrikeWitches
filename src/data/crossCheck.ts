@@ -387,6 +387,10 @@ function checkMissions(
         }
       }),
     );
+    const recon = m.objective.type === 'recon';
+    if (recon !== (m.objective.reconPoints !== undefined)) bad('objective/reconPoints', 'only for recon');
+    if (recon !== (m.objective.reconDwellSec !== undefined)) bad('objective/reconDwellSec', 'only for recon');
+    if ((m.objective.type === 'hunt') !== (m.objective.targetCount !== undefined)) bad('objective/targetCount', 'only for hunt');
     const target = m.objective.targetEnemyId;
     if (target !== null && !enemyById.has(target)) {
       fail('missions', `${at}/objective/targetEnemyId`, 'V-03', `unknown enemy ${target}`);
@@ -394,10 +398,16 @@ function checkMissions(
     if (m.objective.type === 'destroy_core') {
       const total = m.waves.flatMap((w) => w.spawns).filter((x) => x.enemyId === target).reduce((n, x) => n + x.count, 0);
       if (total !== 1 || !enemyById.get(target ?? '')?.core) bad('objective/targetEnemyId', 'needs exactly one enemy with a core');
+    } else if (m.objective.type === 'hunt') {
+      const total = m.waves.flatMap((w) => w.spawns).filter((x) => x.enemyId === target).reduce((n, x) => n + x.count, 0);
+      if (target === null || total < (m.objective.targetCount ?? 0)) bad('objective/targetCount', 'not enough of the target in the waves');
     } else if (target !== null) bad('objective/targetEnemyId', 'must be null for this objective');
     const outside = (p: readonly number[]) => Math.hypot(p[0]!, p[2]!) > m.arenaRadiusM;
     if (outside(m.playerSpawnM)) bad('playerSpawnM', 'outside the arena');
     if (outside(m.resupplyZone.centerM)) bad('resupplyZone/centerM', 'outside the arena');
+    m.objective.reconPoints?.forEach((p, j) => {
+      if (outside(p.centerM)) bad(`objective/reconPoints/${j}/centerM`, 'outside the arena');
+    });
     m.waves.forEach((w, j) =>
       w.spawns.forEach((spawn, k) => {
         if (outside(spawn.centerM)) bad(`waves/${j}/spawns/${k}/centerM`, 'outside the arena');

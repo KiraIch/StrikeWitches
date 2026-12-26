@@ -537,7 +537,7 @@ function runSortie(
     const overlay = touch
       ? { layout: devices.layout(), controls: devices.touch, insets: devices.insets }
       : null;
-    const markers = { lock: view.lock, lead: view.lead, cores: view.coreMarks, contacts: view.contacts, zone: view.zone };
+    const markers = { lock: view.lock, lead: view.lead, cores: view.coreMarks, contacts: view.contacts, zone: view.zone, recon: view.recon };
     hud.tip = tutorial.current ? tutorialText(tutorial.current, devices.device) : '';
     hud.draw(world, modes.current, view.nose, label, devices.device, maxRatio, overlay, view.threats, markers);
     frameId = requestAnimationFrame(frame);

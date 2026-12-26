@@ -19,10 +19,10 @@ const BY_MISSION: Record<string, string[]> = {
   mission_01: ['edytha_rossmann', 'georgette_lemare', 'shimohara_sadako'],
   mission_02: ['aleksandra_pokryshkin', 'gundula_rall', 'waltrud_krupinski'],
   mission_03: ['karibuchi_takami'],
-  mission_04: ['lynette_bishop', 'miyafuji_yoshika', 'sakamoto_mio'],
-  mission_05: ['erica_hartmann', 'gertrud_barkhorn', 'minna_wilcke'],
-  mission_06: ['charlotte_yeager', 'francesca_lucchini', 'perrine_clostermann'],
-  mission_07: ['eila_juutilainen', 'sanya_litvyak'],
+  mission_18: ['lynette_bishop', 'miyafuji_yoshika', 'sakamoto_mio'],
+  mission_22: ['erica_hartmann', 'gertrud_barkhorn', 'minna_wilcke'],
+  mission_26: ['charlotte_yeager', 'francesca_lucchini', 'perrine_clostermann'],
+  mission_30: ['eila_juutilainen', 'sanya_litvyak'],
 };
 const fresh = () => newSave(registry, saveSchema, new Date(0));
 const won = (missionId: string): MissionResult => ({
@@ -58,7 +58,7 @@ describe('characters join through missions', () => {
     old.loadouts['perrine_clostermann'] = legal;
     old.loadouts['charlotte_yeager'] = illegal;
     const hangar = new Hangar(registry, old, new EventBus(), () => {});
-    hangar.settle(won('mission_06'));
+    hangar.settle(won('mission_26'));
     expect(hangar.save.loadouts['perrine_clostermann']).toEqual(legal);
     expect(hangar.save.loadouts['charlotte_yeager']).not.toEqual(illegal);
     expect(loadoutErrors(registry, hangar.save, 'charlotte_yeager', hangar.save.loadouts['charlotte_yeager']!)).toEqual([]);
@@ -68,11 +68,11 @@ describe('characters join through missions', () => {
     const old = fresh();
     old.unlocked.characterIds = registry.characters.map((c) => c.id);
     old.activeCharacterId = 'sanya_litvyak';
-    old.missions['mission_06'] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
+    old.missions['mission_26'] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
     const kept = { ...old.loadouts[START[0]!]!, ...registry.character('sanya_litvyak').defaultLoadout };
     old.loadouts['sanya_litvyak'] = kept;
     const { save } = repairSave(registry, old);
-    expect([...save.unlocked.characterIds].sort()).toEqual([...START, ...BY_MISSION['mission_06']!].sort());
+    expect([...save.unlocked.characterIds].sort()).toEqual([...START, ...BY_MISSION['mission_26']!].sort());
     // The first joined witch in data order.
     expect(save.activeCharacterId).toBe('charlotte_yeager');
     expect(save.loadouts['sanya_litvyak']).toEqual(kept);
@@ -143,7 +143,7 @@ describe('the limited strike', () => {
     s.step(100);
   };
 
-  it('opens with mission_06 and only with its sword', () => {
+  it('opens with mission_20 and only with its sword', () => {
     const save = fresh();
     const own = defaultSavedLoadout(registry, SWORD);
     const loadout = { ...own, secondaryWeaponId: 'reppumaru' };
@@ -152,7 +152,7 @@ describe('the limited strike', () => {
     save.unlocked.characterIds.push(SWORD);
     save.loadouts[SWORD] = own;
     expect(selectionOf(registry, save, SWORD, loadout).ultimate).toBe(false);
-    save.missions['mission_06'] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
+    save.missions['mission_20'] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
     expect(selectionOf(registry, save, SWORD, loadout).ultimate).toBe(true);
     expect(selectionOf(registry, save, SWORD, own).ultimate).toBe(false);
     expect(sortie(SWORD, { ultimate: true }).p.ultimate).toBeNull();

@@ -33,6 +33,7 @@ import {
   type InputSnapshot,
   type MissionData,
   type MissionState,
+  type RadarData,
   type Selection,
   type Slot,
   type WitchState,
@@ -100,6 +101,8 @@ export interface Simulation {
   /** The path enemy attacks take to the caster; exposed for tests. */
   damage: DamagePort;
 }
+
+const passiveSense = (radar: RadarData) => ({ rangeM: radar.senseRangeM, count: radar.senseCount, leadSec: 0 });
 
 export function createSimulation(
   registry: Registry,
@@ -177,6 +180,8 @@ export function createSimulation(
       selection.ultimate && secondary?.ultimate
         ? { usesLeft: secondary.ultimate.usesPerSortie, chargeSec: 0, cooldownSec: 0 }
         : null,
+    sense: striker.radar ? passiveSense(striker.radar) : null,
+    baseSense: striker.radar ? passiveSense(striker.radar) : null,
     sniperMode: false,
     jetHeat: 0,
     jetFaultSec: 0,
@@ -282,6 +287,7 @@ export function createSimulation(
     gripLimitKg: character.gripLimitKg,
     strengthOffset: character.strengthOffset,
   };
+  const lockRangeMul = striker.radar?.lockRangeMul ?? 1;
   const boostMpPerSec = striker.boostMpPerSec * upgradeMods(registry.upgrades, levels.striker, 'striker').mul('boostMpPerSec');
   const flight = {
     speedMul: modifiers.speedMul,
@@ -358,7 +364,7 @@ export function createSimulation(
           const dy = tgt.position.y - player.position.y;
           const dz = tgt.position.z - player.position.z;
           const dist = Math.hypot(dx, dy, dz);
-          if (dist < 1e-6 || dist > tuning.camera.lockRangeM) continue;
+          if (dist < 1e-6 || dist > tuning.camera.lockRangeM * lockRangeMul) continue;
           const cos = (dx * vx + dy * vy + dz * vz) / dist;
           if (cos > bestCos) {
             bestCos = cos;
@@ -381,7 +387,7 @@ export function createSimulation(
       abilities!.update(player, acting, dt);
       if (!magicOverride) ownMagic.update(acting, dt);
       stepFlight(player, world.look.orientation, acting, flight, dt, worldDt);
-      stepLock(player, world.look.orientation, acting, enemyPort, tuning);
+      stepLock(player, world.look.orientation, acting, enemyPort, tuning, lockRangeMul);
       stepWeapons(player, world.look.orientation, acting, combat, weaponDt);
       const charging = !!secondary?.ultimate && stepUltimate(player, world.look.orientation, acting, { bus, enemies: enemyPort, weapon: secondary }, weaponDt);
       if (secondary?.melee && !charging) stepMelee(player, acting, { tuning, bus, magic, enemies: enemyPort, weapon: secondary }, weaponDt);

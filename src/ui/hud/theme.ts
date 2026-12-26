@@ -3,20 +3,27 @@ import type { TouchButton } from '../../input/touch';
 import type { Rect } from './layout';
 
 export const COLOR = {
-  bg: '#0A141D',
-  panel: '#122331E6',
-  raised: '#1B3344',
-  text: '#F3F5EF',
-  dim: '#AFC0C8',
-  ally: '#72D6D0',
+  bg: '#0B1118',
+  panel: '#131C27D9',
+  raised: '#1C2836',
+  text: '#F2F5F8',
+  dim: '#A7B4C2',
+  ally: '#5CD6D0',
   warn: '#F3B557',
   danger: '#FF6B62',
-  ok: '#9FD77F',
-  line: '#45616E',
-  focus: '#FFE28A',
+  ok: '#8FD98A',
+  line: '#33465A',
+  focus: '#FFD866',
 } as const;
 
-const CUT = 8;
+/** System fonts only; the same stacks as the CSS tokens in index.html. */
+export const FONT = 'system-ui, -apple-system, "Inter", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+/** Canvas has no tabular-nums, so readouts that start with a figure use a fixed width face. */
+export const NUMBER_FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+export const fontFor = (value: string, size: number): string =>
+  /^[\d+−-]/.test(value) ? `600 ${size}px ${NUMBER_FONT}` : `500 ${size}px ${FONT}`;
+
+const RADIUS = 8;
 
 function path(c: CanvasRenderingContext2D, points: readonly (readonly [number, number])[], close = true): void {
   c.beginPath();
@@ -24,16 +31,27 @@ function path(c: CanvasRenderingContext2D, points: readonly (readonly [number, n
   if (close) c.closePath();
 }
 
-/** A board with the top left corner cut, a thin line and a short accent bar. */
+/** A flat rounded board with a thin line and a short accent bar. */
 export function panel(c: CanvasRenderingContext2D, { x, y, w, h }: Rect, fill: string = COLOR.panel, accent: string = COLOR.ally): void {
-  path(c, [[x + CUT, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y + CUT]]);
+  const r = Math.min(RADIUS, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.lineTo(x + w - r, y);
+  c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r);
+  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r);
+  c.lineTo(x, y + r);
+  c.quadraticCurveTo(x, y, x + r, y);
+  c.closePath();
   c.fillStyle = fill;
   c.fill();
   c.strokeStyle = COLOR.line;
   c.lineWidth = 1;
   c.stroke();
   c.fillStyle = accent;
-  c.fillRect(x + CUT + 2, y, Math.min(28, w / 4), 2);
+  c.fillRect(x + RADIUS + 2, y, Math.min(28, w / 4), 2);
 }
 
 /** Hit points: ten solid blocks. */

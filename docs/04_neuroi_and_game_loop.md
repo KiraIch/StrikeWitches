@@ -1045,7 +1045,7 @@ ammo_cost = ceil(Σ (使用彈匣數 × W.supplyCostPerMag × A.costMul))
 
 ## 增補：戰役解鎖 `[設計假設]`
 
-通關 mission_01 至 07 各解鎖一組角色（開局為三名 502 成員，前期 502／孝美、後期 501；表見 01 增補），mission_06 另開放真烈風斬（02 增補；持有者坂本於 mission_04 後加入）。任務失敗不解鎖。護衛任務中，帶 `shieldCoverM` 的角色展開護盾時可替附近船隻承受攻擊。
+通關 mission_01–03 解鎖其餘 502 與孝美，mission_18、22、26、30 依序解鎖四組 501（開局為三名 502 成員；表見 01 增補），mission_20 另開放真烈風斬（02 增補；持有者坂本於 mission_18 後加入）。任務失敗不解鎖。護衛任務中，帶 `shieldCoverM` 的角色展開護盾時可替附近船隻承受攻擊。
 
 ## 增補：新敵人、關卡與王關階段
 
@@ -1053,3 +1053,26 @@ ammo_cost = ceil(Σ (使用彈匣數 × W.supplyCostPerMag × A.costMul))
 - 王關 `phases` 見 `09` A6，但有一項不同 `[設計假設]`：**單次命中的核心傷害最多推進到下一個未進入階段的門檻**（含真烈風斬），因此任何高威力攻擊都不能跳過階段。這取代 `09`「不設傷害上限」。
 - 階段召喚不給獎勵、不計威脅總值、不佔波次存活數，但仍須擊落才算 `destroy_all` 清場。
 - V-13：`remainingAtMost` 的前一波總數把分裂子機算入（`mission_07` 需要）。
+
+## 增補：章節戰役 `[設計假設]`
+
+戰役為 36 關單一前後置鏈（`mission_01`–`mission_36`）加無限模式。`mission_01`–`08` 與 `mission_endless` 的 id 不變，舊存檔的通關紀錄照用，新關接在 `mission_08` 之後。任務選單依 `chapter` 分組，標題列顯示已通關數。簡報與關卡名為原創文字。
+
+| 章節 | 關卡 | 目標類型 | enemyHpMul（首–末） | 通關補給 | 通關殘骸 |
+|---|---|---|---|---|---|
+| 第一章 不列顛尼亞・海峽防線 | mission_01–08 | destroy_all、protect_convoy、destroy_core、survive | 0.9–1 | 900–3600 | 2–12 |
+| 第二章 高盧・西岸反攻 | mission_09–13 | recon、protect_convoy、hunt、destroy_all、destroy_core | 1.05–1.15 | 3800–5400 | 12–18 |
+| 第三章 卡爾斯蘭・黑雲壓境 | mission_14–18 | survive、protect_convoy、recon、hunt、destroy_core | 1.15–1.25 | 5000–7000 | 16–24 |
+| 第四章 羅馬涅・藍海爭奪 | mission_19–23 | destroy_all、protect_convoy、recon、destroy_core | 1.25–1.3 | 6000–8600 | 20–30 |
+| 第五章 蘇穆斯・雪原防線 | mission_24–27 | destroy_all、protect_convoy、hunt、survive | 1.3–1.35 | 7400–9000 | 24–30 |
+| 第六章 歐拉西亞・長空遠征 | mission_28–31 | destroy_all、recon、hunt、destroy_core | 1.35–1.4 | 9000–11000 | 28–36 |
+| 第七章 扶桑近海・最終迎擊 | mission_32–36 | protect_convoy、recon、survive、destroy_core | 1.45–1.55 | 10200–18000 | 32–60 |
+
+全戰役一次通關的基礎獎勵合計為補給 235500、殘骸 770（未含擊墜、評價倍率與彈藥費），供大幅擴充後的科技樹長期研發；各關數值以 `data/missions.json` 為準。
+
+新增兩種目標類型：
+
+- `recon`（偵察）：依序飛抵 `reconPoints`（水平半徑 `radiusM`、上下各 150 m），每處停留 `reconDwellSec` 秒；離開則該處重新計時。全部完成即勝利，不需清場。HUD 顯示序號、距離或掃描進度，場景以黃色光環標示目前目標。
+- `hunt`（獵殺）：擊落 `targetCount` 架 `targetEnemyId` 即勝利，其他敵人不需清除；召喚出的敵人不計。
+
+V-13 增補：`reconPoints`／`reconDwellSec` 僅限 `recon` 且點位在場地內；`targetCount` 僅限 `hunt`，且各波目標總數不得少於它。

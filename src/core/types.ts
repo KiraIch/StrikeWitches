@@ -154,10 +154,34 @@ export interface JetEngineData {
   superAccelBonusMul: number;
 }
 
+export type StrikerCategory =
+  | 'carrier'
+  | 'seaplane_fighter'
+  | 'land_single'
+  | 'land_twin'
+  | 'night'
+  | 'jet'
+  | 'rocket'
+  | 'recon_land'
+  | 'recon_carrier'
+  | 'recon_sea'
+  | 'flying_boat'
+  | 'liaison';
+
+/** Passive search radar of a reconnaissance or night unit. */
+export interface RadarData {
+  lockRangeMul: number;
+  senseRangeM: number;
+  senseCount: number;
+}
+
 export interface StrikerData {
   id: string;
   displayName: string;
   nationality: Nationality;
+  category: StrikerCategory;
+  /** Year of first service. */
+  year: number;
   tier: number;
   massKg: number;
   thrustN: number;
@@ -174,6 +198,9 @@ export interface StrikerData {
   visualId: string;
   requiredCharacterTag?: string | null;
   jetEngine?: JetEngineData;
+  radar?: RadarData;
+  /** Gives any pilot the same-nation bonus. */
+  universalAffinity?: boolean;
 }
 
 export interface RangedData {
@@ -431,6 +458,8 @@ export interface WitchState extends ActorState {
   abilityCooldown: number;
   /** Set while a detection or foresight magic runs; the HUD draws these contacts. */
   sense?: { rangeM: number; count: number; leadSec: number } | null;
+  /** The striker's passive radar; `sense` returns to it when a magic ends. */
+  baseSense?: { rangeM: number; count: number; leadSec: number } | null;
   recoilPitchDeg: number;
   recoilYawDeg: number;
   /** Locked enemy, or null. */
@@ -686,7 +715,7 @@ export const emptyInput = (): InputSnapshot => ({
 });
 
 export type Rank = 'S' | 'A' | 'B' | 'C';
-export type ObjectiveType = 'destroy_all' | 'protect_convoy' | 'destroy_core' | 'survive' | 'endless';
+export type ObjectiveType = 'destroy_all' | 'protect_convoy' | 'destroy_core' | 'survive' | 'recon' | 'hunt' | 'endless';
 export type Environment = 'channel_day' | 'channel_overcast' | 'sea_dusk' | 'storm_front' | 'night_clear';
 export type Formation = 'single' | 'line' | 'vee' | 'sphere';
 
@@ -694,6 +723,8 @@ export type Formation = 'single' | 'line' | 'vee' | 'sphere';
 export interface MissionData {
   id: string;
   displayName: string;
+  /** Heading the mission list groups by. */
+  chapter: string;
   briefing: string;
   order: number;
   prerequisiteMissionId: string | null;
@@ -703,7 +734,17 @@ export interface MissionData {
   timeLimitSec: number;
   enemyHpMul: number;
   enemyDamageMul: number;
-  objective: { type: ObjectiveType; targetEnemyId: string | null; surviveSec?: number };
+  objective: {
+    type: ObjectiveType;
+    targetEnemyId: string | null;
+    /** survive only. */
+    surviveSec?: number;
+    /** recon only: flown to in order, each held for reconDwellSec. */
+    reconPoints?: { centerM: [number, number, number]; radiusM: number }[];
+    reconDwellSec?: number;
+    /** hunt only: how many targetEnemyId to shoot down. */
+    targetCount?: number;
+  };
   convoy: {
     count: number;
     hpEach: number;
@@ -800,6 +841,11 @@ export interface MissionState {
   /** Player dwell in the resupply zone and uses left. */
   dwellSec: number;
   usesLeft: number;
+  /** recon: points already scanned, and the stay at the current one. */
+  reconIndex: number;
+  reconSec: number;
+  /** hunt: targets shot down. */
+  huntKills: number;
   result: MissionResult | null;
 }
 

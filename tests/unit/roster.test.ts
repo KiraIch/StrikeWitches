@@ -150,6 +150,19 @@ describe('added magic in the simulation step', () => {
     expect(s.p.sense).toBeNull();
   });
 
+  it.each(['sanya_litvyak', 'minna_wilcke', 'eila_juutilainen', 'aleksandra_pokryshkin', 'shimohara_sadako', 'gundula_rall'])(
+    '%s never senses less than the passive radar of the unit',
+    (id) => {
+      const s = run(id, null);
+      const strong = { rangeM: 100000, count: 99, leadSec: 0 };
+      s.p.baseSense = strong;
+      s.cast();
+      expect(s.p.sense).toMatchObject({ rangeM: strong.rangeM, count: strong.count });
+      s.step(120 * 30);
+      expect(s.p.sense).toEqual(strong);
+    },
+  );
+
   it('foresight dodges every hit while it lasts', () => {
     const hp = (cast: boolean) => {
       const s = run('eila_juutilainen', 150);

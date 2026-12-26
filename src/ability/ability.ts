@@ -39,6 +39,11 @@ interface Handler {
 
 const num = (p: Params, key: string): number => p[key] as number;
 
+/** A detection magic never senses less than the unit's own passive radar. */
+function setSense(w: WitchState, rangeM: number, count: number, leadSec = 0): void {
+  w.sense = { rangeM: Math.max(rangeM, w.baseSense?.rangeM ?? 0), count: Math.max(count, w.baseSense?.count ?? 0), leadSec };
+}
+
 /** A type without a handler is refused. */
 const UNIMPLEMENTED: Handler = { ready: () => false };
 
@@ -92,12 +97,12 @@ const HANDLERS: Record<string, Handler> = {
   },
   night_radar: {
     start: (w, _ctx, p) => {
-      w.sense = { rangeM: num(p, 'rangeM'), count: num(p, 'lockCount'), leadSec: 0 };
+      setSense(w, num(p, 'rangeM'), num(p, 'lockCount'));
     },
   },
   spatial_grasp: {
     start(w, ctx, p, durationSec) {
-      w.sense = { rangeM: num(p, 'rangeM'), count: ctx.tuning.magic.senseMaxContacts, leadSec: 0 };
+      setSense(w, num(p, 'rangeM'), ctx.tuning.magic.senseMaxContacts);
       if (p['revealHiddenCore'] === true) {
         ctx.enemies.markCores(w.position, num(p, 'rangeM'), ctx.bus.simTime + durationSec, 1, true, true);
       }
@@ -107,7 +112,7 @@ const HANDLERS: Record<string, Handler> = {
   },
   foresight: {
     start: (w, ctx, p) => {
-      w.sense = { rangeM: num(p, 'rangeM'), count: ctx.tuning.magic.senseMaxContacts, leadSec: num(p, 'leadSec') };
+      setSense(w, num(p, 'rangeM'), ctx.tuning.magic.senseMaxContacts, num(p, 'leadSec'));
     },
     modifiers: (p) => ({ damageTakenMul: num(p, 'damageTakenMul') }),
   },
@@ -186,7 +191,7 @@ const HANDLERS: Record<string, Handler> = {
   },
   eidetic_sync: {
     start: (w, ctx, p) => {
-      w.sense = { rangeM: num(p, 'rangeM'), count: ctx.tuning.magic.senseMaxContacts, leadSec: 0 };
+      setSense(w, num(p, 'rangeM'), ctx.tuning.magic.senseMaxContacts);
     },
     modifiers: (p) => ({
       spreadMul: num(p, 'spreadMul'),
@@ -203,7 +208,7 @@ const HANDLERS: Record<string, Handler> = {
   },
   far_night_sight: {
     start(w, ctx, p, durationSec) {
-      w.sense = { rangeM: num(p, 'rangeM'), count: num(p, 'lockCount'), leadSec: 0 };
+      setSense(w, num(p, 'rangeM'), num(p, 'lockCount'));
       if (p['revealHiddenCore'] === true) {
         ctx.enemies.markCores(w.position, num(p, 'rangeM'), ctx.bus.simTime + durationSec, 1.15, true, true);
       }
@@ -224,7 +229,7 @@ const HANDLERS: Record<string, Handler> = {
   },
   deflection_shot: {
     start: (w, ctx, p) => {
-      w.sense = { rangeM: num(p, 'rangeM'), count: ctx.tuning.magic.senseMaxContacts, leadSec: num(p, 'leadSec') };
+      setSense(w, num(p, 'rangeM'), ctx.tuning.magic.senseMaxContacts, num(p, 'leadSec'));
     },
     modifiers: (p) => ({
       spreadMul: num(p, 'spreadMul'),
@@ -260,7 +265,7 @@ export function createAbilities(ctx: AbilityContext): Abilities {
     // The cooldown counts from the end of the effect.
     w.abilityCooldown = ability.cooldownSec;
     active = {};
-    w.sense = null;
+    w.sense = w.baseSense ?? null;
     handler.end?.(w, ctx);
     ctx.bus.emit('ability:ended', { actorId: w.actorId, abilityType: ability.type });
   }

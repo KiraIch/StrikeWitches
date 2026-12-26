@@ -1,5 +1,5 @@
 /** Hangar DOM screen (05 §5.7). Text and plain controls only; every data string goes through textContent. */
-import type { AmmoType, CharacterData, Cost, Levels, SaveData, SavedLoadout, Selection, StrikerData, UpgradeData, WeaponData } from '../../core/types';
+import type { AmmoType, CharacterData, Cost, Levels, SaveData, SavedLoadout, Selection, StrikerData, UpgradeData, WeaponData , MissionData } from '../../core/types';
 import type { Registry } from '../../data/registry';
 import { patchLoadout, type Hangar } from '../../hangar/hangar';
 import { panelOf, type Panel } from '../../hangar/panel';
@@ -18,18 +18,20 @@ import {
   loadoutPageOf,
   optionTree,
   researchPage,
-  strikerForest,
-  strikerTree,
+  strikerCategoryTree,
   treeStep,
   weaponTree,
   type NodeStatus,
+  type StrikerGroup,
   type TreeLayout,
 } from '../../hangar/tree';
 import {
   clock,
+  CATEGORY,
   debriefLines,
   effectLines,
   ERROR_TEXT,
+  GROUP,
   KIND,
   LOAD_TEXT,
   NATION,
@@ -73,6 +75,10 @@ export class HangarScreen {
   /** Mission picked for the next sortie; null follows the campaign. */
   private missionId: string | null = null;
   private researchNation: string | null = null;
+  /** Nation shown by the loadout striker tree; null follows the equipped striker. */
+  private loadoutNation: string | null = null;
+  /** Striker described in the side panel; null is the equipped one. */
+  private specId: string | null = null;
   private loadoutPage: 'striker' | 'main' | 'secondary' | 'options' = 'striker';
   /** Gear whose modules are shown. */
   private refitItem: string | null = null;
@@ -247,8 +253,11 @@ export class HangarScreen {
     this.tab = tab;
     this.preview = null;
     this.inspected = null;
+    this.specId = null;
     this.content.scrollTop = 0;
     this.render();
+    // The campaign is long, so its list opens at the mission the next sortie flies.
+    if (tab === 'mission') this.content.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' });
   }
 
   private apply(patch: Partial<SavedLoadout>): void {
@@ -338,36 +347,43 @@ export class HangarScreen {
   private missionTab(): Node[] {
     const { save } = this.hangar;
     const selected = this.selectedMission();
+    const chapters = new Map<string, MissionData[]>();
+    for (const m of this.registry.missions) chapters.set(m.chapter, [...(chapters.get(m.chapter) ?? []), m]);
     return [
-      this.group(
-        '作戰任務',
-        ...this.registry.missions.map((m) => {
-          const open = missionUnlocked(this.registry, save, m.id);
-          const record = save.missions[m.id];
-          const before = m.prerequisiteMissionId;
-          const note = !open
-            ? `🔒 需先完成「${this.registry.mission(before!).displayName}」`
-            : m.objective.type === 'endless'
-              ? `紀錄：最高分 ${save.endlessRecord?.highScore ?? 0}・最高第 ${save.endlessRecord?.bestWave ?? 0} 波`
-              : record?.clearCount
-                ? `已完成 ${record.clearCount} 次・最佳 ${record.bestRank} ${clock(record.bestTimeSec ?? 0)}`
-                : '尚未完成';
-          const button = this.option(
-            `mission:${m.id}`,
-            `${m.order}. ${m.displayName}`,
-            `${objectiveText(m)}\n${note}`,
-            open && m.id === selected,
-            null,
-            () => {
-              this.missionId = m.id;
-              this.render();
-            },
-            !open,
-          );
-          button.classList.add('hg-wide');
-          return button;
-        }),
-      ),
+      ...[...chapters].map(([chapter, missions]) => {
+        const cleared = missions.filter((m) => save.missions[m.id]?.clearCount).length;
+        const group = this.group(
+          `${chapter}（${cleared}/${missions.length}）`,
+          ...missions.map((m) => {
+            const open = missionUnlocked(this.registry, save, m.id);
+            const record = save.missions[m.id];
+            const before = m.prerequisiteMissionId;
+            const note = !open
+              ? `🔒 需先完成「${this.registry.mission(before!).displayName}」`
+              : m.objective.type === 'endless'
+                ? `紀錄：最高分 ${save.endlessRecord?.highScore ?? 0}・最高第 ${save.endlessRecord?.bestWave ?? 0} 波`
+                : record?.clearCount
+                  ? `已完成 ${record.clearCount} 次・最佳 ${record.bestRank} ${clock(record.bestTimeSec ?? 0)}`
+                  : '尚未完成';
+            const button = this.option(
+              `mission:${m.id}`,
+              `${m.order}. ${m.displayName}`,
+              `${objectiveText(m)}\n${note}`,
+              open && m.id === selected,
+              null,
+              () => {
+                this.missionId = m.id;
+                this.render();
+              },
+              !open,
+            );
+            button.classList.add('hg-wide');
+            return button;
+          }),
+        );
+        group.classList.add('hg-chapter');
+        return group;
+      }),
       el('p', { class: 'hg-note', text: '按右上角「出擊」閱讀簡報並出發。' }),
     ];
   }
@@ -507,8 +523,10 @@ export class HangarScreen {
     this.content.classList.toggle('hg-tree-view', this.tree !== null);
     const scroll = this.content.querySelector('.tt-scroll');
     if (!scroll) return;
-    // The chip bar scrolls sideways on narrow screens.
-    this.content.querySelector('.hg-nation-bar [aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // The chip bars scroll sideways on narrow screens.
+    for (const chip of this.content.querySelectorAll('.hg-nation-bar [aria-pressed="true"]')) {
+      chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
     // Module trees grow upwards, so they open at level I.
     const [left, top] = this.treeScroll.get(this.treeKey) ?? [0, this.tab === 'upgrade' ? scroll.scrollHeight : 0];
     scroll.scrollLeft = left;
@@ -537,12 +555,31 @@ export class HangarScreen {
         },
       ]),
     );
-    this.tree =
-      page === 'striker' ? strikerForest(registry) : page === 'options' ? optionTree(registry, loadout) : weaponTree(registry, page);
+    if (page === 'striker') {
+      const nations: string[] = [...new Set(registry.strikers.map((s) => s.nationality))];
+      const nation = researchPage(nations, this.loadoutNation, registry.striker(loadout.strikerId).nationality);
+      this.treeKey = `loadout:striker:${nation}`;
+      return [
+        chips,
+        this.chips(
+          nations.map((n) => [
+            `fleet:${n}`,
+            NATION[n as CharacterData['nationality']],
+            n === nation,
+            () => {
+              this.loadoutNation = n;
+              this.specId = null;
+              this.render();
+            },
+          ]),
+        ),
+        this.strikerTreeView(nation, (id) =>
+          this.gearCard('striker', id, `striker:${id}`, { strikerId: id }, id === loadout.strikerId),
+        ),
+      ];
+    }
+    this.tree = page === 'options' ? optionTree(registry, loadout) : weaponTree(registry, page);
     const node = (id: string): HTMLButtonElement => {
-      if (page === 'striker') {
-        return this.gearCard('striker', id, `striker:${id}`, { strikerId: id }, id === loadout.strikerId);
-      }
       if (page === 'main') {
         return this.gearCard('weapon', id, `main:${id}`, { mainWeaponId: id }, id === loadout.mainWeaponId);
       }
@@ -564,16 +601,28 @@ export class HangarScreen {
       treeView({
         layout: this.tree,
         cell: { width: 156, height: page === 'secondary' ? 96 : 70 },
-        columnLabel: (key) =>
-          page === 'striker'
-            ? NATION[key as CharacterData['nationality']]
-            : key === NO_WEAPON
-              ? '無'
-              : KIND[key as WeaponData['kind']],
+        columnLabel: (key) => (key === NO_WEAPON ? '無' : KIND[key as WeaponData['kind']]),
         tierLabel: page === 'options' ? (tier) => (tier === 1 ? '武器' : '掛載') : roman,
         node,
       }),
     ];
+  }
+
+  /** A nation's technology tree; each tier row is captioned with the years it covers. */
+  private strikerTreeView(nation: string, node: (id: string) => HTMLElement): HTMLElement {
+    this.tree = strikerCategoryTree(this.registry, nation);
+    const years = (tier: number) => {
+      const list = this.registry.strikers.filter((s) => s.nationality === nation && s.tier === tier).map((s) => s.year);
+      const [from, to] = [Math.min(...list), Math.max(...list)];
+      return from === to ? `${from}` : `${from}–${String(to).slice(2)}`;
+    };
+    return treeView({
+      layout: this.tree,
+      cell: { width: 152, height: 80 },
+      columnLabel: (key) => GROUP[key as StrikerGroup],
+      tierLabel: (tier) => `${roman(tier)}\n${years(tier)}`,
+      node,
+    });
   }
 
   /** A node of the option tree: an equipped weapon, one of its ammunition types, or dual wield. */
@@ -726,6 +775,9 @@ export class HangarScreen {
           this.preview = null;
           this.inspected = null;
           hangar.selectCharacter(id);
+          // The loadout tree and side panel follow the new pilot's striker again.
+          this.loadoutNation = null;
+          this.specId = null;
           this.render();
         },
       );
@@ -845,7 +897,7 @@ export class HangarScreen {
     const has = raw === 'equipped' || raw === 'owned';
     const status: NodeStatus = selected === undefined ? raw : selected ? 'equipped' : raw === 'equipped' ? 'owned' : raw;
     const figures = striker
-      ? `推 ${striker.thrustN}・${striker.massKg}kg・${striker.maxSpeedMps}m/s`
+      ? `${striker.year}・${CATEGORY[striker.category]}`
       : weapon!.ranged
         ? `傷 ${weapon!.ranged.damage}・${weapon!.ranged.fireRateRpm}rpm・${weapon!.massKg}kg`
         : `近戰・${weapon!.massKg}kg`;
@@ -855,7 +907,7 @@ export class HangarScreen {
     const button = this.card(
       key,
       [
-        `${striker?.jetEngine ? '⚡ ' : ''}${item.displayName}`,
+        `${striker?.category === 'jet' || striker?.category === 'rocket' ? '⚡ ' : ''}${item.displayName}`,
         figures,
         ...(note ? [note] : []),
         usable ? STATUS[status] : '此角色無法使用',
@@ -871,6 +923,14 @@ export class HangarScreen {
       },
     );
     if (note) button.children[2]!.classList.add('tt-wrap');
+    if (striker) {
+      const inspect = () => {
+        this.specId = id;
+        this.renderPanel();
+      };
+      button.addEventListener('focus', inspect);
+      button.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && inspect());
+    }
     return button;
   }
 
@@ -883,6 +943,7 @@ export class HangarScreen {
         label: '前往配裝',
         run: () => {
           this.loadoutPage = loadoutPageOf(registry, hangar.loadout, kind, id);
+          if (kind === 'striker') this.loadoutNation = registry.striker(id).nationality;
           this.setTab('loadout');
         },
       },
@@ -895,7 +956,6 @@ export class HangarScreen {
     const pages = [...nations, 'weapons'];
     const page = researchPage(pages, this.researchNation, registry.character(hangar.characterId).nationality);
     const weapons = page === 'weapons';
-    this.tree = weapons ? weaponTree(registry) : strikerTree(registry, page);
     this.treeKey = `research:${page}`;
     const label = (key: string) => (key === 'weapons' ? '武器' : NATION[key as CharacterData['nationality']]);
     return [
@@ -906,22 +966,28 @@ export class HangarScreen {
           n === page,
           () => {
             this.researchNation = n;
+            this.specId = null;
             this.render();
           },
         ]),
       ),
-      treeView({
-        layout: this.tree,
-        cell: { width: 156, height: weapons ? 96 : 70 },
-        columnLabel: (key) => KIND[key as WeaponData['kind']],
-        tierLabel: roman,
-        node: (id) => {
-          if (!weapons) return this.gearCard('striker', id, `tree:${id}`, { strikerId: id });
-          const patch = registry.weapon(id).slots.includes('main') ? { mainWeaponId: id } : { secondaryWeaponId: id };
-          return this.gearCard('weapon', id, `arm:${id}`, patch);
-        },
-      }),
+      weapons ? this.weaponResearch() : this.strikerTreeView(page, (id) => this.gearCard('striker', id, `tree:${id}`, { strikerId: id })),
     ];
+  }
+
+  private weaponResearch(): HTMLElement {
+    const { registry } = this;
+    this.tree = weaponTree(registry);
+    return treeView({
+      layout: this.tree,
+      cell: { width: 156, height: 96 },
+      columnLabel: (key) => KIND[key as WeaponData['kind']],
+      tierLabel: roman,
+      node: (id) => {
+        const patch = registry.weapon(id).slots.includes('main') ? { mainWeaponId: id } : { secondaryWeaponId: id };
+        return this.gearCard('weapon', id, `arm:${id}`, patch);
+      },
+    });
   }
 
   private settingsTab(): Node[] {
@@ -997,13 +1063,64 @@ export class HangarScreen {
       `Boost 耗魔 ${to.boostMpPerSec.toFixed(1)}/s・後座 ${s.recoilPeakDeg.toFixed(1)}°・散佈 ${s.spreadDeg.toFixed(2)}°`,
       ...(to.melee ? [`近戰每次：裝甲 ${to.melee.armor.toFixed(0)}・核心 ${to.melee.core.toFixed(0)}`] : []),
     ];
+    const spec = this.tree && /^(research:(?!weapons)|loadout:striker)/.test(this.treeKey) ? this.specView() : null;
     this.panelInfo.replaceChildren(
       el('div', { class: 'hg-heading', text: heading }),
       ...this.metrics(from, to),
       ...(this.message ? [el('div', { class: 'hg-message', text: this.message })] : []),
       ...errors.map((code) => el('div', { class: 'hg-error', text: `✖ ${ERROR_TEXT[code]}` })),
-      ...extra.map((text) => el('div', { class: 'hg-extra', text })),
+      ...(spec ? [spec] : extra.map((text) => el('div', { class: 'hg-extra', text }))),
       ...(this.tab === 'roster' ? [this.detail()] : []),
+    );
+  }
+
+  /** Full figures of one striker, each compared with the equipped one for the active pilot. */
+  private specView(): HTMLElement {
+    const { registry, hangar } = this;
+    const equippedId = hangar.loadout.strikerId;
+    const shown = registry.striker(this.specId ?? equippedId);
+    const equipped = registry.striker(equippedId);
+    const now = hangar.panel();
+    const then = shown.id === equippedId ? now : this.panelFor(hangar.save, { strikerId: shown.id });
+    const kmh = registry.tuning.flight.displayKmhPerMps;
+    /** `better` is the sign of an improvement. */
+    const row = (name: string, a: number, b: number, digits: number, unit: string, better: 1 | -1 = 1) => {
+      const delta = Number((a - b).toFixed(digits));
+      return el(
+        'div',
+        { class: 'hg-spec-row' },
+        el('span', { text: name }),
+        el('b', { text: `${a.toFixed(digits)}${unit}` }),
+        el('span', {
+          class: delta === 0 ? 'hg-same' : delta * better > 0 ? 'hg-gain' : 'hg-loss',
+          text: delta === 0 ? '—' : `${delta > 0 ? '▲' : '▼'}${signed(delta, digits)}`,
+        }),
+      );
+    };
+    const text = (name: string, value: string) =>
+      el('div', { class: 'hg-spec-text' }, el('span', { text: name }), el('span', { text: value }));
+    const jet = shown.jetEngine;
+    const radar = shown.radar;
+    return el(
+      'div',
+      { class: 'hg-spec' },
+      el('h2', { text: shown.displayName }),
+      el('p', {
+        class: 'hg-note',
+        text: `${NATION[shown.nationality]}・${CATEGORY[shown.category]}・${shown.year}・${roman(shown.tier)} 階${shown.id === equippedId ? '・裝備中' : `\n比較對象：${equipped.displayName}`}`,
+      }),
+      row('極速', then.stats.maxSpeedMps * kmh, now.stats.maxSpeedMps * kmh, 0, ' km/h'),
+      row('加速', then.stats.accelMps2, now.stats.accelMps2, 1, ' m/s²'),
+      row('迴轉', then.stats.turnRateDegPerSec, now.stats.turnRateDegPerSec, 0, ' °/s'),
+      row('負重', shown.refPayloadKg, equipped.refPayloadKg, 0, ' kg'),
+      row('Boost 耗魔', then.boostMpPerSec, now.boostMpPerSec, 1, '/s', -1),
+      row('魔力門檻', shown.reqMpMax, equipped.reqMpMax, 0, '', -1),
+      row('回魔需求', shown.reqMpRegenPerSec, equipped.reqMpRegenPerSec, 1, '/s', -1),
+      text(
+        '可靠性',
+        jet ? `引擎故障 ${(jet.faultChancePerSec * 100).toFixed(1)}%/s（持續 ${jet.faultDurationSec} 秒），會過熱` : '穩定，無引擎故障',
+      ),
+      text('雷達', radar ? `鎖定距離 ×${radar.lockRangeMul}・搜索 ${radar.senseRangeM} m・${radar.senseCount} 目標` : '無'),
     );
   }
 

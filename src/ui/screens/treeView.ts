@@ -11,6 +11,9 @@ export interface TreeViewOptions {
 }
 
 const GAP = 16;
+/** Width of the pinned tier column; hangar.css uses the same figure. */
+const SIDE = 56;
+const HEAD = 28;
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 export const roman = (n: number): string => ROMAN[n - 1] ?? String(n);
 
@@ -20,6 +23,30 @@ const place = <E extends HTMLElement>(node: E, left: number, top: number, width:
   Object.assign(node.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
   return node;
 };
+
+/**
+ * The connector between two cards. Across more than one row the long vertical run uses the gap
+ * beside the target's column, so it never passes through the cards in between.
+ */
+export function edgePath(
+  from: { col: number; row: number },
+  to: { col: number; row: number },
+  cell: { width: number; height: number },
+): string {
+  const stepX = cell.width + GAP;
+  const stepY = cell.height + GAP;
+  const down = to.row > from.row;
+  const dir = down ? 1 : -1;
+  const x1 = from.col * stepX + GAP / 2 + cell.width / 2;
+  const x2 = to.col * stepX + GAP / 2 + cell.width / 2;
+  const y1 = from.row * stepY + GAP / 2 + (down ? cell.height : 0);
+  const y2 = to.row * stepY + GAP / 2 + (down ? 0 : cell.height);
+  const leave = y1 + (dir * GAP) / 2;
+  if (Math.abs(to.row - from.row) <= 1) return `M${x1} ${y1}V${leave}H${x2}V${y2}`;
+  // The gap on the source's side of the target; the right one within a column, away from the edge.
+  const gutter = (to.col > from.col ? to.col : to.col + 1) * stepX;
+  return `M${x1} ${y1}V${leave}H${gutter}V${y2 - (dir * GAP) / 2}H${x2}V${y2}`;
+}
 
 export function treeView({ layout, cell, columnLabel, tierLabel, node }: TreeViewOptions): HTMLElement {
   const stepX = cell.width + GAP;
@@ -33,16 +60,10 @@ export function treeView({ layout, cell, columnLabel, tierLabel, node }: TreeVie
   lines.setAttribute('width', String(width));
   lines.setAttribute('height', String(height));
   lines.setAttribute('aria-hidden', 'true');
+  const cellOf = new Map(layout.nodes.map((n) => [n.id, n]));
   for (const edge of layout.edges) {
-    const from = at.get(edge.from)!;
-    const to = at.get(edge.to)!;
-    const down = to.y > from.y;
-    const x1 = from.x + cell.width / 2;
-    const y1 = down ? from.y + cell.height : from.y;
-    const x2 = to.x + cell.width / 2;
-    const y2 = down ? to.y : to.y + cell.height;
     const path = document.createElementNS(SVG, 'path');
-    path.setAttribute('d', `M${x1} ${y1}V${y1 + ((down ? 1 : -1) * GAP) / 2}H${x2}V${y2}`);
+    path.setAttribute('d', edgePath(cellOf.get(edge.from)!, cellOf.get(edge.to)!, cell));
     lines.append(path);
   }
 
@@ -60,7 +81,7 @@ export function treeView({ layout, cell, columnLabel, tierLabel, node }: TreeVie
   const side = el(
     'div',
     { class: 'tt-side' },
-    ...layout.tiers.map((t) => place(el('div', { class: 'tt-tier', text: tierLabel(t.tier) }), 0, t.start * stepY, 44, t.span * stepY)),
+    ...layout.tiers.map((t) => place(el('div', { class: 'tt-tier', text: tierLabel(t.tier) }), 0, t.start * stepY, SIDE, t.span * stepY)),
   );
   side.style.height = `${height}px`;
   const grid = el('div', { class: 'tt-grid' });
@@ -68,7 +89,7 @@ export function treeView({ layout, cell, columnLabel, tierLabel, node }: TreeVie
     const head = el(
       'div',
       { class: 'tt-head' },
-      ...layout.columns.map((c) => place(el('div', { class: 'tt-column', text: columnLabel(c.key) }), c.start * stepX, 0, c.span * stepX, 24)),
+      ...layout.columns.map((c) => place(el('div', { class: 'tt-column', text: columnLabel(c.key) }), c.start * stepX, 0, c.span * stepX, HEAD)),
     );
     head.style.width = `${width}px`;
     grid.append(el('div', { class: 'tt-corner' }), head);

@@ -135,7 +135,12 @@ export function deriveStats(input: DeriveInput): DerivedStats {
     f.pilotMassKg + strikerMass + payloadKg * (1 - t.combat.strengthHandlingCut * strength);
   const handlingRatio = (thrustRatio * refMass) / handlingMassKg;
 
-  const sameNation = c.nationality === k.nationality || c.tags.includes('affinity.universal');
+  // Suomus pilots and crews mix foreign equipment freely (03 §3.3).
+  const sameNation =
+    c.nationality === k.nationality ||
+    c.nationality === 'suomus' ||
+    !!k.universalAffinity ||
+    c.tags.includes('affinity.universal');
   const maxSpeedMps =
     k.maxSpeedMps *
     uk.mul('maxSpeedMps') *

@@ -4,14 +4,14 @@ import type { EnemyPort, EnemySummary } from '../core/ports';
 import type { InputSnapshot, Tuning, WitchState } from '../core/types';
 
 /** Keeps a valid lock, or moves it on a press: nearest to the crosshair, then the next one, then none. */
-export function stepLock(w: WitchState, look: Quat, input: InputSnapshot, enemies: EnemyPort, tuning: Tuning): void {
+export function stepLock(w: WitchState, look: Quat, input: InputSnapshot, enemies: EnemyPort, tuning: Tuning, rangeMul = 1): void {
   const targets = enemies.targets();
   if (w.lockTargetId && !targets.some((t) => t.actorId === w.lockTargetId)) w.lockTargetId = null;
   if (!input.lockPressed) return;
   const view = rotate(look, FORWARD);
   const angle = (t: EnemySummary) => angleBetweenDeg(view, sub(t.position, w.position));
   const list = targets
-    .filter((t) => length(sub(t.position, w.position)) <= tuning.camera.lockRangeM && angle(t) <= tuning.camera.lockConeDeg)
+    .filter((t) => length(sub(t.position, w.position)) <= tuning.camera.lockRangeM * rangeMul && angle(t) <= tuning.camera.lockConeDeg)
     .sort((a, b) => angle(a) - angle(b));
   const at = list.findIndex((t) => t.actorId === w.lockTargetId);
   const next = list[(at + 1) % Math.max(list.length, 1)]?.actorId ?? null;

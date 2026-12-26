@@ -87,6 +87,14 @@ export function buildStriker(look: StrikerLook): THREE.Group {
   if (look.extra === 'belly') pieces.push(piece(box(r * 1.2, length * 0.9, r * 0.8), DARK, { at: [0, 0, -r * 1.3] }));
   if (look.extra === 'sidepods') pieces.push(...[-1, 1].map((s) => piece(box(r * 0.8, length * 0.55, r), DARK, { at: [s * r * 1.25, 0.03, 0] })));
 
+  if (look.extra === 'floats') {
+    for (const s of [-1, 1]) {
+      const x = s * r * 1.9;
+      pieces.push(piece(tube(r * 0.3, r * 0.22, length * 0.8, 6), hull, { at: [x, 0.02, -r * 1.7] }));
+      pieces.push(piece(box(0.012, 0.04, r * 1.4), DARK, { at: [x * 0.75, 0, -r * 1.1] }));
+    }
+  }
+
   const ringAt = look.pushVanes ? front : -front - 0.14;
   const vanes = glow('vanes', [0, 1, 2].map((i) =>
     piece(hoop(r * 1.45, 0.009, 1.3, 8), '#8FE9FF', { turn: [Math.PI / 2, 0, (i * Math.PI * 2) / 3] }),

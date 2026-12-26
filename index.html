@@ -5,15 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>蒼穹防線</title>
     <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1622; overscroll-behavior: none; }
+      /* Design tokens shared by the title, hangar and notices. */
+      :root {
+        --font-ui: system-ui, -apple-system, "Inter", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        --bg: #0b1118; --surface: #131c27; --surface-2: #1c2836; --surface-3: #263648; --line: #2b3b4e; --line-strong: #46607a;
+        --text: #f2f5f8; --dim: #a7b4c2; --accent: #5cd6d0; --accent-bg: #15494d; --cta: #e9a23b; --cta-text: #1a1204;
+        --warn: #ffd866; --danger: #ff8a82;
+        --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+        --radius-s: 6px; --radius: 10px;
+        --fs-xs: 11px; --fs-s: 12px; --fs-m: 13px; --fs-l: 16px; --fs-xl: clamp(28px, 7vw, 52px);
+      }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); overscroll-behavior: none; font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
       body { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
       canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-      #rotate { display: none; position: fixed; inset: 0; z-index: 2; align-items: center; justify-content: center; padding: 24px; text-align: center; background: #0b1622; color: #fff; font: 20px system-ui, sans-serif; touch-action: none; }
-      #title { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; padding: 16px; text-align: center; color: #f3f5ef; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='96'%3E%3Cpath d='M42 4 80 26v44L42 92 4 70V26z' fill='none' stroke='%2372d6d0' stroke-opacity='.09'/%3E%3C/svg%3E"), radial-gradient(90% 28% at 50% 88%, #cfe6f226 0%, transparent 70%), linear-gradient(#0a141d 0%, #1b3f57 68%, #0a141d 100%); font: 14px system-ui, sans-serif; }
-      #title h1 { margin: 0; letter-spacing: 0.3em; border-bottom: 3px solid #72d6d0; padding-bottom: 6px; }
+      #rotate { display: none; position: fixed; inset: 0; z-index: 2; align-items: center; justify-content: center; padding: 24px; text-align: center; background: var(--bg); color: var(--text); font: 600 20px var(--font-ui); touch-action: none; }
+      #title { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; gap: var(--space-4); align-items: center; justify-content: center; padding: var(--space-4); text-align: center; color: var(--text); background: radial-gradient(90% 40% at 50% 100%, #5cd6d026 0%, transparent 70%), linear-gradient(#0b1118 0%, #152536 70%, #0b1118 100%); font: 14px var(--font-ui); }
+      #title h1 { margin: 0; font-size: var(--fs-xl); font-weight: 700; letter-spacing: 0.24em; text-indent: 0.24em; }
+      #title h1::after { content: ""; display: block; width: 64px; height: 3px; margin: var(--space-3) auto 0; border-radius: 2px; background: var(--accent); }
+      #title p { margin: 0; color: var(--dim); letter-spacing: 0.08em; }
       #title[hidden] { display: none; }
-      #title button { min-height: 48px; min-width: 180px; font: inherit; color: inherit; background: #176a6a; border: 1px solid #72d6d0; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); cursor: pointer; }
-      #title button:focus-visible { outline: 3px solid #ffe28a; outline-offset: -5px; }
+      #title button { min-height: 48px; min-width: 200px; font: 600 var(--fs-l) var(--font-ui); color: var(--cta-text); background: var(--cta); border: 0; border-radius: var(--radius); cursor: pointer; }
+      #title button:focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; }
       #safe-area { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
       #error { display: none; position: fixed; inset: 0; padding: 24px; overflow: auto; white-space: pre-wrap; background: #1a0b0b; color: #ffd0d0; font: 14px ui-monospace, monospace; }
     </style>

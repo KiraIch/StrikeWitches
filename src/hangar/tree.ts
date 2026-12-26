@@ -1,5 +1,5 @@
 /** Layout of the hangar trees. Pure: positions are grid cells derived from data fields, never from ids. */
-import type { Cost, SaveData, SavedLoadout, Slot } from '../core/types';
+import type { Cost, SaveData, SavedLoadout, Slot, StrikerCategory } from '../core/types';
 import type { Registry } from '../data/registry';
 import { isOwned } from './rules';
 import { missingRequirements, type UnlockKind } from './transactions';
@@ -105,6 +105,34 @@ export const strikerTree = (registry: Registry, nation: string): TreeLayout =>
 /** Every striker, for the loadout page. */
 export const strikerForest = (registry: Registry): TreeLayout => forestLayout(registry.strikers.map(lineage));
 
+/** Columns of a nation's technology tree, left to right. */
+export const STRIKER_GROUPS = [
+  ['carrier', ['carrier']],
+  ['land', ['land_single']],
+  ['heavy', ['land_twin', 'night']],
+  ['jet', ['jet', 'rocket']],
+  ['water', ['seaplane_fighter', 'flying_boat', 'recon_sea']],
+  ['recon', ['recon_land', 'recon_carrier', 'liaison']],
+] as const satisfies readonly (readonly [string, readonly StrikerCategory[]])[];
+
+export type StrikerGroup = (typeof STRIKER_GROUPS)[number][0];
+
+const groupIndex = (category: StrikerCategory) =>
+  STRIKER_GROUPS.findIndex(([, list]) => (list as readonly StrikerCategory[]).includes(category));
+
+/** One nation: a column per category group, a band of rows per tier (older first), prerequisites linked. */
+export function strikerCategoryTree(registry: Registry, nation: string): TreeLayout {
+  const items = registry.strikers
+    .filter((s) => s.nationality === nation)
+    .sort((a, b) => groupIndex(a.category) - groupIndex(b.category) || a.year - b.year);
+  const layout = groupedLayout(items.map((s) => ({ id: s.id, group: STRIKER_GROUPS[groupIndex(s.category)]![0], tier: s.tier })));
+  const ids = new Set(items.map((s) => s.id));
+  return {
+    ...layout,
+    edges: items.flatMap((s) => s.prerequisiteStrikerIds.filter((p) => ids.has(p)).map((from) => ({ from, to: s.id }))),
+  };
+}
+
 /** The "carry nothing" choice of the secondary slot. */
 export const NO_WEAPON = 'none';
 
@@ -201,9 +229,8 @@ export function treeStep(layout: TreeLayout, from: string, direction: TreeDirect
   const linked = new Set(
     layout.edges.flatMap((e) => (e.from === from ? [e.to] : e.to === from ? [e.from] : [])),
   );
-  // Vertically: the linked node, else the same column. Sideways: the next column, closest row.
-  let pool = vertical ? ahead.filter((n) => linked.has(n.id)) : [];
-  if (pool.length === 0) pool = vertical ? ahead.filter((n) => n.col === here.col) : ahead;
+  // Vertically: the nearest row among linked nodes and the same column. Sideways: the next column, closest row.
+  let pool = vertical ? ahead.filter((n) => n.col === here.col || linked.has(n.id)) : ahead;
   if (pool.length === 0) pool = ahead;
   const best = [...pool].sort((a, b) => along(a) - along(b) || across(a) - across(b))[0];
   return best?.id ?? null;

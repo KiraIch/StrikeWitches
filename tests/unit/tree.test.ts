@@ -5,18 +5,22 @@ import {
   researchPage,
   moduleTree,
   optionTree,
+  STRIKER_GROUPS,
+  strikerCategoryTree,
   strikerForest,
   strikerTree,
   treeStep,
   weaponTree,
   type TreeLayout,
 } from '../../src/hangar/tree';
+import { edgePath } from '../../src/ui/screens/treeView';
 import { registry } from './helpers';
 
 const cells = (t: TreeLayout) => new Set(t.nodes.map((n) => `${n.col},${n.row}`));
 const nations = [...new Set(registry.strikers.map((s) => s.nationality))];
 const trees = (): TreeLayout[] => [
   ...nations.map((n) => strikerTree(registry, n)),
+  ...nations.map((n) => strikerCategoryTree(registry, n)),
   strikerForest(registry),
   weaponTree(registry),
   weaponTree(registry, 'main'),
@@ -56,6 +60,56 @@ describe('hangar tree layout', () => {
     expect(t.edges).toContainEqual({ from: 'a:2', to: 'a:3' });
     expect(t.edges).toHaveLength(3);
     expect(cells(t).size).toBe(5);
+  });
+});
+
+describe('category technology tree', () => {
+  it('groups every striker of a nation once, by tier, with its prerequisite links', () => {
+    for (const nation of nations) {
+      const t = strikerCategoryTree(registry, nation);
+      const own = registry.strikers.filter((s) => s.nationality === nation);
+      expect(t.nodes.map((n) => n.id).sort()).toEqual(own.map((s) => s.id).sort());
+      expect(cells(t).size).toBe(own.length);
+      for (const s of own) {
+        const node = t.nodes.find((n) => n.id === s.id)!;
+        const key = t.columns[node.col]!.key;
+        expect(STRIKER_GROUPS.find(([g]) => g === key)![1]).toContain(s.category);
+        const band = t.tiers.find((x) => x.tier === s.tier)!;
+        expect(node.row).toBeGreaterThanOrEqual(band.start);
+        expect(node.row).toBeLessThan(band.start + band.span);
+      }
+      expect(t.edges).toHaveLength(own.reduce((sum, s) => sum + s.prerequisiteStrikerIds.length, 0));
+    }
+  });
+});
+
+describe('tree connectors', () => {
+  const cell = { width: 152, height: 80 };
+  const [stepX, stepY] = [cell.width + 16, cell.height + 16];
+
+  it('never run through a card', () => {
+    for (const nation of nations) {
+      const t = strikerCategoryTree(registry, nation);
+      const node = (id: string) => t.nodes.find((n) => n.id === id)!;
+      for (const e of t.edges) {
+        const steps = [...edgePath(node(e.from), node(e.to), cell).matchAll(/([MVH])([\d.]+)(?: ([\d.]+))?/g)];
+        let [x, y] = [Number(steps[0]![2]), Number(steps[0]![3])];
+        for (const [, command, value] of steps.slice(1)) {
+          const [nx, ny] = command === 'H' ? [Number(value), y] : [x, Number(value)];
+          for (const n of t.nodes) {
+            const left = n.col * stepX + 8;
+            const top = n.row * stepY + 8;
+            const hit =
+              Math.max(x, nx) > left &&
+              Math.min(x, nx) < left + cell.width &&
+              Math.max(y, ny) > top &&
+              Math.min(y, ny) < top + cell.height;
+            expect(hit, `${e.from}>${e.to} crosses ${n.id}`).toBe(false);
+          }
+          [x, y] = [nx, ny];
+        }
+      }
+    }
   });
 });
 
@@ -119,8 +173,8 @@ describe('weapon options', () => {
 
 describe('page choice', () => {
   it('falls back to the first page when the nation has no strikers', () => {
-    const pages = [...nations, 'weapons'];
-    expect(nations).not.toContain('suomus');
+    const pages = [...nations.filter((n) => n !== 'suomus'), 'weapons'];
+    expect(pages).not.toContain('suomus');
     expect(researchPage(pages, null, 'suomus')).toBe(pages[0]);
     expect(researchPage(pages, null, 'karlsland')).toBe('karlsland');
     expect(researchPage(pages, 'weapons', 'fuso')).toBe('weapons');

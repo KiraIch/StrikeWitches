@@ -98,6 +98,9 @@ export class SceneView {
   private readonly trail = new Particles(64, 0.07);
   /** Screen position of the resupply zone, in a mission. */
   zone: Marker | null = null;
+  /** Screen position of the recon point still to scan. */
+  recon: Marker | null = null;
+  private reconBeacon: THREE.Group | null = null;
   /** Screen position of the point straight ahead of the body. */
   readonly nose: Marker = { x: 0, y: 0, visible: false };
 
@@ -202,6 +205,21 @@ export class SceneView {
     rings.add(pillar);
     rings.position.set(...zone.centerM);
     this.scene.add(rings);
+    const first = mission.objective.reconPoints?.[0];
+    if (first) {
+      this.reconBeacon = new THREE.Group();
+      for (const height of [-150, 150]) {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(first.radiusM, 1.6, 3, 30),
+          new THREE.MeshBasicMaterial({ color: '#ffd45e', transparent: true, opacity: 0.6, depthWrite: false }),
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = height;
+        this.reconBeacon.add(ring);
+      }
+      this.reconBeacon.position.set(...first.centerM);
+      this.scene.add(this.reconBeacon);
+    }
     for (const miasma of mission.miasmaZones) {
       const cloud = new THREE.Mesh(
         new THREE.IcosahedronGeometry(miasma.radiusM, 3),
@@ -231,6 +249,11 @@ export class SceneView {
     const mission = this.options.mission;
     const state = world.mission;
     if (!mission || !state) return;
+    const point = mission.objective.reconPoints?.[state.reconIndex];
+    if (this.reconBeacon) {
+      this.reconBeacon.visible = !!point;
+      if (point) this.reconBeacon.position.set(...point.centerM);
+    }
     const spent = state.usesLeft <= 0;
     const filled = state.dwellSec / mission.resupplyZone.dwellSec;
     this.buoys.forEach((ring, i) => {
@@ -550,6 +573,8 @@ export class SceneView {
     this.collectMarkers(world);
     const zone = this.options.mission?.resupplyZone;
     this.zone = zone ? this.project(v3(...zone.centerM)) : null;
+    const recon = this.options.mission?.objective.reconPoints?.[world.mission?.reconIndex ?? 0];
+    this.recon = recon ? this.project(v3(...recon.centerM)) : null;
     const ahead = rotate(orientation, FORWARD);
     const point = new THREE.Vector3(ahead.x, ahead.y, ahead.z).multiplyScalar(1000).add(position).project(this.camera);
     this.nose.visible = point.z < 1;

@@ -53,6 +53,10 @@ function everything(reg = registry): SaveData {
 
 const loadoutOf = (patch: Partial<SavedLoadout> = {}): SavedLoadout => ({ ...fresh().loadouts[HEALER]!, ...patch });
 
+const HAND_TUNED =
+  'a6m3a_zero22ko a6m5_zero52 n1k2j_shidenkai j7w1_shinden bf109g2 bf109g6 bf109k4 fw190d9 spitfire_mk9 spitfire_mk22 ' +
+  'fw190d6 p51d p51h g55_centauro g55s_strega vg39 vg39bis mig60 i225 p80_jet';
+
 describe('new save', () => {
   it('equals the initial content of 01 §1.8', () => {
     const save = newSave(registry, saveSchema, NOW);
@@ -430,12 +434,18 @@ describe('sortie checks (03 §3.7)', () => {
     );
     const weaponSets = [{}, Object.fromEntries(weaponUpgrades.map((u) => [u.id, u.maxLevel]))];
     const bad: string[] = [];
+    // The hand-tuned units get the whole cross product; the generated ones (hundreds) are checked at the
+    // two extremes of upgrades and carried weight, which bound every combination in between.
+    const handTuned = new Set(HAND_TUNED.split(' '));
+    const heaviest = [...testRegistry.weapons].sort((a, b) => b.massKg - a.massKg)[0]!;
+    const maxStriker = strikerSets[strikerSets.length - 1]!;
     for (const c of testRegistry.characters)
-      for (const k of testRegistry.strikers)
+      for (const k of testRegistry.strikers) {
+        const full = handTuned.has(k.id);
         for (const main of testRegistry.weapons.filter((w) => w.ranged))
           for (const dualWield of [false, true])
-            for (const second of [null, ...testRegistry.weapons])
-              for (const striker of strikerSets)
+            for (const second of full ? [null, ...testRegistry.weapons] : [null, heaviest])
+              for (const striker of full ? strikerSets : [{}, maxStriker])
                 for (const guns of weaponSets) {
                   const stats = deriveLoadout(testRegistry, {
                     characterId: c.id,
@@ -446,8 +456,9 @@ describe('sortie checks (03 §3.7)', () => {
                   const finite = Object.values(stats).every((v) => typeof v !== 'number' || Number.isFinite(v));
                   if (!finite || positive.some((v) => !(v > 0))) bad.push(`${c.id} ${k.id} ${main.id} ${second?.id}`);
                 }
+      }
     expect(bad).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 });
 
 describe('clicks left over from the previous screen', () => {

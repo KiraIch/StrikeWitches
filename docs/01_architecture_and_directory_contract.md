@@ -617,10 +617,10 @@
 | `mission_01` | 下原定子、喬潔特、羅斯曼 |
 | `mission_02` | 克魯平斯基、拉爾、波克雷什金 |
 | `mission_03` | 雁淵孝美（507） |
-| `mission_04` | 宮藤芳佳、坂本美緒、莉涅特 |
-| `mission_05` | 米娜、巴克霍恩、哈特曼 |
-| `mission_06` | 夏洛特、露琪尼、佩琳 |
-| `mission_07` | 桑妮亞、艾拉 |
+| `mission_18` | 宮藤芳佳、坂本美緒、莉涅特 |
+| `mission_22` | 米娜、巴克霍恩、哈特曼 |
+| `mission_26` | 夏洛特、露琪尼、佩琳 |
+| `mission_30` | 桑妮亞、艾拉 |
 - 結算時 `Hangar.settle` 回傳本次新加入的角色 id，結算畫面列出名稱。
 - 事件新增 `ultimate:charging { actorId }`、`ultimate:released { actorId, weaponId, origin, direction, rangeM, arcDeg }`。
 - `src/combat/ultimate.ts` 只經 `EnemyPort.sweep` 傷害敵人；`Selection.ultimate` 表示本次出擊是否開放。

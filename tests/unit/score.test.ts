@@ -86,10 +86,14 @@ describe('waves and survive (09 A4)', () => {
         if (e.core) s.enemies.applyCoreDamage(e.actorId, 1e9, v3());
         else for (const p of e.plates) s.enemies.applyPlateDamage(e.actorId, p.plateId, 1e9, 1, v3());
       }
+      // Recon: once every wave is in, the flyer is carried to the point still to scan.
+      const state = s.world.mission!;
+      const point = data.objective.reconPoints?.[state.reconIndex];
+      if (point && state.nextWave === data.waves.length) s.world.player.position = v3(...point.centerM);
       s.step(input());
       idle = s.world.enemies.length === 0 ? idle + 1 / 60 : 0;
-      // Timed waves and the survival mission are deliberate lulls (09 A4).
-      const planned = data.waves[s.world.mission!.nextWave]?.trigger === 'elapsed' || data.objective.type === 'survive';
+      // Timed waves, survival and flying between recon points are deliberate lulls (09 A4).
+      const planned = data.waves[s.world.mission!.nextWave]?.trigger === 'elapsed' || data.objective.type === 'survive' || data.objective.type === 'recon';
       if (planned) idle = 0;
       expect(idle).toBeLessThan(12);
     }

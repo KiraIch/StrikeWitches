@@ -61,6 +61,16 @@ export function missionGain(tuning: Tuning, clearReward: Cost, kills: Cost, rank
   };
 }
 
+/** A living flyer within the upright cylinder of a resupply zone or recon point. */
+function insideCylinder(player: WitchState, zone: { centerM: [number, number, number]; radiusM: number }): boolean {
+  const [x, y, z] = zone.centerM;
+  return (
+    player.hp > 0 &&
+    Math.hypot(player.position.x - x, player.position.z - z) <= zone.radiusM &&
+    Math.abs(player.position.y - y) <= ZONE_HALF_HEIGHT_M
+  );
+}
+
 export interface MissionContext {
   mission: MissionData;
   tuning: Tuning;
@@ -96,6 +106,9 @@ export function createMission(ctx: MissionContext): Mission {
     killRewards: { supplyPoints: 0, coreSalvage: 0 },
     dwellSec: 0,
     usesLeft: mission.resupplyZone.uses,
+    reconIndex: 0,
+    reconSec: 0,
+    huntKills: 0,
     result: null,
   };
   /** One resupply per visit: the player has to leave before the zone works again [設計假設]. */
@@ -176,12 +189,7 @@ export function createMission(ctx: MissionContext): Mission {
 
   function resupplyStep(player: WitchState, dt: number): void {
     const zone = mission.resupplyZone;
-    const [x, y, z] = zone.centerM;
-    const inside =
-      player.hp > 0 &&
-      Math.hypot(player.position.x - x, player.position.z - z) <= zone.radiusM &&
-      Math.abs(player.position.y - y) <= ZONE_HALF_HEIGHT_M;
-    if (!inside) {
+    if (!insideCylinder(player, zone)) {
       served = false;
       state.dwellSec = 0;
       return;
@@ -193,6 +201,20 @@ export function createMission(ctx: MissionContext): Mission {
     state.usesLeft -= 1;
     served = true;
     bus.emit('mission:resupplied', { actorId: player.actorId, usesLeft: state.usesLeft });
+  }
+
+  /** Scans the current point while the flyer stays inside it; leaving starts that stay over. */
+  function reconStep(player: WitchState, dt: number): void {
+    const point = mission.objective.reconPoints?.[state.reconIndex];
+    if (!point) return;
+    if (!insideCylinder(player, point)) {
+      state.reconSec = 0;
+      return;
+    }
+    state.reconSec += dt;
+    if (state.reconSec < mission.objective.reconDwellSec! - EPS) return;
+    state.reconSec = 0;
+    state.reconIndex += 1;
   }
 
   return {
@@ -237,6 +259,7 @@ export function createMission(ctx: MissionContext): Mission {
         state.killRewards.supplyPoints += reward.supplyPoints;
         state.killRewards.coreSalvage += reward.coreSalvage;
         if (type === 'destroy_core' && kill.enemyId === targetEnemyId) coreTaken = true;
+        if (type === 'hunt' && kill.enemyId === targetEnemyId) state.huntKills += 1;
       }
       // Miasma surrounds the flyer, so a raised shield takes it whichever way she faces [設計假設].
       for (const zone of mission.miasmaZones) {
@@ -249,6 +272,7 @@ export function createMission(ctx: MissionContext): Mission {
         });
       }
       resupplyStep(player, dt);
+      if (type === 'recon') reconStep(player, dt);
 
       if (type === 'endless') {
         if (state.nextWave > 0 && state.nextWave % 3 === 0 && enemies.countAlive(state.waveActorIds) === 0 && state.clearedSec === 0) {
@@ -265,7 +289,11 @@ export function createMission(ctx: MissionContext): Mission {
           ? coreTaken
           : type === 'survive'
             ? player.hp > 0 && state.timeSec >= mission.objective.surviveSec! - EPS
-            : cleared && survivors() >= minShips;
+            : type === 'recon'
+              ? player.hp > 0 && state.reconIndex >= mission.objective.reconPoints!.length
+              : type === 'hunt'
+                ? state.huntKills >= mission.objective.targetCount!
+                : cleared && survivors() >= minShips;
       if (won) return end(true, 'cleared');
       if (player.hp <= 0) end(false, 'defeated');
       else if (survivors() < minShips) end(false, 'convoy_lost');

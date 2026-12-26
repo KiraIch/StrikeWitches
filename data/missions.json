@@ -4,6 +4,7 @@
     {
       "id": "mission_01",
       "displayName": "海峽攔截",
+      "chapter": "第一章 不列顛尼亞・海峽防線",
       "briefing": "觀測站回報：低空出現成群稜片，正沿海峽逼近。先肅清子機群，隨後出現的裝甲個體需打穿外殼才能看見核心。彈藥不足時返回後方的補給空域。",
       "order": 1,
       "prerequisiteMissionId": null,
@@ -177,6 +178,7 @@
     {
       "id": "mission_02",
       "displayName": "船團護衛",
+      "chapter": "第一章 不列顛尼亞・海峽防線",
       "briefing": "三艘運輸船正向北航行。敵群會分出兵力攻擊船隻，至少保住一艘抵達即可完成任務；全部保住才能取得最高評價。",
       "order": 2,
       "prerequisiteMissionId": "mission_01",
@@ -291,6 +293,7 @@
     {
       "id": "mission_03",
       "displayName": "要塞突入",
+      "chapter": "第一章 不列顛尼亞・海峽防線",
       "briefing": "高空偵測到巨大的結晶巢體。摧毀巢體核心即可結束作戰，其餘敵機會隨之撤離。外殼再生很快，請集中攻擊單一方向。",
       "order": 3,
       "prerequisiteMissionId": "mission_02",
@@ -404,6 +407,7 @@
     {
       "id": "mission_04",
       "displayName": "碎雲伏擊",
+      "chapter": "第一章 不列顛尼亞・海峽防線",
       "briefing": "雲層裡的反應忽隱忽現。擬體會裝作雲塊，靠近或命中才現形。保持高度與距離，先清子機，再逐一擊破現形的目標。",
       "order": 4,
       "prerequisiteMissionId": "mission_03",
@@ -526,6 +530,7 @@
     {
       "id": "mission_05",
       "displayName": "長程壓制",
+      "chapter": "第一章 不列顛尼亞・海峽防線",
       "briefing": "撐過三分半鐘等待主力抵達。遠方有狙擊個體，看到預警線就持續橫移，有空檔再切入近距離擊破。",
       "order": 5,
       "prerequisiteMissionId": "mission_04",
@@ -681,6 +686,7 @@
     {
       "id": "mission_06",
       "displayName": "凍港護航",
+      "chapter": "第一章 不列顛尼亞・海峽防線",
       "briefing": "護送四艘運輸船駛離凍港。疾行體直撲船團需優先攔截；凍息環體的寒氣可用護盾正面擋下。",
       "order": 6,
       "prerequisiteMissionId": "mission_05",
@@ -817,6 +823,7 @@
     {
       "id": "mission_07",
       "displayName": "分光迷陣",
+      "chapter": "第一章 不列顛尼亞・海峽防線",
       "briefing": "巢片受創後會分裂並藏起核心。分裂後找出重組外殼的本體，用範圍火力或連續射擊收拾分身。",
       "order": 7,
       "prerequisiteMissionId": "mission_06",
@@ -945,6 +952,7 @@
     {
       "id": "mission_08",
       "displayName": "母體決戰",
+      "chapter": "第一章 不列顛尼亞・海峽防線",
       "briefing": "母體持有兩顆核心，外殼重組時暫停強攻、清掉護衛。打穿任一側外殼，集中火力擊破露出的核心。",
       "order": 8,
       "prerequisiteMissionId": "mission_07",
@@ -1056,8 +1064,4334 @@
       "bgmId": "bgm.mission_03"
     },
     {
+      "id": "mission_09",
+      "displayName": "西岸偵照",
+      "chapter": "第二章 高盧・西岸反攻",
+      "briefing": "反攻高盧之前，需要最新的地面影像。依序飛抵三處偵察空域並保持停留拍攝；敵機可以不必全部擊落，活著帶回底片才算成功。",
+      "order": 9,
+      "prerequisiteMissionId": "mission_08",
+      "environment": "channel_overcast",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 480,
+      "enemyHpMul": 1.05,
+      "enemyDamageMul": 1.05,
+      "objective": {
+        "type": "recon",
+        "targetEnemyId": null,
+        "reconPoints": [
+          {
+            "centerM": [-950, 700, -1150],
+            "radiusM": 220
+          },
+          {
+            "centerM": [1050, 900, -1800],
+            "radiusM": 220
+          },
+          {
+            "centerM": [1450, 600, 850],
+            "radiusM": 220
+          }
+        ],
+        "reconDwellSec": 7
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "vee",
+              "centerM": [0, 900, -1350],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 30,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [-1150, 900, -700],
+              "spacingM": 50
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 4,
+              "formation": "line",
+              "centerM": [1150, 900, -700],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_3",
+          "trigger": "elapsed",
+          "delaySec": 70,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [650, 900, -1150],
+              "spacingM": 220
+            }
+          ],
+          "callout": "迎擊體正在爬升"
+        },
+        {
+          "id": "wave_4",
+          "trigger": "elapsed",
+          "delaySec": 115,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "sphere",
+              "centerM": [650, 900, 1150],
+              "spacingM": 110
+            }
+          ]
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 3800,
+        "coreSalvage": 12
+      },
+      "rankTimeSec": {
+        "s": 120,
+        "a": 180,
+        "b": 270
+      },
+      "chainPar": 8,
+      "bonusObjectives": [
+        {
+          "type": "hp_above",
+          "value": 0.6
+        },
+        {
+          "type": "perfect_evades",
+          "value": 3
+        }
+      ],
+      "bgmId": "bgm.mission_01"
+    },
+    {
+      "id": "mission_10",
+      "displayName": "登陸船團",
+      "chapter": "第二章 高盧・西岸反攻",
+      "briefing": "第一批補給船正駛向高盧海岸。投彈型會貼著海面逼近，請優先攔截低空目標，至少兩艘船抵達才能建立灘頭。",
+      "order": 10,
+      "prerequisiteMissionId": "mission_09",
+      "environment": "channel_day",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 600, 500],
+      "timeLimitSec": 720,
+      "enemyHpMul": 1.05,
+      "enemyDamageMul": 1.05,
+      "objective": {
+        "type": "protect_convoy",
+        "targetEnemyId": null
+      },
+      "convoy": {
+        "count": 4,
+        "hpEach": 1600,
+        "minSurvivors": 2,
+        "centerM": [0, 0, -200],
+        "spacingM": 150,
+        "speedMps": 6,
+        "visualId": "vis.ally.convoy_ship"
+      },
+      "resupplyZone": {
+        "centerM": [0, 300, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "vee",
+              "centerM": [-650, 600, -1150],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [1150, 600, -700],
+              "spacingM": 40
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 4,
+              "formation": "line",
+              "centerM": [-1350, 600, 0],
+              "spacingM": 50
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 800, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [450, 600, -1250],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2,
+          "callout": "轟炸體朝船團前進"
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 10,
+              "formation": "line",
+              "centerM": [1350, 600, 0],
+              "spacingM": 50
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1150, 600, -700],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 1
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 4100,
+        "coreSalvage": 13
+      },
+      "rankTimeSec": {
+        "s": 300,
+        "a": 420,
+        "b": 540
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "convoy_intact",
+          "value": 1
+        },
+        {
+          "type": "chain_at_least",
+          "value": 12
+        }
+      ],
+      "bgmId": "bgm.mission_02"
+    },
+    {
+      "id": "mission_11",
+      "displayName": "獵殺盾冠",
+      "chapter": "第二章 高盧・西岸反攻",
+      "briefing": "一群盾冠護衛體正在掩護敵方通訊節點。擊落指定數量的護衛體即可撤離，周圍子機只需在擋路時清除。",
+      "order": 11,
+      "prerequisiteMissionId": "mission_10",
+      "environment": "channel_overcast",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 600,
+      "enemyHpMul": 1.1,
+      "enemyDamageMul": 1.1,
+      "objective": {
+        "type": "hunt",
+        "targetEnemyId": "neuroi_bulwark_m",
+        "targetCount": 5
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 900, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "vee",
+              "centerM": [-850, 900, -1050],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1250, 900, -450],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [1350, 900, 250],
+              "spacingM": 50
+            }
+          ],
+          "remainingAtMost": 3
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-1350, 900, -250],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 900, -1350],
+              "spacingM": 0
+            }
+          ],
+          "remainingAtMost": 3,
+          "callout": "護衛編隊主力出現"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 4300,
+        "coreSalvage": 14
+      },
+      "rankTimeSec": {
+        "s": 210,
+        "a": 300,
+        "b": 420
+      },
+      "chainPar": 10,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 10
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_12",
+      "displayName": "廢都上空",
+      "chapter": "第二章 高盧・西岸反攻",
+      "briefing": "舊都上空瀰漫瘴氣，視線受阻。避開紫色雲團，清除盤據其中的擬態與狙擊個體。",
+      "order": 12,
+      "prerequisiteMissionId": "mission_11",
+      "environment": "storm_front",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 720,
+      "enemyHpMul": 1.1,
+      "enemyDamageMul": 1.1,
+      "objective": {
+        "type": "destroy_all",
+        "targetEnemyId": null
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [
+        {
+          "centerM": [300, 900, -850],
+          "radiusM": 350,
+          "damagePerSec": 4
+        },
+        {
+          "centerM": [-1100, 900, 0],
+          "radiusM": 300,
+          "damagePerSec": 4
+        }
+      ],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-650, 900, -1150],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "vee",
+              "centerM": [650, 900, -1150],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 900, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [1350, 900, -250],
+              "spacingM": 50
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1150, 900, 650],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1150, 900, -700],
+              "spacingM": 0
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1100, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [850, 900, -1050],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "sphere",
+              "centerM": [-850, 900, -1050],
+              "spacingM": 110
+            }
+          ],
+          "remainingAtMost": 1
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 4500,
+        "coreSalvage": 15
+      },
+      "rankTimeSec": {
+        "s": 270,
+        "a": 390,
+        "b": 540
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_01"
+    },
+    {
+      "id": "mission_13",
+      "displayName": "高盧橋頭堡",
+      "chapter": "第二章 高盧・西岸反攻",
+      "briefing": "敵軍在河口築起巢體，是西岸最後的據點。先削弱護衛編隊，再破壞巢體外殼，擊毀露出的核心。",
+      "order": 13,
+      "prerequisiteMissionId": "mission_12",
+      "environment": "sea_dusk",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 960,
+      "enemyHpMul": 1.15,
+      "enemyDamageMul": 1.15,
+      "objective": {
+        "type": "destroy_core",
+        "targetEnemyId": "neuroi_fortress_xl"
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-450, 900, -1250],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "vee",
+              "centerM": [450, 900, -1250],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [1400, 1100, -800],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1150, 900, -700],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1350, 900, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [-1350, 900, 0],
+              "spacingM": 50
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fortress_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1100, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "sphere",
+              "centerM": [250, 900, -1350],
+              "spacingM": 110
+            }
+          ],
+          "remainingAtMost": 1,
+          "callout": "巢體浮上"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 5400,
+        "coreSalvage": 18
+      },
+      "rankTimeSec": {
+        "s": 420,
+        "a": 600,
+        "b": 780
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_14",
+      "displayName": "邊境警戒",
+      "chapter": "第三章 卡爾斯蘭・黑雲壓境",
+      "briefing": "卡爾斯蘭邊境的雷達站失去聯絡。撐到增援編隊抵達，敵群會從多個方向分批壓上。",
+      "order": 14,
+      "prerequisiteMissionId": "mission_13",
+      "environment": "night_clear",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 280,
+      "enemyHpMul": 1.15,
+      "enemyDamageMul": 1.15,
+      "objective": {
+        "type": "survive",
+        "targetEnemyId": null,
+        "surviveSec": 240
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "vee",
+              "centerM": [0, 900, -1350],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 35,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1350, 900, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [1350, 900, 0],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_3",
+          "trigger": "elapsed",
+          "delaySec": 80,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [650, 900, 1150],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [-650, 900, 1150],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_4",
+          "trigger": "elapsed",
+          "delaySec": 130,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [950, 900, -950],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-950, 900, -950],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_5",
+          "trigger": "elapsed",
+          "delaySec": 180,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1100, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 10,
+              "formation": "sphere",
+              "centerM": [0, 900, 1350],
+              "spacingM": 110
+            }
+          ],
+          "callout": "大型反應自正面接近"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 5000,
+        "coreSalvage": 16
+      },
+      "rankTimeSec": {
+        "s": 200,
+        "a": 220,
+        "b": 240
+      },
+      "chainPar": 16,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 16
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_15",
+      "displayName": "鐵路撤離",
+      "chapter": "第三章 卡爾斯蘭・黑雲壓境",
+      "briefing": "難民列車改由內河駁船接運。守住船隊直到敵群全滅，狙擊個體的射線會優先指向船身。",
+      "order": 15,
+      "prerequisiteMissionId": "mission_14",
+      "environment": "channel_overcast",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 700, 500],
+      "timeLimitSec": 720,
+      "enemyHpMul": 1.15,
+      "enemyDamageMul": 1.15,
+      "objective": {
+        "type": "protect_convoy",
+        "targetEnemyId": null
+      },
+      "convoy": {
+        "count": 5,
+        "hpEach": 1800,
+        "minSurvivors": 3,
+        "centerM": [0, 0, -200],
+        "spacingM": 150,
+        "speedMps": 6,
+        "visualId": "vis.ally.convoy_ship"
+      },
+      "resupplyZone": {
+        "centerM": [0, 400, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-950, 700, -950],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "vee",
+              "centerM": [950, 700, -950],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 10,
+              "formation": "line",
+              "centerM": [1350, 700, 0],
+              "spacingM": 50
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1250, 700, -450],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1400, 900, -800],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1350, 700, 0],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [650, 700, -1150],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [-650, 700, -1150],
+              "spacingM": 50
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 700, -1350],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 1
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 5200,
+        "coreSalvage": 17
+      },
+      "rankTimeSec": {
+        "s": 330,
+        "a": 450,
+        "b": 570
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "convoy_intact",
+          "value": 1
+        },
+        {
+          "type": "chain_at_least",
+          "value": 14
+        }
+      ],
+      "bgmId": "bgm.mission_01"
+    },
+    {
+      "id": "mission_16",
+      "displayName": "黑雲深處",
+      "chapter": "第三章 卡爾斯蘭・黑雲壓境",
+      "briefing": "偵察隊在黑雲中發現四個異常反應源。潛入瘴氣邊緣逐一記錄，注意停留時間越久護盾消耗越大。",
+      "order": 16,
+      "prerequisiteMissionId": "mission_15",
+      "environment": "storm_front",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 600,
+      "enemyHpMul": 1.2,
+      "enemyDamageMul": 1.2,
+      "objective": {
+        "type": "recon",
+        "targetEnemyId": null,
+        "reconPoints": [
+          {
+            "centerM": [-1400, 800, -800],
+            "radiusM": 220
+          },
+          {
+            "centerM": [0, 1100, -2400],
+            "radiusM": 220
+          },
+          {
+            "centerM": [1700, 700, -600],
+            "radiusM": 220
+          },
+          {
+            "centerM": [500, 900, 1400],
+            "radiusM": 220
+          }
+        ],
+        "reconDwellSec": 8
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [
+        {
+          "centerM": [-1400, 900, -800],
+          "radiusM": 320,
+          "damagePerSec": 5
+        },
+        {
+          "centerM": [1700, 900, -600],
+          "radiusM": 320,
+          "damagePerSec": 5
+        }
+      ],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1150, 900, -700],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [0, 900, -1350],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 40,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 900, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [1250, 900, -450],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_3",
+          "trigger": "elapsed",
+          "delaySec": 85,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1250, 900, -450],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "sphere",
+              "centerM": [1250, 900, -450],
+              "spacingM": 110
+            }
+          ]
+        },
+        {
+          "id": "wave_4",
+          "trigger": "elapsed",
+          "delaySec": 135,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [450, 900, 1250],
+              "spacingM": 220
+            }
+          ],
+          "callout": "追擊編隊來襲"
+        },
+        {
+          "id": "wave_5",
+          "trigger": "elapsed",
+          "delaySec": 190,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1150, 900, 650],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1150, 900, 650],
+              "spacingM": 220
+            }
+          ]
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 5500,
+        "coreSalvage": 18
+      },
+      "rankTimeSec": {
+        "s": 180,
+        "a": 270,
+        "b": 390
+      },
+      "chainPar": 10,
+      "bonusObjectives": [
+        {
+          "type": "hp_above",
+          "value": 0.5
+        },
+        {
+          "type": "perfect_evades",
+          "value": 5
+        }
+      ],
+      "bgmId": "bgm.mission_02"
+    },
+    {
+      "id": "mission_17",
+      "displayName": "轟炸機群截擊",
+      "chapter": "第三章 卡爾斯蘭・黑雲壓境",
+      "briefing": "重型轟炸體編隊朝內陸城市推進。擊落指定數量的轟炸體即可瓦解攻勢，拆掉一面外殼後集中射擊核心。",
+      "order": 17,
+      "prerequisiteMissionId": "mission_16",
+      "environment": "sea_dusk",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 720,
+      "enemyHpMul": 1.2,
+      "enemyDamageMul": 1.2,
+      "objective": {
+        "type": "hunt",
+        "targetEnemyId": "neuroi_bomber_l",
+        "targetCount": 4
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1100, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-650, 900, -1150],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1500, 1100, -550],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "vee",
+              "centerM": [-850, 900, -1050],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 1
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1050, 1100, -1250],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [850, 900, -1050],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 1,
+          "callout": "雙機編隊進入空域"
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1350, 900, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [-1350, 900, 0],
+              "spacingM": 50
+            }
+          ],
+          "remainingAtMost": 2
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 5800,
+        "coreSalvage": 20
+      },
+      "rankTimeSec": {
+        "s": 270,
+        "a": 390,
+        "b": 540
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_18",
+      "displayName": "要塞都市解圍",
+      "chapter": "第三章 卡爾斯蘭・黑雲壓境",
+      "briefing": "巢體壓在要塞都市正上方，城內守軍已撐到極限。突破外圍後擊毀核心，讓聯合戰線得以與友軍會合。",
+      "order": 18,
+      "prerequisiteMissionId": "mission_17",
+      "environment": "night_clear",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 1020,
+      "enemyHpMul": 1.25,
+      "enemyDamageMul": 1.2,
+      "objective": {
+        "type": "destroy_core",
+        "targetEnemyId": "neuroi_fortress_xl"
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 4
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 900, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [850, 900, -1050],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1050, 1100, -1250],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [-850, 900, -1050],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 1
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1350, 900, -250],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1350, 900, -250],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fortress_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1100, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [650, 900, -1150],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "sphere",
+              "centerM": [-650, 900, -1150],
+              "spacingM": 110
+            }
+          ],
+          "remainingAtMost": 2,
+          "callout": "四象巢體展開"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 7000,
+        "coreSalvage": 24
+      },
+      "rankTimeSec": {
+        "s": 480,
+        "a": 660,
+        "b": 840
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_19",
+      "displayName": "晴空迎擊",
+      "chapter": "第四章 羅馬涅・藍海爭奪",
+      "briefing": "聯合航空團移防羅馬涅的第一天，觀測哨便回報高速目標。趁敵群尚未集結，逐批擊破。",
+      "order": 19,
+      "prerequisiteMissionId": "mission_18",
+      "environment": "channel_day",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 1000, 500],
+      "timeLimitSec": 720,
+      "enemyHpMul": 1.25,
+      "enemyDamageMul": 1.2,
+      "objective": {
+        "type": "destroy_all",
+        "targetEnemyId": null
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 700, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "vee",
+              "centerM": [-950, 1000, -950],
+              "spacingM": 50
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "vee",
+              "centerM": [950, 1000, -950],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [0, 1000, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [1350, 1000, 0],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 3
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-1350, 1000, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1000, -1350],
+              "spacingM": 0
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [1400, 1200, -800],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-1150, 1000, -700],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 1
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 6000,
+        "coreSalvage": 20
+      },
+      "rankTimeSec": {
+        "s": 240,
+        "a": 360,
+        "b": 480
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_02"
+    },
+    {
+      "id": "mission_20",
+      "displayName": "水都上空",
+      "chapter": "第四章 羅馬涅・藍海爭奪",
+      "briefing": "水都外海出現分光巢片，一旦受創便會分裂。保持火力覆蓋，別讓子機擴散到市區。",
+      "order": 20,
+      "prerequisiteMissionId": "mission_19",
+      "environment": "sea_dusk",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 700, 500],
+      "timeLimitSec": 780,
+      "enemyHpMul": 1.25,
+      "enemyDamageMul": 1.25,
+      "objective": {
+        "type": "destroy_all",
+        "targetEnemyId": null
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 400, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 900, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "vee",
+              "centerM": [0, 700, -1350],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 12,
+              "formation": "line",
+              "centerM": [-1250, 700, -450],
+              "spacingM": 50
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1250, 700, -450],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1150, 900, -1150],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-950, 700, -950],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2,
+          "callout": "複數分光反應"
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 700, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 10,
+              "formation": "sphere",
+              "centerM": [1350, 700, 0],
+              "spacingM": 110
+            }
+          ],
+          "remainingAtMost": 3
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 6300,
+        "coreSalvage": 21
+      },
+      "rankTimeSec": {
+        "s": 300,
+        "a": 420,
+        "b": 570
+      },
+      "chainPar": 18,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 18
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_21",
+      "displayName": "地中海航路",
+      "chapter": "第四章 羅馬涅・藍海爭奪",
+      "briefing": "運油船團必須穿越敵機巡邏圈。敵人會從兩翼同時俯衝，請分配好火力，保住至少三艘船。",
+      "order": 21,
+      "prerequisiteMissionId": "mission_20",
+      "environment": "channel_day",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 600, 500],
+      "timeLimitSec": 840,
+      "enemyHpMul": 1.25,
+      "enemyDamageMul": 1.25,
+      "objective": {
+        "type": "protect_convoy",
+        "targetEnemyId": null
+      },
+      "convoy": {
+        "count": 5,
+        "hpEach": 2000,
+        "minSurvivors": 3,
+        "centerM": [0, 0, -200],
+        "spacingM": 150,
+        "speedMps": 6,
+        "visualId": "vis.ally.convoy_ship"
+      },
+      "resupplyZone": {
+        "centerM": [0, 300, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 4
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [-1350, 600, 0],
+              "spacingM": 50
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [1350, 600, 0],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 45,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-950, 600, 950],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [950, 600, 950],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1600, 800, 0],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [1600, 800, 0],
+              "spacingM": 0
+            }
+          ],
+          "remainingAtMost": 3,
+          "callout": "左右兩翼轟炸體"
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 600, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 10,
+              "formation": "line",
+              "centerM": [0, 600, 1350],
+              "spacingM": 50
+            }
+          ],
+          "remainingAtMost": 1
+        },
+        {
+          "id": "wave_5",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 800, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [450, 600, -1250],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 6600,
+        "coreSalvage": 22
+      },
+      "rankTimeSec": {
+        "s": 390,
+        "a": 510,
+        "b": 660
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "convoy_intact",
+          "value": 1
+        },
+        {
+          "type": "chain_at_least",
+          "value": 16
+        }
+      ],
+      "bgmId": "bgm.mission_01"
+    },
+    {
+      "id": "mission_22",
+      "displayName": "火山灰偵察",
+      "chapter": "第四章 羅馬涅・藍海爭奪",
+      "briefing": "火山附近的磁場干擾了遠距觀測。親自飛抵各觀測點蒐集資料，沿途的擬態個體會從雲影中現身。",
+      "order": 22,
+      "prerequisiteMissionId": "mission_21",
+      "environment": "storm_front",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 600,
+      "enemyHpMul": 1.3,
+      "enemyDamageMul": 1.25,
+      "objective": {
+        "type": "recon",
+        "targetEnemyId": null,
+        "reconPoints": [
+          {
+            "centerM": [-1750, 900, 300],
+            "radiusM": 220
+          },
+          {
+            "centerM": [-750, 1300, -2050],
+            "radiusM": 220
+          },
+          {
+            "centerM": [1550, 800, -1300],
+            "radiusM": 220
+          },
+          {
+            "centerM": [1450, 1100, 1200],
+            "radiusM": 220
+          }
+        ],
+        "reconDwellSec": 8
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-1350, 900, 250],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 45,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-450, 900, -1250],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 900, -1350],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_3",
+          "trigger": "elapsed",
+          "delaySec": 95,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1050, 900, -850],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "sphere",
+              "centerM": [1050, 900, -850],
+              "spacingM": 110
+            }
+          ]
+        },
+        {
+          "id": "wave_4",
+          "trigger": "elapsed",
+          "delaySec": 150,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [1250, 1100, 1050],
+              "spacingM": 0
+            }
+          ],
+          "callout": "凍息環體阻擋航路"
+        },
+        {
+          "id": "wave_5",
+          "trigger": "elapsed",
+          "delaySec": 210,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 900, 1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [-650, 900, 1150],
+              "spacingM": 50
+            }
+          ]
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 7000,
+        "coreSalvage": 24
+      },
+      "rankTimeSec": {
+        "s": 200,
+        "a": 300,
+        "b": 450
+      },
+      "chainPar": 10,
+      "bonusObjectives": [
+        {
+          "type": "hp_above",
+          "value": 0.5
+        },
+        {
+          "type": "time_under",
+          "value": 330
+        }
+      ],
+      "bgmId": "bgm.mission_02"
+    },
+    {
+      "id": "mission_23",
+      "displayName": "羅馬涅解放戰",
+      "chapter": "第四章 羅馬涅・藍海爭奪",
+      "briefing": "母體在內海上空投下大量子機。先清除凍息與狙擊掩護，再直取母體核心。",
+      "order": 23,
+      "prerequisiteMissionId": "mission_22",
+      "environment": "night_clear",
+      "arenaRadiusM": 4500,
+      "playerSpawnM": [0, 1100, 500],
+      "timeLimitSec": 1140,
+      "enemyHpMul": 1.3,
+      "enemyDamageMul": 1.25,
+      "objective": {
+        "type": "destroy_core",
+        "targetEnemyId": "neuroi_carrier_xl"
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 800, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 4
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 10,
+              "formation": "vee",
+              "centerM": [0, 1100, -1350],
+              "spacingM": 40
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-650, 1100, -1150],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [1150, 1300, -1150],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-950, 1100, -950],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1300, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1350, 1100, 0],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 6,
+          "spawns": [
+            {
+              "enemyId": "neuroi_carrier_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1300, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "sphere",
+              "centerM": [0, 1100, -1350],
+              "spacingM": 110
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [450, 1100, -1250],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 3,
+          "callout": "母體自雲層降下"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 8600,
+        "coreSalvage": 30
+      },
+      "rankTimeSec": {
+        "s": 480,
+        "a": 690,
+        "b": 900
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_24",
+      "displayName": "雪原哨戒",
+      "chapter": "第五章 蘇穆斯・雪原防線",
+      "briefing": "蘇穆斯的前線基地兵力吃緊。替當地部隊清空周邊空域，低溫下的敵群反而格外活躍。",
+      "order": 24,
+      "prerequisiteMissionId": "mission_23",
+      "environment": "channel_overcast",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 700, 500],
+      "timeLimitSec": 780,
+      "enemyHpMul": 1.3,
+      "enemyDamageMul": 1.3,
+      "objective": {
+        "type": "destroy_all",
+        "targetEnemyId": null
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 400, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 10,
+              "formation": "vee",
+              "centerM": [-450, 700, -1250],
+              "spacingM": 40
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [850, 700, -1050],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 900, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [-1150, 700, -700],
+              "spacingM": 50
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1350, 700, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1350, 700, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 700, -1350],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 1
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-800, 900, -1400],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [800, 900, -1400],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [0, 700, 1350],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 2
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 7400,
+        "coreSalvage": 24
+      },
+      "rankTimeSec": {
+        "s": 300,
+        "a": 420,
+        "b": 570
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_01"
+    },
+    {
+      "id": "mission_25",
+      "displayName": "凍河補給線",
+      "chapter": "第五章 蘇穆斯・雪原防線",
+      "briefing": "冰面裂開一條水道，補給船只能趁此通過。凍息環體正在下游集結，別讓它們靠近船隊。",
+      "order": 25,
+      "prerequisiteMissionId": "mission_24",
+      "environment": "channel_overcast",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 600, 500],
+      "timeLimitSec": 840,
+      "enemyHpMul": 1.3,
+      "enemyDamageMul": 1.3,
+      "objective": {
+        "type": "protect_convoy",
+        "targetEnemyId": null
+      },
+      "convoy": {
+        "count": 4,
+        "hpEach": 2200,
+        "minSurvivors": 2,
+        "centerM": [0, 0, -200],
+        "spacingM": 150,
+        "speedMps": 6,
+        "visualId": "vis.ally.convoy_ship"
+      },
+      "resupplyZone": {
+        "centerM": [0, 300, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 4
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 10,
+              "formation": "vee",
+              "centerM": [0, 600, -1350],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1050, 800, -1250],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [850, 600, -1050],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1150, 600, -700],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1350, 600, 0],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 800, -1600],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [1150, 600, 650],
+              "spacingM": 50
+            }
+          ],
+          "remainingAtMost": 2,
+          "callout": "凍息反應增加"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 7700,
+        "coreSalvage": 25
+      },
+      "rankTimeSec": {
+        "s": 390,
+        "a": 510,
+        "b": 660
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "convoy_intact",
+          "value": 1
+        },
+        {
+          "type": "perfect_evades",
+          "value": 4
+        }
+      ],
+      "bgmId": "bgm.mission_02"
+    },
+    {
+      "id": "mission_26",
+      "displayName": "極夜獵手",
+      "chapter": "第五章 蘇穆斯・雪原防線",
+      "briefing": "夜色中有一批狙擊個體持續壓制地面部隊。擊落指定數量的長稜狙擊體，看到預警線就橫向移動。",
+      "order": 26,
+      "prerequisiteMissionId": "mission_25",
+      "environment": "night_clear",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 780,
+      "enemyHpMul": 1.3,
+      "enemyDamageMul": 1.3,
+      "objective": {
+        "type": "hunt",
+        "targetEnemyId": "neuroi_lancer_m",
+        "targetCount": 9
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [0, 900, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [950, 900, -950],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-1350, 900, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1150, 900, -700],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 3
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1350, 900, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1150, 900, -700],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 3
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [0, 900, 1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [650, 900, 1150],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 3
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 8000,
+        "coreSalvage": 27
+      },
+      "rankTimeSec": {
+        "s": 300,
+        "a": 450,
+        "b": 600
+      },
+      "chainPar": 10,
+      "bonusObjectives": [
+        {
+          "type": "perfect_evades",
+          "value": 6
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_27",
+      "displayName": "白色風暴",
+      "chapter": "第五章 蘇穆斯・雪原防線",
+      "briefing": "暴風雪切斷了退路，基地只能固守。撐過五分鐘，等待天候好轉與援軍到來。",
+      "order": 27,
+      "prerequisiteMissionId": "mission_26",
+      "environment": "storm_front",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 340,
+      "enemyHpMul": 1.35,
+      "enemyDamageMul": 1.3,
+      "objective": {
+        "type": "survive",
+        "targetEnemyId": null,
+        "surviveSec": 300
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 4
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 10,
+              "formation": "vee",
+              "centerM": [0, 900, -1350],
+              "spacingM": 40
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [1350, 900, 0],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 40,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1400, 1100, -800],
+              "spacingM": 0
+            }
+          ]
+        },
+        {
+          "id": "wave_3",
+          "trigger": "elapsed",
+          "delaySec": 80,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1150, 900, 650],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1150, 900, 650],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_4",
+          "trigger": "elapsed",
+          "delaySec": 125,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1100, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "sphere",
+              "centerM": [650, 900, -1150],
+              "spacingM": 110
+            }
+          ]
+        },
+        {
+          "id": "wave_5",
+          "trigger": "elapsed",
+          "delaySec": 170,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 1100, 1600],
+              "spacingM": 220
+            }
+          ],
+          "callout": "後方出現轟炸體"
+        },
+        {
+          "id": "wave_6",
+          "trigger": "elapsed",
+          "delaySec": 215,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-1350, 900, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 10,
+              "formation": "line",
+              "centerM": [1350, 900, 0],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_7",
+          "trigger": "elapsed",
+          "delaySec": 260,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1100, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [950, 900, -950],
+              "spacingM": 220
+            }
+          ]
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 9000,
+        "coreSalvage": 30
+      },
+      "rankTimeSec": {
+        "s": 250,
+        "a": 275,
+        "b": 300
+      },
+      "chainPar": 18,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 18
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_01"
+    },
+    {
+      "id": "mission_28",
+      "displayName": "草原長征",
+      "chapter": "第六章 歐拉西亞・長空遠征",
+      "briefing": "遠征隊進入歐拉西亞腹地。敵群採梯次攻勢，節省彈藥並善用後方的補給空域。",
+      "order": 28,
+      "prerequisiteMissionId": "mission_27",
+      "environment": "channel_day",
+      "arenaRadiusM": 4500,
+      "playerSpawnM": [0, 1100, 500],
+      "timeLimitSec": 900,
+      "enemyHpMul": 1.35,
+      "enemyDamageMul": 1.35,
+      "objective": {
+        "type": "destroy_all",
+        "targetEnemyId": null
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 800, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 4
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 4,
+              "formation": "line",
+              "centerM": [0, 1100, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [-950, 1100, -950],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1150, 1100, -700],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [850, 1100, -1050],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1400, 1300, -800],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 10,
+              "formation": "line",
+              "centerM": [-1350, 1100, 0],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1150, 1100, 650],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-1150, 1100, 650],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_5",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1300, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [800, 1300, -1400],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-650, 1100, -1150],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 9000,
+        "coreSalvage": 28
+      },
+      "rankTimeSec": {
+        "s": 390,
+        "a": 540,
+        "b": 720
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_02"
+    },
+    {
+      "id": "mission_29",
+      "displayName": "地下巢穴偵測",
+      "chapter": "第六章 歐拉西亞・長空遠征",
+      "briefing": "地表下傳出規律的魔力震盪。飛抵五處偵測點定位巢穴，沿線瘴氣濃度很高。",
+      "order": 29,
+      "prerequisiteMissionId": "mission_28",
+      "environment": "sea_dusk",
+      "arenaRadiusM": 4500,
+      "playerSpawnM": [0, 700, 500],
+      "timeLimitSec": 660,
+      "enemyHpMul": 1.35,
+      "enemyDamageMul": 1.35,
+      "objective": {
+        "type": "recon",
+        "targetEnemyId": null,
+        "reconPoints": [
+          {
+            "centerM": [-1300, 600, 1550],
+            "radiusM": 220
+          },
+          {
+            "centerM": [-2450, 800, -900],
+            "radiusM": 220
+          },
+          {
+            "centerM": [0, 500, -2100],
+            "radiusM": 220
+          },
+          {
+            "centerM": [2400, 900, -650],
+            "radiusM": 220
+          },
+          {
+            "centerM": [1100, 700, 1550],
+            "radiusM": 220
+          }
+        ],
+        "reconDwellSec": 7
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 400, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [
+        {
+          "centerM": [-2450, 700, -900],
+          "radiusM": 400,
+          "damagePerSec": 5
+        },
+        {
+          "centerM": [2400, 700, -650],
+          "radiusM": 400,
+          "damagePerSec": 5
+        },
+        {
+          "centerM": [0, 700, -1100],
+          "radiusM": 300,
+          "damagePerSec": 4
+        }
+      ],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 10,
+              "formation": "vee",
+              "centerM": [-850, 700, 1050],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 40,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-1250, 700, -450],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [-1150, 700, -700],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_3",
+          "trigger": "elapsed",
+          "delaySec": 90,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [0, 700, -1350],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_4",
+          "trigger": "elapsed",
+          "delaySec": 140,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [1550, 900, -400],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1350, 700, 0],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_5",
+          "trigger": "elapsed",
+          "delaySec": 200,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fortress_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [900, 900, 1300],
+              "spacingM": 0
+            }
+          ],
+          "callout": "巢體正在上浮"
+        },
+        {
+          "id": "wave_6",
+          "trigger": "elapsed",
+          "delaySec": 270,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [0, 700, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [650, 700, -1150],
+              "spacingM": 220
+            }
+          ]
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 9400,
+        "coreSalvage": 30
+      },
+      "rankTimeSec": {
+        "s": 270,
+        "a": 390,
+        "b": 540
+      },
+      "chainPar": 10,
+      "bonusObjectives": [
+        {
+          "type": "hp_above",
+          "value": 0.4
+        },
+        {
+          "type": "time_under",
+          "value": 420
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_30",
+      "displayName": "雙巢夾擊",
+      "chapter": "第六章 歐拉西亞・長空遠征",
+      "briefing": "兩座小型前進基地正互相掩護。先擊落指定數量的分光巢片，切斷它們的子機補充。",
+      "order": 30,
+      "prerequisiteMissionId": "mission_29",
+      "environment": "storm_front",
+      "arenaRadiusM": 4500,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 900,
+      "enemyHpMul": 1.4,
+      "enemyDamageMul": 1.35,
+      "objective": {
+        "type": "hunt",
+        "targetEnemyId": "neuroi_splitter_l",
+        "targetCount": 4
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 4
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1400, 1100, -800],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [1400, 1100, -800],
+              "spacingM": 0
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [0, 900, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [450, 900, -1250],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 3
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [800, 1100, 1400],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1150, 900, 650],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-800, 1100, 1400],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1400, 1100, 800],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 900, 1350],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2,
+          "callout": "最後一座巢片現身"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 9800,
+        "coreSalvage": 32
+      },
+      "rankTimeSec": {
+        "s": 360,
+        "a": 510,
+        "b": 690
+      },
+      "chainPar": 18,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 18
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_01"
+    },
+    {
+      "id": "mission_31",
+      "displayName": "歐拉西亞母體",
+      "chapter": "第六章 歐拉西亞・長空遠征",
+      "briefing": "遠征的終點是一具盤踞大平原的母體。護衛層層疊疊，請保留魔力與彈藥給最後的核心。",
+      "order": 31,
+      "prerequisiteMissionId": "mission_30",
+      "environment": "sea_dusk",
+      "arenaRadiusM": 4500,
+      "playerSpawnM": [0, 1200, 500],
+      "timeLimitSec": 1320,
+      "enemyHpMul": 1.4,
+      "enemyDamageMul": 1.35,
+      "objective": {
+        "type": "destroy_core",
+        "targetEnemyId": "neuroi_carrier_xl"
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 900, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 5
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 1400, -1600],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [850, 1200, -1050],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fortress_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1050, 1400, -1250],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 10,
+              "formation": "line",
+              "centerM": [850, 1200, -1050],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [1400, 1400, -800],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-1150, 1200, -700],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 6,
+          "spawns": [
+            {
+              "enemyId": "neuroi_carrier_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1400, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [450, 1200, -1250],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 10,
+              "formation": "sphere",
+              "centerM": [-450, 1200, -1250],
+              "spacingM": 110
+            }
+          ],
+          "remainingAtMost": 3,
+          "callout": "超大型母體接近"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 11000,
+        "coreSalvage": 36
+      },
+      "rankTimeSec": {
+        "s": 600,
+        "a": 840,
+        "b": 1080
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_32",
+      "displayName": "歸鄉航路",
+      "chapter": "第七章 扶桑近海・最終迎擊",
+      "briefing": "滿載資源的船團返回扶桑，敵軍追擊至近海。護送至少四艘船通過最後的危險水域。",
+      "order": 32,
+      "prerequisiteMissionId": "mission_31",
+      "environment": "sea_dusk",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [0, 600, 500],
+      "timeLimitSec": 960,
+      "enemyHpMul": 1.45,
+      "enemyDamageMul": 1.4,
+      "objective": {
+        "type": "protect_convoy",
+        "targetEnemyId": null
+      },
+      "convoy": {
+        "count": 6,
+        "hpEach": 2400,
+        "minSurvivors": 4,
+        "centerM": [0, 0, -200],
+        "spacingM": 150,
+        "speedMps": 6,
+        "visualId": "vis.ally.convoy_ship"
+      },
+      "resupplyZone": {
+        "centerM": [0, 300, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 4
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 10,
+              "formation": "line",
+              "centerM": [-1150, 600, -700],
+              "spacingM": 50
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 10,
+              "formation": "line",
+              "centerM": [1150, 600, -700],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [0, 600, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [650, 600, -1150],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 3
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1600, 800, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1350, 600, 0],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [1150, 800, 1150],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-950, 600, 950],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_5",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 800, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [0, 600, 1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 10,
+              "formation": "line",
+              "centerM": [-950, 600, -950],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 2
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 10200,
+        "coreSalvage": 32
+      },
+      "rankTimeSec": {
+        "s": 450,
+        "a": 600,
+        "b": 780
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "convoy_intact",
+          "value": 1
+        },
+        {
+          "type": "chain_at_least",
+          "value": 20
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_33",
+      "displayName": "列島警戒線",
+      "chapter": "第七章 扶桑近海・最終迎擊",
+      "briefing": "本土雷達出現多處空白。巡航各警戒點重建觀測網，敵軍會沿路伏擊。",
+      "order": 33,
+      "prerequisiteMissionId": "mission_32",
+      "environment": "channel_overcast",
+      "arenaRadiusM": 4500,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 720,
+      "enemyHpMul": 1.45,
+      "enemyDamageMul": 1.4,
+      "objective": {
+        "type": "recon",
+        "targetEnemyId": null,
+        "reconPoints": [
+          {
+            "centerM": [-1900, 1000, 1100],
+            "radiusM": 220
+          },
+          {
+            "centerM": [-1900, 1400, -1900],
+            "radiusM": 220
+          },
+          {
+            "centerM": [800, 800, -2150],
+            "radiusM": 220
+          },
+          {
+            "centerM": [2550, 1200, 450],
+            "radiusM": 220
+          },
+          {
+            "centerM": [350, 900, 2050],
+            "radiusM": 220
+          }
+        ],
+        "reconDwellSec": 8
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 4,
+              "formation": "line",
+              "centerM": [-1150, 900, 650],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 45,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-950, 900, -950],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-650, 900, -1150],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_3",
+          "trigger": "elapsed",
+          "delaySec": 95,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [450, 900, -1250],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 10,
+              "formation": "line",
+              "centerM": [850, 900, -1050],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_4",
+          "trigger": "elapsed",
+          "delaySec": 150,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1600, 1100, 300],
+              "spacingM": 220
+            }
+          ],
+          "callout": "轟炸編隊切入"
+        },
+        {
+          "id": "wave_5",
+          "trigger": "elapsed",
+          "delaySec": 210,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [300, 1100, 1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [800, 1100, 1400],
+              "spacingM": 0
+            }
+          ]
+        },
+        {
+          "id": "wave_6",
+          "trigger": "elapsed",
+          "delaySec": 280,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 4,
+              "formation": "line",
+              "centerM": [0, 900, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-450, 900, -1250],
+              "spacingM": 220
+            }
+          ]
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 10500,
+        "coreSalvage": 34
+      },
+      "rankTimeSec": {
+        "s": 300,
+        "a": 420,
+        "b": 600
+      },
+      "chainPar": 14,
+      "bonusObjectives": [
+        {
+          "type": "hp_above",
+          "value": 0.4
+        },
+        {
+          "type": "perfect_evades",
+          "value": 6
+        }
+      ],
+      "bgmId": "bgm.mission_01"
+    },
+    {
+      "id": "mission_34",
+      "displayName": "帝都防空",
+      "chapter": "第七章 扶桑近海・最終迎擊",
+      "briefing": "敵群分波撲向帝都。沒有撤退的餘地，撐到最後一波退去為止。",
+      "order": 34,
+      "prerequisiteMissionId": "mission_33",
+      "environment": "night_clear",
+      "arenaRadiusM": 4500,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 400,
+      "enemyHpMul": 1.5,
+      "enemyDamageMul": 1.45,
+      "objective": {
+        "type": "survive",
+        "targetEnemyId": null,
+        "surviveSec": 360
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 5
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 12,
+              "formation": "vee",
+              "centerM": [0, 900, -1350],
+              "spacingM": 40
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [650, 900, -1150],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 40,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 12,
+              "formation": "line",
+              "centerM": [-1350, 900, 0],
+              "spacingM": 50
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 12,
+              "formation": "line",
+              "centerM": [1350, 900, 0],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_3",
+          "trigger": "elapsed",
+          "delaySec": 85,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 1100, -1600],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [450, 900, -1250],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_4",
+          "trigger": "elapsed",
+          "delaySec": 130,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 1100, 1600],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [650, 900, 1150],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_5",
+          "trigger": "elapsed",
+          "delaySec": 180,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1400, 1100, -800],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-1350, 900, 0],
+              "spacingM": 220
+            }
+          ],
+          "callout": "凍息雙環逼近"
+        },
+        {
+          "id": "wave_6",
+          "trigger": "elapsed",
+          "delaySec": 235,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fortress_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1100, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1150, 900, -700],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_7",
+          "trigger": "elapsed",
+          "delaySec": 300,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 4,
+              "formation": "line",
+              "centerM": [1150, 900, 650],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 4,
+              "formation": "line",
+              "centerM": [-1150, 900, 650],
+              "spacingM": 220
+            }
+          ]
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 11500,
+        "coreSalvage": 38
+      },
+      "rankTimeSec": {
+        "s": 300,
+        "a": 330,
+        "b": 360
+      },
+      "chainPar": 24,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 24
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_02"
+    },
+    {
+      "id": "mission_35",
+      "displayName": "真核追跡",
+      "chapter": "第七章 扶桑近海・最終迎擊",
+      "briefing": "母體即將現身，外圍的巢體負責供給它。擊破前衛巢體的核心，打開通往母體的道路。",
+      "order": 35,
+      "prerequisiteMissionId": "mission_34",
+      "environment": "storm_front",
+      "arenaRadiusM": 4500,
+      "playerSpawnM": [0, 1100, 500],
+      "timeLimitSec": 1200,
+      "enemyHpMul": 1.5,
+      "enemyDamageMul": 1.45,
+      "objective": {
+        "type": "destroy_core",
+        "targetEnemyId": "neuroi_fortress_xl"
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 800, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 5
+      },
+      "miasmaZones": [
+        {
+          "centerM": [-850, 1100, -850],
+          "radiusM": 350,
+          "damagePerSec": 5
+        },
+        {
+          "centerM": [850, 1100, -850],
+          "radiusM": 350,
+          "damagePerSec": 5
+        }
+      ],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 4,
+              "formation": "line",
+              "centerM": [-650, 1100, -1150],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [650, 1100, -1150],
+              "spacingM": 220
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1400, 1300, -800],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1400, 1300, -800],
+              "spacingM": 0
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 1300, -1600],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1350, 1100, 0],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fortress_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1300, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [450, 1100, -1250],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-450, 1100, -1250],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 3,
+          "callout": "前衛巢體現身"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 12000,
+        "coreSalvage": 40
+      },
+      "rankTimeSec": {
+        "s": 480,
+        "a": 660,
+        "b": 900
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_36",
+      "displayName": "蒼穹決戰",
+      "chapter": "第七章 扶桑近海・最終迎擊",
+      "briefing": "扶桑外海，最後的母體展開了全部外殼。所有隊員的努力匯聚於此，擊毀核心，奪回天空。",
+      "order": 36,
+      "prerequisiteMissionId": "mission_35",
+      "environment": "night_clear",
+      "arenaRadiusM": 5000,
+      "playerSpawnM": [0, 1200, 500],
+      "timeLimitSec": 1500,
+      "enemyHpMul": 1.55,
+      "enemyDamageMul": 1.5,
+      "objective": {
+        "type": "destroy_core",
+        "targetEnemyId": "neuroi_carrier_xl"
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 900, 1900],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 6
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 4,
+              "formation": "line",
+              "centerM": [0, 1200, -1350],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 12,
+              "formation": "line",
+              "centerM": [-1150, 1200, -700],
+              "spacingM": 50
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 12,
+              "formation": "line",
+              "centerM": [1150, 1200, -700],
+              "spacingM": 50
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1150, 1400, -1150],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [-950, 1200, -950],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 3
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1600, 1400, 0],
+              "spacingM": 220
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [1350, 1200, 0],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 3
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fortress_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1400, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 3,
+              "formation": "line",
+              "centerM": [650, 1200, -1150],
+              "spacingM": 220
+            }
+          ],
+          "remainingAtMost": 2,
+          "callout": "護衛巢體展開"
+        },
+        {
+          "id": "wave_5",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 7,
+          "spawns": [
+            {
+              "enemyId": "neuroi_carrier_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1400, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 12,
+              "formation": "sphere",
+              "centerM": [0, 1200, -1350],
+              "spacingM": 110
+            },
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [1050, 1400, -1250],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-1050, 1400, -1250],
+              "spacingM": 0
+            }
+          ],
+          "remainingAtMost": 3,
+          "callout": "最終母體降臨"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 18000,
+        "coreSalvage": 60
+      },
+      "rankTimeSec": {
+        "s": 720,
+        "a": 960,
+        "b": 1260
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 12
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    },
+    {
       "id": "mission_endless",
       "displayName": "無限防衛戰",
+      "chapter": "特別作戰",
       "briefing": "敵群將源源不絕逼近，沒有撤退與時間限制。每擊破三波敵軍將自動補充補給空域使用次數並微量恢復體力。竭盡所能刷新最高分數與波次紀錄！",
       "order": 99,
       "prerequisiteMissionId": null,

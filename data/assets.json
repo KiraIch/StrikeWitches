@@ -1140,6 +1140,2036 @@
         "sizeM": [0.32, 1.2, 0.32]
       },
       "source": null
+    },
+    {
+      "id": "vis.striker.orussia_r5",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.po2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.nimrod",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.mbr2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.he60",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.cr32",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.he51",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.z501",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.fokker_cx",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki10_type95",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.e7k_alf",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.e8n_dave",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.gauntlet",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.soc_seagull",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ro37",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.i16",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.d510",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.a5m_type96",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ar68",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.walrus_mk1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.anson_mk1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f2f",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.s510",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki27_type97",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki15_babs",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.c3n_recon",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.bf109b",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.bf110",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.hs126",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.fi156",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.do17p",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.do18",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.gladiator_mk1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.hurricane_mk1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.seafox",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f3f",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p35",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p36",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.o47",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ca313",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ro43",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.i15bis",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.yak4",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.be2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.loire46",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.loire130",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki36_ann",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.e11a_laura",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.bf109d",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ar196",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.skua_mk2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.spitfire_mk1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.lysander_mk3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.g50",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.d376",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.potez631",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.mb131",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.lm115",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.fokker_d21",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ar197",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.he112",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.bf109e",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.bf109t",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.he114",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.roc",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.sea_gladiator",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.defiant_mk1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.blenheim_if",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f2a_buffalo",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.cr42",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.c200",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ca310",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.i153",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.loire210",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ms406",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.mb152",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.h75",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.potez63_11",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.latecoere298",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.a6m2_zero21",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki51_sonia",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.bf109f",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ju88c",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.martlet_f4f",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.whirlwind_mk1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f4f_wildcat",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p40_warhawk",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.os2u_kingfisher",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ro44",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.re2000",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.yak1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.mb155",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.d520",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.c714",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.vg33",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.mb174",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.brewster_b239",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki43_hayabusa",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki45_toryu",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki46_dinah",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki76_stella",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.e13a_jake",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.e14y_glen",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f1m_pete",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.fw190a8",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.fw189",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.fulmar_mk2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.sea_hurricane_mk1c",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.hurricane_mk2c",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.spitfire_mk5",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.typhoon_mk1b",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.mosquito_nf2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.spitfire_pr",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.mosquito_pr",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p39_airacobra",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p38_lightning",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.c202",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.re2001",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.mig3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.lagg3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.pe3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.pe2r",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.be4",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.morko_morane",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.a6m2n_rufe",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.j2m_raiden",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.j1n1s_gekko",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki44_shoki",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki61_hien",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.d4y1c_suisei",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.me210",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.do217j",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.do217n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.seafire_mk3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.auster_i",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f4u_corsair",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p47_thunderbolt",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f4_lightning_recon",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.l4_grasshopper",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.l5_sentinel",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.re2002",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.c205v",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ba88",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.yak7b",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.yak9",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p39",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.spitfire_float",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f4f_3s",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.re2001_or",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.bi1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.n1k1_kyofu",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.me410",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.he219",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.firefly_mk1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f6f_hellcat",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p51b",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p63_kingcobra",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f5_lightning_recon",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.re2005",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.la5fn",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.yak9r",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.vl_myrsky",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.n1k1j_shiden",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki84_hayate",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki102_heavy",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.c6n_saiun",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.e15k_shiun",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.e16a_zuiun",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.do335",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ju88g",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ta154",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.me262",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.me262a1a_u3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ar234",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.spitfire_mk14",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.tempest_v",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.beaufighter_mk10",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.sea_otter",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f7f_tigercat",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p61_black_widow",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f6_mustang_recon",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.so3c_seamew",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.sc_seahawk",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.yak3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.la7",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.a7m_reppu",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki83_heavy",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.me163",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.meteor_f1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p59_airacomet",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.vl_humu",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.a6m7_zero63",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ki100_type5",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.ta152",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.spitfire_mk21",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.f8f_bearcat",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.fr1_fireball",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.j8m_shusui",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.r2y_keiun",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.he162",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.i250",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.su5",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.vl_pyorremyrsky",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
     }
   ]
 }

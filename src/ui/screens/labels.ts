@@ -1,6 +1,6 @@
 /** Player-facing wording of the hangar. */
-import type { BonusObjective, LoadState, MissionData, MissionEndReason, MissionResult, Nationality, RejectReason, UpgradeData, WeaponData } from '../../core/types';
-import type { NodeStatus } from '../../hangar/tree';
+import type { BonusObjective, LoadState, MissionData, MissionEndReason, MissionResult, Nationality, RejectReason, StrikerCategory, UpgradeData, WeaponData } from '../../core/types';
+import type { NodeStatus, StrikerGroup } from '../../hangar/tree';
 import { isCostEffect } from '../../data/crossCheck';
 import type { TwrGrade } from '../../hangar/panel';
 import type { LoadoutError } from '../../hangar/rules';
@@ -14,6 +14,30 @@ export const NATION: Record<Nationality, string> = {
   orussia: '奧羅希亞',
   suomus: '索穆斯',
   romagna: '羅馬涅',
+};
+
+export const CATEGORY: Record<StrikerCategory, string> = {
+  carrier: '艦載戰鬥機',
+  seaplane_fighter: '水上戰鬥機',
+  land_single: '陸基戰鬥機',
+  land_twin: '雙發重戰',
+  night: '夜間戰鬥機',
+  jet: '噴射機',
+  rocket: '火箭機',
+  recon_land: '陸基偵察機',
+  recon_carrier: '艦載偵察機',
+  recon_sea: '水上偵察機',
+  flying_boat: '飛行艇',
+  liaison: '聯絡機',
+};
+
+export const GROUP: Record<StrikerGroup, string> = {
+  carrier: '艦載戰鬥機',
+  land: '陸基戰鬥機',
+  heavy: '重戰・夜戰',
+  jet: '噴射・火箭',
+  water: '水上機',
+  recon: '偵察・聯絡',
 };
 
 export const KIND: Record<WeaponData['kind'], string> = {
@@ -98,6 +122,8 @@ export function objectiveText(mission: MissionData): string {
   if (type === 'endless') return '無限波次防守・挑戰最高分數與波次';
   if (type === 'protect_convoy') return `護衛船團：全滅敵機，且至少 ${mission.convoy!.minSurvivors} 艘存活`;
   if (type === 'survive') return `生存 ${mission.objective.surviveSec} 秒`;
+  if (type === 'recon') return `偵察 ${mission.objective.reconPoints!.length} 處空域，各停留 ${mission.objective.reconDwellSec} 秒`;
+  if (type === 'hunt') return `擊落指定敵種 ${mission.objective.targetCount} 架`;
   return type === 'destroy_core' ? '摧毀巢體核心' : '擊破所有敵機';
 }
 

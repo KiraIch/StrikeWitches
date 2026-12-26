@@ -298,5 +298,5 @@
 ## 增補：批次一驗收
 
 - 評價改為時間、連擊、生存、附加目標四項（`09` A5）；失敗無評價，護衛損失船隻最高 A。§5.8 的 1260／3、2460／9、4540／22 仍是 rank B 的付款值。
-- 新測試：`feedback`、`score`（含八關固定種子流程）、`bossPhase`、`difficulty`、`tutorial`。
+- 新測試：`feedback`、`score`（含全戰役固定種子流程）、`campaign`（章節鏈、偵察與獵殺目標）、`bossPhase`、`difficulty`、`tutorial`。
 - 延後：暫停畫面的附加目標進度。
