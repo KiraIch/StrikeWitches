@@ -20,7 +20,9 @@ export const DATA_NAMES = [
   'upgrades',
   'enemies',
   'enemy_attacks',
+  'missions',
   'assets',
+  'visuals',
 ] as const;
 export type DataName = (typeof DATA_NAMES)[number];
 export type RawData = Record<DataName, unknown>;

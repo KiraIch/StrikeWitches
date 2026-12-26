@@ -14,7 +14,7 @@ export type Slot = 'main' | 'secondary';
 export type FlightState = 'CRUISE' | 'BOOST' | 'BRAKE' | 'EVADE' | 'STALL' | 'DEFEATED';
 export type GameMode = 'BOOT' | 'TITLE' | 'HANGAR' | 'BRIEFING' | 'SORTIE' | 'PAUSED' | 'DEBRIEF';
 export type LoadState = 'SAFE' | 'WARNING' | 'OVERLOAD';
-export type WeaponKind = 'machine_gun' | 'autocannon' | 'anti_tank_rifle' | 'melee_magic';
+export type WeaponKind = 'machine_gun' | 'autocannon' | 'anti_tank_rifle' | 'rocket_launcher' | 'melee_magic';
 
 export interface Cost {
   supplyPoints: number;
@@ -45,6 +45,23 @@ export interface Settings {
   reduceFlashes: boolean;
   holdToShield: boolean;
   quality: 'low' | 'medium' | 'high';
+  difficulty: Difficulty;
+  showTips: boolean;
+}
+
+export type Difficulty = 'relaxed' | 'normal' | 'hard' | 'ace';
+
+export interface ScoreState {
+  chain: number;
+  chainTimer: number;
+  maxChain: number;
+  points: number;
+  damageTaken: number;
+  kills: number;
+  killedThreat: number;
+  spawnedThreat: number;
+  perfectEvades: number;
+  lossCooldown: number;
 }
 
 export interface MissionRecord {
@@ -72,6 +89,8 @@ export interface Selection {
   characterId: string;
   loadout: Loadout;
   /** Upgrade levels of the chosen striker and weapons; absent means all zero. */
+  /** The ultimate of the secondary weapon is open. */
+  ultimate?: boolean;
   levels?: { striker: Levels; main: Levels; secondary: Levels };
   /** Chosen and unlocked ammunition; absent means ball with every listed type open. */
   ammo?: {
@@ -109,6 +128,14 @@ export interface CharacterData {
     params: Record<string, unknown>;
   };
   defaultLoadout: Loadout;
+  /** The default loadout is issued to this character without a global unlock. */
+  issuedDefaultLoadout?: boolean;
+  /** Joins once this mission is cleared; absent or null means from the start. */
+  requiresMissionId?: string | null;
+  /** Multiplies shield upkeep and block cost; absent means 1. */
+  shieldMpMul?: number;
+  /** A raised shield also blocks for escorted ships this close; absent means none. */
+  shieldCoverM?: number;
   visualId: string;
 }
 
@@ -133,6 +160,8 @@ export interface StrikerData {
 }
 
 export interface RangedData {
+  /** Area damage around the hit point; absent or 0 means a plain round. */
+  blastRadiusM?: number;
   damage: number;
   ap: number;
   coreMul: number;
@@ -167,7 +196,21 @@ export interface MeleeData {
   beamCutSec: number;
 }
 
+/** A limited-use strike of a melee weapon, opened by clearing a mission. */
+export interface UltimateData {
+  displayName: string;
+  requiresMissionId: string;
+  usesPerSortie: number;
+  chargeSec: number;
+  damage: number;
+  ap: number;
+  coreMul: number;
+  rangeM: number;
+  arcDeg: number;
+}
+
 export interface WeaponData {
+  ultimate?: UltimateData;
   id: string;
   displayName: string;
   kind: WeaponKind;
@@ -209,7 +252,16 @@ export interface AssetData {
   id: string;
   kind: string;
   placeholder: { primitive: string; color: string | null; sizeM: [number, number, number] | null };
-  source: unknown;
+  source: AssetSource | null;
+}
+
+export interface AssetSource {
+  /** Relative to public/assets/. */
+  url: string;
+  format: 'glb' | 'png' | 'webp' | 'ktx2' | 'ogg' | 'mp3';
+  scale: number;
+  rotationDeg: [number, number, number];
+  anchors: Record<string, [number, number, number]>;
 }
 
 /** data/tuning.json (02 appendix A). Only the groups' key names are fixed by the schema. */
@@ -228,7 +280,7 @@ export interface Tuning {
   >;
   affinity: Record<'turnMul' | 'accelMul' | 'reqMul', number>;
   magic: Record<
-    | 'loadWarn' | 'loadOver' | 'loadMax' | 'overMpLinear' | 'overMpQuad' | 'overMpMax'
+    | 'senseMaxContacts' | 'loadWarn' | 'loadOver' | 'loadMax' | 'overMpLinear' | 'overMpQuad' | 'overMpMax'
     | 'overShieldSlope' | 'overShieldMin' | 'overRegenSlope' | 'overRegenMin' | 'shieldBlockMpPerDamage'
     | 'regenDelaySec' | 'shieldUpkeepMpPerSec' | 'shieldMinMp' | 'shieldDeploySec' | 'shieldRedeployLockSec'
     | 'exhaustRegenRatioPerSec' | 'exhaustRecoverRatio',
@@ -252,10 +304,21 @@ export interface Tuning {
     number
   >;
   ai: Record<
-    | 'attackTokenCount' | 'engageRangeMul' | 'disengageRangeMul' | 'breakAwayM' | 'repositionSec' | 'separationM',
+    | 'attackTokenCount' | 'engageRangeMul' | 'disengageRangeMul' | 'breakAwayM' | 'repositionSec' | 'separationM' | 'convoyTargetRatio',
     number
   >;
-  economy: Record<'startSupplyPoints' | 'startCoreSalvage', number>;
+  economy: Record<
+    'startSupplyPoints' | 'startCoreSalvage' | 'rankMulS' | 'rankMulA' | 'rankMulB' | 'rankMulC' | 'failKillRewardMul',
+    number
+  >;
+  reward: Record<'perfectEvadeMp' | 'perfectEvadeCooldownCutSec', number>;
+  score: Record<
+    | 'chainWindowSec' | 'hitKeepSec' | 'lossCooldownSec' | 'chainMulStep' | 'chainMulCap' | 'platePoints'
+    | 'killPointsPerThreat' | 'evadePoints' | 'timeS' | 'timeA' | 'timeB' | 'timeC' | 'chainMax' | 'survivalMax'
+    | 'bonusMax' | 'gradeS' | 'gradeA' | 'gradeB',
+    number
+  >;
+  difficulty: Record<Difficulty, Record<'hpMul' | 'damageMul' | 'telegraphMul' | 'attackTokens' | 'supplyMul', number>>;
   arena: Record<
     'softBoundaryRatio' | 'minAltitudeM' | 'maxAltitudeM' | 'seaImpactDamage' | 'seaRecoverAltitudeM',
     number
@@ -310,6 +373,8 @@ export interface HandState {
   heat: number;
   overheated: boolean;
   fireCooldown: number;
+  /** Highest A.costMul fired from the magazine in this gun; 0 while untouched. */
+  magCost: number;
 }
 
 export interface WeaponState {
@@ -319,7 +384,8 @@ export interface WeaponState {
   reserveMags: number;
   reloadTimer: number;
   swingTimer: number;
-  magsLoadedByAmmo: Partial<Record<AmmoType, number>>;
+  /** Sum of A.costMul over magazines that were fired and have left a gun (04 §4.6). */
+  spentMagCost: number;
   /** Physical rounds in the magazine; magic ammunition is infused into ball rounds. */
   loaded: 'ball' | 'api';
 }
@@ -344,11 +410,20 @@ export interface WitchState extends ActorState {
   shieldLock: number;
   abilityActiveTimer: number;
   abilityCooldown: number;
+  /** Set while a detection or foresight magic runs; the HUD draws these contacts. */
+  sense?: { rangeM: number; count: number; leadSec: number } | null;
   recoilPitchDeg: number;
   recoilYawDeg: number;
   /** Locked enemy, or null. */
   lockTargetId: string | null;
+  /** Seconds left of reduced thrust, and its multiplier. */
+  chillSec: number;
+  chillMul: number;
   lunge: Lunge | null;
+  /** A perfect evade was already rewarded during the current EVADE. */
+  evadeRewarded: boolean;
+  /** Null without an open ultimate; chargeSec > 0 while it is being drawn. */
+  ultimate?: { usesLeft: number; chargeSec: number; cooldownSec: number } | null;
   weapons: { main: WeaponState; secondary: WeaponState | null };
   derived: DerivedStats;
 }
@@ -379,7 +454,7 @@ export interface EnemyData {
   displayName: string;
   sizeClass: 'small' | 'medium' | 'large' | 'fortress';
   threat: number;
-  behavior: 'swarm' | 'strafe_pass' | 'bomber_run' | 'fortress';
+  behavior: 'swarm' | 'strafe_pass' | 'bomber_run' | 'bomb_run' | 'fortress';
   speedMps: number;
   accelMps2: number;
   turnRateDegPerSec: number;
@@ -388,7 +463,7 @@ export interface EnemyData {
   plateRegenDelaySec: number;
   plateRegenSec: number;
   core: CoreData | null;
-  /** Later phases (04 §4.0); validated but not executed. */
+  /** 04 §4.0 */
   traits: {
     split: { childEnemyId: string; count: number; triggerCoreHpBelow: number } | null;
     trueCore: CoreData | null;
@@ -398,9 +473,31 @@ export interface EnemyData {
   attacks: { attackId: string; emitterOffsetM: [number, number, number]; weight: number; enableWhenCoreHpBelow: number }[];
   rewards: { supplyPoints: number; coreSalvage: number };
   visualId: string;
+  /** Boss stages, entered in order and never left (09 A6). */
+  phases?: PhaseData[];
 }
 
-export type AttackPattern = 'single_track' | 'fan_sweep' | 'grid_cross' | 'burst' | 'radial';
+export interface PhaseData {
+  id: string;
+  label: string;
+  coreStage: 0 | 1;
+  coreHpBelow: number;
+  staggerSec: number;
+  restoreShell: boolean;
+  attackCooldownMul: number;
+  turnRateMul: number;
+  plateRegenDelayMul: number;
+  summon: { enemyId: string; count: number; formation: Formation; spacingM: number } | null;
+}
+
+export type AttackPattern =
+  | 'single_track'
+  | 'fan_sweep'
+  | 'grid_cross'
+  | 'burst'
+  | 'radial'
+  | 'rocket_salvo'
+  | 'freeze_cone';
 export type AttackPhase = 'TELEGRAPH' | 'CHARGE' | 'ACTIVE';
 
 export interface EnemyAttackData {
@@ -422,6 +519,11 @@ export interface EnemyAttackData {
   rangeM: number;
   visualId: string;
   sfxId: string;
+  /** rocket_salvo only. */
+  homingDegPerSec?: number;
+  /** freeze_cone only: thrust multiplier and how long it lasts. */
+  thrustMul?: number;
+  slowSec?: number;
 }
 
 export type PlateStateName = 'INTACT' | 'CRACKED' | 'BROKEN' | 'REGENERATING';
@@ -433,6 +535,8 @@ export interface PlateState {
   state: PlateStateName;
   hp: number;
   timer: number;
+  /** Its first break has already counted toward the chain. */
+  scored?: boolean;
 }
 
 export interface AttackState {
@@ -443,6 +547,8 @@ export interface AttackState {
   /** Attack axis; tracks the target during TELEGRAPH. */
   axis: Vec3;
   emitterOffsetM: Vec3;
+  /** The player, or a convoy ship (04 §4.3). */
+  targetId: string;
   /** Pattern frame fixed at CHARGE, roll/sweep angle and direction. */
   up: Vec3;
   angleDeg: number;
@@ -477,6 +583,20 @@ export interface EnemyState extends ActorState {
   } | null;
   attack: AttackState | null;
   attackCooldowns: Record<string, number>;
+  /** The enemy this one split off from, for wave bookkeeping. */
+  parentId: string | null;
+  /** 0, or 1 once the true core has taken over. */
+  coreStage: 0 | 1;
+  /** Index of the boss stage entered, -1 before the first. */
+  phaseIndex: number;
+  /** Called in by a boss stage: no reward and no part in wave counting. */
+  summoned: boolean;
+  /** Already split once. */
+  split: boolean;
+  /** Still posing as something else (traits.disguise). */
+  disguised: boolean;
+  /** Cloud shield HP and seconds since it was last hit; null without one. */
+  cloud: { hp: number; sinceHitSec: number } | null;
   /** Delay before any attack may start again. */
   attackLock: number;
   /** Seconds spent ready and waiting for an attack token. */
@@ -496,6 +616,9 @@ export interface EnemyBolt {
   radiusM: number;
   /** > 0 while dissipating after its owner died: harmless. */
   fadeSec: number;
+  /** deg/s of homing toward targetId; 0 for plain bolts. */
+  homingDegPerSec: number;
+  targetId: string;
 }
 
 export interface InputSnapshot {
@@ -511,6 +634,7 @@ export interface InputSnapshot {
   aim: boolean;
   shield: boolean;
   abilityPressed: boolean;
+  ultimatePressed: boolean;
   reloadPressed: boolean;
   lockPressed: boolean;
   ammoSelect: AmmoType | null;
@@ -530,9 +654,222 @@ export const emptyInput = (): InputSnapshot => ({
   aim: false,
   shield: false,
   abilityPressed: false,
+  ultimatePressed: false,
   reloadPressed: false,
   lockPressed: false,
   ammoSelect: null,
   ammoCycle: 0,
   pausePressed: false,
 });
+
+export type Rank = 'S' | 'A' | 'B' | 'C';
+export type ObjectiveType = 'destroy_all' | 'protect_convoy' | 'destroy_core' | 'survive';
+export type Environment = 'channel_day' | 'channel_overcast' | 'sea_dusk' | 'storm_front' | 'night_clear';
+export type Formation = 'single' | 'line' | 'vee' | 'sphere';
+
+/** data/missions.json (04 §4.5). */
+export interface MissionData {
+  id: string;
+  displayName: string;
+  briefing: string;
+  order: number;
+  prerequisiteMissionId: string | null;
+  environment: Environment;
+  arenaRadiusM: number;
+  playerSpawnM: [number, number, number];
+  timeLimitSec: number;
+  enemyHpMul: number;
+  enemyDamageMul: number;
+  objective: { type: ObjectiveType; targetEnemyId: string | null; surviveSec?: number };
+  convoy: {
+    count: number;
+    hpEach: number;
+    minSurvivors: number;
+    centerM: [number, number, number];
+    spacingM: number;
+    speedMps: number;
+    visualId: string;
+  } | null;
+  resupplyZone: { centerM: [number, number, number]; radiusM: number; dwellSec: number; uses: number };
+  miasmaZones: { centerM: [number, number, number]; radiusM: number; damagePerSec: number }[];
+  waves: {
+    id: string;
+    trigger: 'mission_start' | 'previous_wave_cleared' | 'elapsed';
+    remainingAtMost?: number;
+    callout?: string;
+    delaySec: number;
+    spawns: {
+      enemyId: string;
+      count: number;
+      formation: Formation;
+      centerM: [number, number, number];
+      spacingM: number;
+    }[];
+  }[];
+  clearReward: Cost;
+  rankTimeSec: { s: number; a: number; b: number };
+  bgmId: string;
+  chainPar?: number;
+  bonusObjectives?: BonusObjective[];
+  tutorial?: TutorialStep[];
+}
+
+export interface BonusObjective {
+  type: 'time_under' | 'hp_above' | 'chain_at_least' | 'convoy_intact' | 'perfect_evades';
+  value: number;
+}
+
+export interface TutorialStep {
+  id: string;
+  text: string;
+  touchText: string;
+  padText: string;
+  trigger: 'start' | 'previous_done' | 'core_enemy' | 'core_exposed' | 'low_ammo';
+  completeOn: 'moved' | 'fired_hit' | 'locked' | 'evaded' | 'shield_blocked' | 'plate_broken' | 'core_hit' | 'resupplied';
+  timeoutSec: number;
+}
+
+export interface Performance {
+  time: number;
+  chain: number;
+  survival: number;
+  bonus: number;
+  total: number;
+  points: number;
+  maxChain: number;
+  bonusResults: boolean[];
+}
+
+export interface ConvoyShip extends ActorState {
+  alive: boolean;
+}
+
+export type MissionEndReason = 'cleared' | 'defeated' | 'time_limit' | 'convoy_lost';
+
+export interface MissionResult {
+  missionId: string;
+  success: boolean;
+  reason: MissionEndReason;
+  timeSec: number;
+  rank: Rank | null;
+  /** Sum of the rewards of destroyed enemies, before any multiplier. */
+  killRewards: Cost;
+  /** supply_gain and salvage_gain of 04 §4.6. */
+  gain: Cost;
+  ammoCost: number;
+  convoySurvivors: number | null;
+  performance?: Performance;
+  difficulty?: Difficulty;
+}
+
+export interface MissionState {
+  missionId: string;
+  timeSec: number;
+  /** Index of the next wave to spawn. */
+  nextWave: number;
+  /** Seconds since the previous wave was cleared, or -1. */
+  clearedSec: number;
+  /** Actors of the latest spawned wave. */
+  waveActorIds: string[];
+  killRewards: Cost;
+  /** Player dwell in the resupply zone and uses left. */
+  dwellSec: number;
+  usesLeft: number;
+  result: MissionResult | null;
+}
+
+/** data/visuals.json: looks only. The simulation never reads it. */
+export interface EnvironmentLook {
+  zenith: string;
+  horizon: string;
+  seaDeep: string;
+  seaShallow: string;
+  sun: string;
+  sunPower: number;
+  fill: number;
+  fogNear: number;
+  fogFar: number;
+  cloudLit: string;
+  cloudShade: string;
+  stars: number;
+  rim: number;
+}
+
+export interface CharacterLook {
+  assetId: string;
+  heightScale: number;
+  shoulderM: number;
+  headgear: string;
+  pack: string;
+  main: string;
+  sub: string;
+  accent: string;
+  idle: string;
+  leanDeg: number;
+}
+
+export interface StrikerLook {
+  assetId: string;
+  tier: number;
+  hull: string;
+  trim: string;
+  nose: string;
+  girth: number;
+  lengthScale: number;
+  finScale: number;
+  extra: string;
+  pushVanes: boolean;
+}
+
+export interface WeaponLook {
+  assetId: string;
+  shape: string;
+  lengthM: number;
+  body: string;
+  metal: string;
+  grip: string;
+  accent: string;
+}
+
+export interface EnemyLook {
+  assetId: string;
+  noseX: number;
+  tailX: number;
+  noseY: number;
+  tailY: number;
+  chamfer: number;
+  /** Where the widest section sits, -0.5 (nose) to 0.5 (tail). */
+  waist: number;
+  detail: string;
+  hull: string;
+  bevel: string;
+  seam: string;
+  glow: string;
+}
+
+export interface ShipLook {
+  assetId: string;
+  deck: string;
+  hull: string;
+  waterline: string;
+}
+
+export interface QualityLook {
+  maxPixelRatio: number;
+  clouds: number;
+  shards: number;
+  speedLines: number;
+  degradeMs: number;
+  seaDetail: boolean;
+}
+
+export interface VisualData {
+  schemaVersion: number;
+  environments: Record<Environment, EnvironmentLook>;
+  characters: CharacterLook[];
+  strikers: StrikerLook[];
+  weapons: WeaponLook[];
+  enemies: EnemyLook[];
+  ships: ShipLook[];
+  quality: Record<Settings['quality'] | 'touch', QualityLook>;
+}

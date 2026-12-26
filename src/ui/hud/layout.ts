@@ -37,6 +37,9 @@ export function touchHud(width: number, insets: Insets, weaponRows: number): { l
 /** First baseline of the enemy status lines: below the lock button on touch. */
 export const enemyLineY = (touch: boolean, insets: Insets): number => (touch ? insets.top + 118 : 72);
 
+/** Mission status: two lines in the top left, replacing the loadout label on touch. */
+export const missionLineY = (touch: boolean, insets: Insets): number => (touch ? insets.top + 18 : 74);
+
 export interface PauseLayout {
   titleY: number;
   lineY: number[];
@@ -59,3 +62,33 @@ export function pauseLayout(width: number, height: number, lines: number): Pause
 }
 
 export const inRect = (r: Rect, x: number, y: number): boolean => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+
+/** Boards behind the touch readouts. All stay inside the top corners. */
+export function touchPanels(width: number, insets: Insets, weaponRows: number): Record<'info' | 'vitals' | 'weapons' | 'supply', Rect> {
+  const { left, right } = touchHud(width, insets, weaponRows);
+  const x = left.x - 6;
+  return {
+    info: { x, y: insets.top + 4, w: left.w + 6, h: 84 },
+    vitals: { x, y: insets.top + 90, w: 168, h: 52 },
+    weapons: { x: right.x - 6, y: insets.top + 3, w: right.w + 10, h: right.h },
+    supply: { x, y: insets.top + 153, w: 162, h: 20 },
+  };
+}
+
+/** Boards of the keyboard and gamepad HUD. `hands` counts guns, `melee` whether a blade row shows. */
+export function desktopPanels(
+  width: number,
+  height: number,
+  hands: number,
+  melee: boolean,
+  mission: boolean,
+): Record<'info' | 'vitals' | 'weapons', Rect> {
+  const half = width / 2 - 24;
+  const weaponW = Math.min(360, half);
+  const weaponH = 44 * hands + (melee ? 24 : 0) + 40;
+  return {
+    info: { x: 12, y: 10, w: Math.min(560, half), h: mission ? 96 : 52 },
+    vitals: { x: 12, y: height - 160, w: Math.min(420, half), h: 152 },
+    weapons: { x: width - 12 - weaponW, y: height - 8 - weaponH, w: weaponW, h: weaponH },
+  };
+}

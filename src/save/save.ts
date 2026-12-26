@@ -3,6 +3,7 @@ import { Ajv2020, type ValidateFunction } from 'ajv/dist/2020.js';
 import type { Cost, Levels, SaveData, SavedLoadout, Settings } from '../core/types';
 import type { Registry } from '../data/registry';
 import { loadoutErrors } from '../hangar/rules';
+import { joinedIds } from '../hangar/roster';
 import { zeroLevels } from '../hangar/transactions';
 
 export const SAVE_VERSION = 1;
@@ -42,7 +43,7 @@ function settingsDefaults(schema: object): Settings {
 
 function initialUnlocks(registry: Registry): SaveData['unlocked'] {
   return {
-    characterIds: registry.characters.filter((c) => c.availability === 'mvp').map((c) => c.id),
+    characterIds: registry.characters.filter((c) => c.availability === 'mvp' && !c.requiresMissionId).map((c) => c.id),
     strikerIds: registry.strikers
       .filter((s) => free(s.unlockCost) && s.prerequisiteStrikerIds.length === 0 && s.requiresMissionId === null)
       .map((s) => s.id),
@@ -50,7 +51,7 @@ function initialUnlocks(registry: Registry): SaveData['unlocked'] {
   };
 }
 
-function defaultLoadout(registry: Registry, characterId: string): SavedLoadout {
+export function defaultSavedLoadout(registry: Registry, characterId: string): SavedLoadout {
   const base = registry.character(characterId).defaultLoadout;
   const secondary = base.secondaryWeaponId ? registry.weapon(base.secondaryWeaponId) : null;
   return {
@@ -65,7 +66,7 @@ function defaultLoadout(registry: Registry, characterId: string): SavedLoadout {
 
 export function newSave(registry: Registry, schema: object, now: Date): SaveData {
   const unlocked = initialUnlocks(registry);
-  const missionIds = registry.strikers.flatMap((s) => s.requiresMissionId ?? []);
+  const missionIds = registry.missions.map((m) => m.id);
   return {
     saveVersion: SAVE_VERSION,
     contentVersion: registry.contentVersion,
@@ -83,8 +84,7 @@ export function newSave(registry: Registry, schema: object, now: Date): SaveData
       ),
     },
     activeCharacterId: unlocked.characterIds[0]!,
-    loadouts: Object.fromEntries(unlocked.characterIds.map((id) => [id, defaultLoadout(registry, id)])),
-    // Missions have no data file before Phase 5; only the referenced ones are known.
+    loadouts: Object.fromEntries(unlocked.characterIds.map((id) => [id, defaultSavedLoadout(registry, id)])),
     missions: Object.fromEntries(missionIds.map((id) => [id, { clearCount: 0, bestRank: null, bestTimeSec: null }])),
     settings: settingsDefaults(schema),
   };
@@ -111,6 +111,12 @@ export function repairSave(registry: Registry, input: SaveData): { save: SaveDat
       }
     }
   }
+
+  // Who is playable follows the cleared missions; loadouts of the others are kept untouched.
+  const joined = joinedIds(registry, save);
+  for (const id of save.unlocked.characterIds) if (!joined.includes(id)) repairs.push(`角色需通關後加入 ${id}`);
+  // Joining after a cleared mission loses nothing, so it is not reported.
+  save.unlocked.characterIds = joined;
 
   const unlockEquipment = (l: SavedLoadout) => {
     const add = (list: string[], id: string | null) => {
@@ -150,7 +156,7 @@ export function repairSave(registry: Registry, input: SaveData): { save: SaveDat
     return out;
   };
 
-  const selectable = registry.characters.filter((c) => c.availability === 'mvp').map((c) => c.id);
+  const selectable = joined;
   const loadouts: Record<string, SavedLoadout> = {};
   for (const id of Object.keys(save.loadouts)) {
     if (!registry.characters.some((c) => c.id === id)) repairs.push(`移除角色配裝 ${id}`);
@@ -159,9 +165,9 @@ export function repairSave(registry: Registry, input: SaveData): { save: SaveDat
     const has = Object.prototype.hasOwnProperty.call(save.loadouts, c.id);
     if (has) loadouts[c.id] = save.loadouts[c.id]!;
     else if (selectable.includes(c.id)) {
-      loadouts[c.id] = defaultLoadout(registry, c.id);
-      unlockEquipment(loadouts[c.id]!);
-      repairs.push(`建立角色配裝 ${c.id}`);
+      loadouts[c.id] = defaultSavedLoadout(registry, c.id);
+      if (!c.issuedDefaultLoadout) unlockEquipment(loadouts[c.id]!);
+      if (!c.requiresMissionId) repairs.push(`建立角色配裝 ${c.id}`);
     }
   }
 
@@ -177,12 +183,18 @@ export function repairSave(registry: Registry, input: SaveData): { save: SaveDat
     // Too little thrust only blocks the sortie; such a loadout may be kept (02 §2.4).
     const illegal = loadoutErrors(registry, save, id, loadouts[id]!).filter((e) => e !== 'E_TWR_TOO_LOW');
     if (illegal.length === 0) continue;
-    loadouts[id] = defaultLoadout(registry, id);
+    loadouts[id] = defaultSavedLoadout(registry, id);
     repairs.push(`配裝不合法，改用預設 ${id}（${illegal.join('、')}）`);
-    unlockEquipment(loadouts[id]!);
+    if (!registry.character(id).issuedDefaultLoadout) unlockEquipment(loadouts[id]!);
   }
   save.loadouts = loadouts;
   rebuildLevels();
+
+  // Saves written before the campaign existed only know some missions. Adding the rest loses
+  // nothing, so it is not reported as a repair; records of other ids are kept (01 §1.8).
+  for (const { id } of registry.missions) {
+    save.missions[id] ??= { clearCount: 0, bestRank: null, bestTimeSec: null };
+  }
 
   if (!selectable.includes(save.activeCharacterId)) {
     repairs.push(`目前角色無法選擇 ${save.activeCharacterId}`);
@@ -221,6 +233,13 @@ export class SaveStore {
           if (!step) return { kind: 'invalid', raw };
           value = step(value as Record<string, unknown>);
         }
+      }
+      // Settings added without a version bump get their defaults before validation.
+      const stored = (value as { settings?: unknown } | null)?.settings;
+      if (stored && typeof stored === 'object') {
+        const s = stored as Record<string, unknown>;
+        s.difficulty ??= 'normal';
+        s.showTips ??= true;
       }
       return this.validate(value) ? { kind: 'valid', raw, save: value as SaveData } : { kind: 'invalid', raw };
     } catch (error) {

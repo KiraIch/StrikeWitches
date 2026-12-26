@@ -44,8 +44,10 @@ export function selectionOf(registry: Registry, save: SaveData, characterId: str
   const weaponLevels = (id: string | null): Levels => (id && save.upgradeLevels.weapons[id]) || {};
   const allowed = (id: string | null) => (id ? unlockedAmmo(registry, registry.weapon(id), weaponLevels(id)) : []);
   const { strikerId, mainWeaponId, dualWield, secondaryWeaponId } = loadout;
+  const ultimate = secondaryWeaponId ? registry.weapon(secondaryWeaponId).ultimate : undefined;
   return {
     characterId,
+    ultimate: !!ultimate && (save.missions[ultimate.requiresMissionId]?.clearCount ?? 0) > 0,
     loadout: { strikerId, mainWeaponId, dualWield, secondaryWeaponId },
     levels: {
       striker: save.upgradeLevels.strikers[strikerId] ?? {},
@@ -59,6 +61,21 @@ export function selectionOf(registry: Registry, save: SaveData, characterId: str
       secondaryAllowed: allowed(secondaryWeaponId),
     },
   };
+}
+
+/** Unlocked globally, or issued to this character as part of its default loadout. */
+export function isOwned(
+  registry: Registry,
+  save: SaveData,
+  characterId: string,
+  kind: 'striker' | 'weapon',
+  id: string,
+): boolean {
+  if ((kind === 'striker' ? save.unlocked.strikerIds : save.unlocked.weaponIds).includes(id)) return true;
+  const character = registry.characters.find((c) => c.id === characterId);
+  if (!character?.issuedDefaultLoadout || !save.unlocked.characterIds.includes(characterId)) return false;
+  const { strikerId, mainWeaponId, secondaryWeaponId } = character.defaultLoadout;
+  return kind === 'striker' ? id === strikerId : id === mainWeaponId || id === secondaryWeaponId;
 }
 
 /**
@@ -80,14 +97,15 @@ export function loadoutErrors(
   if (!character || !striker || !main || secondary === undefined) return ['E_NOT_UNLOCKED'];
 
   if (save) {
-    const { characterIds, strikerIds, weaponIds } = save.unlocked;
+    const { characterIds } = save.unlocked;
+    const owns = (kind: 'striker' | 'weapon', id: string) => isOwned(registry, save, characterId, kind, id);
     const ammoLocked = (weapon: WeaponData, ammo: AmmoType | null) =>
       ammo !== null && !!weapon.ranged && !unlockedAmmo(registry, weapon, save.upgradeLevels.weapons[weapon.id]).includes(ammo);
     if (
       !characterIds.includes(characterId) ||
-      !strikerIds.includes(striker.id) ||
-      !weaponIds.includes(main.id) ||
-      (secondary && !weaponIds.includes(secondary.id)) ||
+      !owns('striker', striker.id) ||
+      !owns('weapon', main.id) ||
+      (secondary && !owns('weapon', secondary.id)) ||
       ammoLocked(main, loadout.mainAmmoType) ||
       (secondary && ammoLocked(secondary, loadout.secondaryAmmoType))
     ) {

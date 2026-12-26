@@ -146,12 +146,10 @@
                     "params": {
                       "type": "object",
                       "additionalProperties": false,
-                      "required": ["rangeM", "revealHiddenCore", "lockCount", "ignoreCloudAndNight"],
+                      "required": ["rangeM", "lockCount"],
                       "properties": {
                         "rangeM": {"type": "number", "minimum": 100, "maximum": 6000, "default": 3000, "description": "m"},
-                        "revealHiddenCore": {"type": "boolean", "default": false},
-                        "lockCount": {"type": "integer", "minimum": 1, "maximum": 9, "default": 6},
-                        "ignoreCloudAndNight": {"type": "boolean", "default": true}
+                        "lockCount": {"type": "integer", "minimum": 1, "maximum": 9, "default": 6}
                       }
                     }
                   }
@@ -311,7 +309,7 @@
 | 規劃角色 | `tags` | `ability.type` | 依賴欄位 |
 |---|---|---|---|
 | 巴克霍隆 | `strength.superhuman` | `strength_burst` | `strengthOffset`、`gripLimitKg`、`dualWield` |
-| 桑妮亞 | `radar.night` | `night_radar` | `lockCount`、`ignoreCloudAndNight` |
+| 桑妮亞 | `radar.night` | `night_radar` | `lockCount` |
 | 艾莉卡 | `storm.area` | `storm_aoe` | `radiusM`、`damagePerSec`、`clearsBolts` |
 
 `tags` 的作用：`melee.swordsmanship` 用於武器限制（`requiredCharacterTag`）；`strength.superhuman` 是 `strengthOffset > 0` 的必要條件；`shield.reinforced`、`vision.core`、`precision.ballistics`、`radar.night`、`storm.area` 只供圖鑑與篩選，效果由數值及 `ability` 決定，不得在邏輯中讀取它們來加成。
@@ -351,6 +349,28 @@
   ]
 }
 ```
+
+### 501 其餘八名成員
+
+考據來源與可信度見 `08`。`data/characters.json` 與各 `schemas/*.json` 是現行欄位與數值的依據；上方完整資料僅列首波三人。
+
+| 角色 | 固有魔法 | 飛行腳 | 主武器 | 副武器 | σ |
+|---|---|---|---|---|---|
+| `minna_wilcke` | 三次元空間把握（`spatial_grasp`） | Bf109K-4 | MG42 | 無 | 0 |
+| `gertrud_barkhorn` | 怪力（`strength_burst`） | Fw190D-9 | MG151/20 | MG131 | 0.5 |
+| `erica_hartmann` | 疾風（`storm_aoe`） | Bf109K-4 | MG42 | MP40 | 0 |
+| `charlotte_yeager` | 超加速（`super_accel`） | P-51D | BAR | M1911A1 | 0 |
+| `francesca_lucchini` | 光熱攻撃（`photon_strike`） | G55S Strega | Browning M1919A6 | 無 | 0 |
+| `perrine_clostermann` | 雷撃（トネール）（`thunder`） | VG.39 Bis | Bren Mk1 | 軍刺 | 0 |
+| `sanya_litvyak` | 広域探査（`night_radar`） | MiG I-225 | Fliegerhammer | 無 | 0 |
+| `eila_juutilainen` | 未来予知（`foresight`） | Bf109K-4 | MG42 | Suomi M1931 | 0 |
+
+- 機型採第 2 期（`08` §3）。第 1 期機型 G55、VG.39、MiG 60（僅日文維基、與官方寫法有出入，待查）、Fw190D-6 原型機，以及戰役後段的 P-51H，列為科技樹節點：`g55_centauro → g55s_strega`、`vg39 → vg39bis`、`mig60 → i225`、`bf109g6 → fw190d6`、`p51d → p51h`。
+- 露琪尼的固有魔法採官方名稱「光熱攻撃」，多重護盾的描述僅見日文維基，以護盾倍率呈現 `[設計假設]`。
+- HP、MP、護盾、握力、σ、使魔以外的所有遊戲數值、機體與武器性能皆為遊戲設定 `[設計假設]`；使魔未查證，填「未查證」。
+- 八人預設即可選用。`issuedDefaultLoadout: true` 表示預設配裝配發給本人：本人可裝備與改裝，其他角色仍須研發；不寫入全域 `unlocked`，V-06 的初始解鎖要求不適用 `[設計假設]`。
+- 目前的取捨：配發裝備讓部分角色開局即有階層 3 裝備（例如 Bf109K-4、Fw190D-9），略過科技樹進度。數值與規則暫不調整，由專案擁有者決定。
+- 新增 `weapons.kind = rocket_launcher`、`ranged.blastRadiusM`（選填，0–50）、角色標籤 `melee.rapier`。
 
 ## 3.3 `strikers`
 
@@ -1104,3 +1124,17 @@ u          = min(u_mag, u_heat)
 
 - 坂本美緒：官方第 2 期的後期機型為紫電改五型（N1K5-J，史實為未完成的試製機）；本作以 `n1k2j_shidenkai`（N1K2-J）代用。
 - 莉涅特：第 1 期使用噴火式 Mk.IX，第 2 期使用 Mk.22（即 `spitfire_mk22`）；本作預設配裝為 Mk.IX。
+
+## 增補：新欄位與整備庫顯示 `[設計假設]`
+
+| 檔案 | 欄位 | 型別與區間 | 預設 |
+|---|---|---|---|
+| characters | requiresMissionId | 任務 id 或 null | null |
+| characters | shieldMpMul | 0.1–1 | 1 |
+| characters | shieldCoverM | 0–500 | 0 |
+| weapons | ultimate | displayName、requiresMissionId、usesPerSortie 1–9、chargeSec 0.1–5、damage、ap 0–1000、coreMul 0–10、rangeM 10–500、arcDeg 5–180 | 無 |
+
+- 解鎖分組：mission_01 → perrine_clostermann、charlotte_yeager、francesca_lucchini；mission_02 → gertrud_barkhorn、erica_hartmann、minna_wilcke；mission_03 → sanya_litvyak、eila_juutilainen。
+- 配發裝備只在擁有者已加入時視為持有。
+- 驗證：任務 id 必須存在（V-03）；至少一名角色開局可用、`ultimate` 只能在近戰武器（V-06）。
+- 整備庫：未加入角色顯示停用按鈕與「通關某任務後加入」；有 `shieldMpMul < 1` 的角色顯示護盾特長；帶 `ultimate` 的武器顯示次數或解鎖條件。

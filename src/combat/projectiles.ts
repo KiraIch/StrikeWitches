@@ -1,4 +1,5 @@
 /** Friendly projectile pool: hits on practice targets and the armour and core rules of 02 §2.10. */
+import { areaDamage } from '../stats/areaDamage';
 import type { EventBus } from '../core/eventBus';
 import { add, dot, length, normalize, scale, sub, v3, type Vec3 } from '../core/math';
 import { Pool, type PoolItem } from '../core/pool';
@@ -36,6 +37,7 @@ export interface Projectile extends PoolItem {
   platesPassed: number;
   /** Parts already hit, so a round inside a box does not hit it again. */
   seen: string[];
+  blastM: number;
 }
 
 export type ProjectilePool = Pool<Projectile>;
@@ -56,6 +58,7 @@ export const createProjectilePool = (): ProjectilePool =>
     phi: 1,
     platesPassed: 0,
     seen: [],
+    blastM: 0,
   }));
 
 export function spawnProjectile(
@@ -79,6 +82,7 @@ export function spawnProjectile(
   p.phi = 1;
   p.platesPassed = 0;
   p.seen = [];
+  p.blastM = ranged.blastRadiusM ?? 0;
 }
 
 /** Walks the enemy parts on this step's segment. Returns true when the round is spent. */
@@ -89,6 +93,15 @@ function hitEnemies(p: Projectile, direction: Vec3, maxDistance: number, enemies
     const factor = rangeFactor(tuning, p.traveledM + hit.distance, p.effectiveRangeM, p.maxRangeM);
     if (factor <= 0) return true;
     const position = add(p.position, scale(direction, hit.distance));
+    if (p.blastM > 0) {
+      if (hit.part === 'core' && hit.coreHidden) continue;
+      areaDamage(enemies, tuning, position, direction, p.blastM, 360, {
+        damage: p.damage * factor,
+        ap: p.ap,
+        coreMul: p.coreMul,
+      });
+      return true;
+    }
     if (hit.part === 'core') {
       // A hidden core is only reachable by over-penetration.
       if (hit.coreHidden && p.platesPassed === 0) continue;
@@ -152,7 +165,7 @@ export function stepProjectiles(
       if (factor > 0) {
         hit.hits += 1;
         hit.lastHitTime = simTime;
-        bus.emit('combat:actorDamaged', {
+        bus.emit('combat:actorDamaged', { toSource: null,
           targetId: hit.targetId,
           sourceId,
           amount: p.damage * factor,

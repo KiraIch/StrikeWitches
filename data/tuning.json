@@ -48,6 +48,7 @@
     "reqMul": 0.97
   },
   "magic": {
+    "senseMaxContacts": 32,
     "loadWarn": 0.85,
     "loadOver": 1.0,
     "loadMax": 3.0,
@@ -141,5 +142,59 @@
     "rankMulB": 1.0,
     "rankMulC": 0.85,
     "failKillRewardMul": 0.3
+  },
+  "reward": {
+    "perfectEvadeMp": 12,
+    "perfectEvadeCooldownCutSec": 0.4
+  },
+  "score": {
+    "chainWindowSec": 6,
+    "hitKeepSec": 3,
+    "lossCooldownSec": 1.5,
+    "chainMulStep": 0.05,
+    "chainMulCap": 20,
+    "platePoints": 40,
+    "killPointsPerThreat": 100,
+    "evadePoints": 60,
+    "timeS": 40,
+    "timeA": 30,
+    "timeB": 18,
+    "timeC": 8,
+    "chainMax": 20,
+    "survivalMax": 25,
+    "bonusMax": 15,
+    "gradeS": 85,
+    "gradeA": 65,
+    "gradeB": 45
+  },
+  "difficulty": {
+    "relaxed": {
+      "hpMul": 0.75,
+      "damageMul": 0.5,
+      "telegraphMul": 1.3,
+      "attackTokens": 3,
+      "supplyMul": 0.8
+    },
+    "normal": {
+      "hpMul": 1,
+      "damageMul": 1,
+      "telegraphMul": 1,
+      "attackTokens": 4,
+      "supplyMul": 1
+    },
+    "hard": {
+      "hpMul": 1.2,
+      "damageMul": 1.35,
+      "telegraphMul": 0.85,
+      "attackTokens": 5,
+      "supplyMul": 1.2
+    },
+    "ace": {
+      "hpMul": 1.35,
+      "damageMul": 1.7,
+      "telegraphMul": 0.7,
+      "attackTokens": 6,
+      "supplyMul": 1.4
+    }
   }
 }

@@ -51,11 +51,12 @@
               "enum": [
                 "machine_gun",
                 "autocannon",
-                "anti_tank_rifle"
+                "anti_tank_rifle",
+                "rocket_launcher"
               ]
             },
             "minItems": 0,
-            "maxItems": 3,
+            "maxItems": 4,
             "uniqueItems": true,
             "description": "target=striker 時必為空陣列"
           },

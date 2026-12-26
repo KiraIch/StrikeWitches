@@ -4,114 +4,375 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "saveVersion", "contentVersion", "revision", "updatedAt", "resources", "unlocked", "upgradeLevels", "activeCharacterId", "loadouts", "missions",
+    "saveVersion",
+    "contentVersion",
+    "revision",
+    "updatedAt",
+    "resources",
+    "unlocked",
+    "upgradeLevels",
+    "activeCharacterId",
+    "loadouts",
+    "missions",
     "settings"
   ],
   "properties": {
-    "saveVersion": {"const": 1},
-    "contentVersion": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "寫入時的資料檔版本"},
-    "revision": {"type": "integer", "minimum": 0, "maximum": 2147483647, "default": 0, "description": "每次寫入 +1"},
-    "updatedAt": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$", "description": "ISO 8601 UTC"},
+    "saveVersion": {
+      "const": 1
+    },
+    "contentVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "寫入時的資料檔版本"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "default": 0,
+      "description": "每次寫入 +1"
+    },
+    "updatedAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$",
+      "description": "ISO 8601 UTC"
+    },
     "resources": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["supplyPoints", "coreSalvage"],
+      "required": [
+        "supplyPoints",
+        "coreSalvage"
+      ],
       "properties": {
-        "supplyPoints": {"type": "integer", "minimum": 0, "maximum": 9999999, "default": 1000},
-        "coreSalvage": {"type": "integer", "minimum": 0, "maximum": 99999, "default": 0}
+        "supplyPoints": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999999,
+          "default": 1000
+        },
+        "coreSalvage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99999,
+          "default": 0
+        }
       }
     },
     "unlocked": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["characterIds", "strikerIds", "weaponIds"],
+      "required": [
+        "characterIds",
+        "strikerIds",
+        "weaponIds"
+      ],
       "properties": {
-        "characterIds": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"}, "minItems": 1, "uniqueItems": true},
-        "strikerIds": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"}, "minItems": 1, "uniqueItems": true},
-        "weaponIds": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"}, "minItems": 1, "uniqueItems": true}
+        "characterIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "strikerIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "weaponIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
       }
     },
     "upgradeLevels": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["strikers", "weapons"],
+      "required": [
+        "strikers",
+        "weapons"
+      ],
       "properties": {
         "strikers": {
           "type": "object",
-          "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"},
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["engine_tuning", "wing_reinforcement", "magic_circuit", "output_amplifier"],
+            "required": [
+              "engine_tuning",
+              "wing_reinforcement",
+              "magic_circuit",
+              "output_amplifier"
+            ],
             "properties": {
-              "engine_tuning": {"type": "integer", "minimum": 0, "maximum": 5, "default": 0},
-              "wing_reinforcement": {"type": "integer", "minimum": 0, "maximum": 5, "default": 0},
-              "magic_circuit": {"type": "integer", "minimum": 0, "maximum": 5, "default": 0},
-              "output_amplifier": {"type": "integer", "minimum": 0, "maximum": 5, "default": 0}
+              "engine_tuning": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "default": 0
+              },
+              "wing_reinforcement": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "default": 0
+              },
+              "magic_circuit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "default": 0
+              },
+              "output_amplifier": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "default": 0
+              }
             }
           }
         },
         "weapons": {
           "type": "object",
-          "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"},
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
           "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["ammo_conversion", "feed_system", "barrel_cooling"],
+            "required": [
+              "ammo_conversion",
+              "feed_system",
+              "barrel_cooling"
+            ],
             "properties": {
-              "ammo_conversion": {"type": "integer", "minimum": 0, "maximum": 2, "default": 0},
-              "feed_system": {"type": "integer", "minimum": 0, "maximum": 5, "default": 0},
-              "barrel_cooling": {"type": "integer", "minimum": 0, "maximum": 5, "default": 0}
+              "ammo_conversion": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2,
+                "default": 0
+              },
+              "feed_system": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "default": 0
+              },
+              "barrel_cooling": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "default": 0
+              }
             }
           }
         }
       }
     },
-    "activeCharacterId": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"},
+    "activeCharacterId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,47}$"
+    },
     "loadouts": {
       "type": "object",
-      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"},
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{2,47}$"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["strikerId", "mainWeaponId", "dualWield", "mainAmmoType", "secondaryWeaponId", "secondaryAmmoType"],
+        "required": [
+          "strikerId",
+          "mainWeaponId",
+          "dualWield",
+          "mainAmmoType",
+          "secondaryWeaponId",
+          "secondaryAmmoType"
+        ],
         "properties": {
-          "strikerId": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"},
-          "mainWeaponId": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"},
-          "dualWield": {"type": "boolean", "default": false},
-          "mainAmmoType": {"type": "string", "enum": ["ball", "api", "magic"], "default": "ball"},
-          "secondaryWeaponId": {"type": ["string", "null"], "default": null},
-          "secondaryAmmoType": {"type": ["string", "null"], "enum": ["ball", "api", "magic", null], "default": null}
+          "strikerId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "mainWeaponId": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "dualWield": {
+            "type": "boolean",
+            "default": false
+          },
+          "mainAmmoType": {
+            "type": "string",
+            "enum": [
+              "ball",
+              "api",
+              "magic"
+            ],
+            "default": "ball"
+          },
+          "secondaryWeaponId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "secondaryAmmoType": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ball",
+              "api",
+              "magic",
+              null
+            ],
+            "default": null
+          }
         }
       }
     },
     "missions": {
       "type": "object",
-      "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"},
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{2,47}$"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["clearCount", "bestRank", "bestTimeSec"],
+        "required": [
+          "clearCount",
+          "bestRank",
+          "bestTimeSec"
+        ],
         "properties": {
-          "clearCount": {"type": "integer", "minimum": 0, "maximum": 99999, "default": 0},
-          "bestRank": {"type": ["string", "null"], "enum": ["S", "A", "B", "C", null], "default": null},
-          "bestTimeSec": {"type": ["number", "null"], "minimum": 0, "default": null}
+          "clearCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999,
+            "default": 0
+          },
+          "bestRank": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "S",
+              "A",
+              "B",
+              "C",
+              null
+            ],
+            "default": null
+          },
+          "bestTimeSec": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "default": null
+          }
         }
       }
     },
     "settings": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["masterVolume", "bgmVolume", "sfxVolume", "mouseSensitivity", "invertY", "reduceFlashes", "holdToShield", "quality"],
+      "required": [
+        "masterVolume",
+        "bgmVolume",
+        "sfxVolume",
+        "mouseSensitivity",
+        "invertY",
+        "reduceFlashes",
+        "holdToShield",
+        "quality",
+        "difficulty",
+        "showTips"
+      ],
       "properties": {
-        "masterVolume": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.8},
-        "bgmVolume": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.7},
-        "sfxVolume": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.8},
-        "mouseSensitivity": {"type": "number", "minimum": 0.1, "maximum": 5, "default": 1},
-        "invertY": {"type": "boolean", "default": false},
-        "reduceFlashes": {"type": "boolean", "default": false},
-        "holdToShield": {"type": "boolean", "default": true},
-        "quality": {"type": "string", "enum": ["low", "medium", "high"], "default": "medium"}
+        "masterVolume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.8
+        },
+        "bgmVolume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.7
+        },
+        "sfxVolume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.8
+        },
+        "mouseSensitivity": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 5,
+          "default": 1
+        },
+        "invertY": {
+          "type": "boolean",
+          "default": false
+        },
+        "reduceFlashes": {
+          "type": "boolean",
+          "default": false
+        },
+        "holdToShield": {
+          "type": "boolean",
+          "default": true
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "medium"
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": [
+            "relaxed",
+            "normal",
+            "hard",
+            "ace"
+          ],
+          "default": "normal"
+        },
+        "showTips": {
+          "type": "boolean",
+          "default": true
+        }
       }
     }
   }

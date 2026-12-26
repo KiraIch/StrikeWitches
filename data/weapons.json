@@ -284,7 +284,389 @@
         "coreSalvage": 6
       },
       "visualId": "vis.weapon.reppumaru",
-      "sfxId": "sfx.weapon.reppumaru"
+      "sfxId": "sfx.weapon.reppumaru",
+      "ultimate": { "displayName": "真烈風斬", "requiresMissionId": "mission_03", "usesPerSortie": 2, "chargeSec": 0.8, "damage": 2500, "ap": 400, "coreMul": 3, "rangeM": 200, "arcDeg": 60 }
+    },
+    {
+      "id": "mg131",
+      "displayName": "MG131",
+      "kind": "machine_gun",
+      "slots": [
+        "main",
+        "secondary"
+      ],
+      "dualWieldable": true,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 17,
+      "ranged": {
+        "damage": 17,
+        "ap": 20,
+        "coreMul": 0.9,
+        "fireRateRpm": 900,
+        "fireMode": "auto",
+        "magSize": 250,
+        "reserveMags": 4,
+        "reloadSec": 3.4,
+        "heatPerShot": 1.6,
+        "coolPerSec": 14,
+        "dispersionDeg": 0.75,
+        "recoilDeg": 0.3,
+        "muzzleVelocityMps": 730,
+        "effectiveRangeM": 400,
+        "maxRangeM": 1000,
+        "magicMpPerShot": 0.3,
+        "supplyCostPerMag": 8,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 900,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.mg131",
+      "sfxId": "sfx.weapon.mg131"
+    },
+    {
+      "id": "mp40",
+      "displayName": "MP40",
+      "kind": "machine_gun",
+      "slots": [
+        "main",
+        "secondary"
+      ],
+      "dualWieldable": true,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 4,
+      "ranged": {
+        "damage": 9,
+        "ap": 7,
+        "coreMul": 1,
+        "fireRateRpm": 520,
+        "fireMode": "auto",
+        "magSize": 32,
+        "reserveMags": 12,
+        "reloadSec": 2,
+        "heatPerShot": 1.6,
+        "coolPerSec": 14,
+        "dispersionDeg": 1.1,
+        "recoilDeg": 0.2,
+        "muzzleVelocityMps": 400,
+        "effectiveRangeM": 150,
+        "maxRangeM": 500,
+        "magicMpPerShot": 0.2,
+        "supplyCostPerMag": 2,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 500,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.mp40",
+      "sfxId": "sfx.weapon.mp40"
+    },
+    {
+      "id": "suomi_m31",
+      "displayName": "Suomi M1931",
+      "kind": "machine_gun",
+      "slots": [
+        "main",
+        "secondary"
+      ],
+      "dualWieldable": true,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 4.6,
+      "ranged": {
+        "damage": 9,
+        "ap": 7,
+        "coreMul": 1,
+        "fireRateRpm": 850,
+        "fireMode": "auto",
+        "magSize": 71,
+        "reserveMags": 8,
+        "reloadSec": 2.6,
+        "heatPerShot": 1.6,
+        "coolPerSec": 14,
+        "dispersionDeg": 0.9,
+        "recoilDeg": 0.18,
+        "muzzleVelocityMps": 400,
+        "effectiveRangeM": 200,
+        "maxRangeM": 600,
+        "magicMpPerShot": 0.2,
+        "supplyCostPerMag": 3,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 700,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.suomi_m31",
+      "sfxId": "sfx.weapon.suomi_m31"
+    },
+    {
+      "id": "bar_m1918",
+      "displayName": "BAR",
+      "kind": "machine_gun",
+      "slots": [
+        "main",
+        "secondary"
+      ],
+      "dualWieldable": true,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 8.8,
+      "ranged": {
+        "damage": 22,
+        "ap": 22,
+        "coreMul": 0.9,
+        "fireRateRpm": 550,
+        "fireMode": "auto",
+        "magSize": 20,
+        "reserveMags": 18,
+        "reloadSec": 2.2,
+        "heatPerShot": 1.6,
+        "coolPerSec": 14,
+        "dispersionDeg": 0.45,
+        "recoilDeg": 0.55,
+        "muzzleVelocityMps": 850,
+        "effectiveRangeM": 550,
+        "maxRangeM": 1300,
+        "magicMpPerShot": 0.3,
+        "supplyCostPerMag": 2,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 900,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.bar_m1918",
+      "sfxId": "sfx.weapon.bar_m1918"
+    },
+    {
+      "id": "m1911a1",
+      "displayName": "M1911A1",
+      "kind": "machine_gun",
+      "slots": [
+        "secondary"
+      ],
+      "dualWieldable": false,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 1.1,
+      "ranged": {
+        "damage": 14,
+        "ap": 8,
+        "coreMul": 0.9,
+        "fireRateRpm": 300,
+        "fireMode": "semi",
+        "magSize": 7,
+        "reserveMags": 10,
+        "reloadSec": 1.6,
+        "heatPerShot": 3,
+        "coolPerSec": 14,
+        "dispersionDeg": 1.2,
+        "recoilDeg": 0.6,
+        "muzzleVelocityMps": 253,
+        "effectiveRangeM": 80,
+        "maxRangeM": 300,
+        "magicMpPerShot": 0.3,
+        "supplyCostPerMag": 1,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 300,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.m1911a1",
+      "sfxId": "sfx.weapon.m1911a1"
+    },
+    {
+      "id": "m1919a6",
+      "displayName": "Browning M1919A6",
+      "kind": "machine_gun",
+      "slots": [
+        "main",
+        "secondary"
+      ],
+      "dualWieldable": true,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 14.7,
+      "ranged": {
+        "damage": 18,
+        "ap": 22,
+        "coreMul": 0.9,
+        "fireRateRpm": 500,
+        "fireMode": "auto",
+        "magSize": 250,
+        "reserveMags": 4,
+        "reloadSec": 4,
+        "heatPerShot": 1.6,
+        "coolPerSec": 14,
+        "dispersionDeg": 0.6,
+        "recoilDeg": 0.35,
+        "muzzleVelocityMps": 850,
+        "effectiveRangeM": 500,
+        "maxRangeM": 1200,
+        "magicMpPerShot": 0.3,
+        "supplyCostPerMag": 10,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 1000,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.m1919a6",
+      "sfxId": "sfx.weapon.m1919a6"
+    },
+    {
+      "id": "bren_mk1",
+      "displayName": "Bren Mk1",
+      "kind": "machine_gun",
+      "slots": [
+        "main",
+        "secondary"
+      ],
+      "dualWieldable": true,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 10,
+      "ranged": {
+        "damage": 21,
+        "ap": 23,
+        "coreMul": 0.9,
+        "fireRateRpm": 500,
+        "fireMode": "auto",
+        "magSize": 30,
+        "reserveMags": 14,
+        "reloadSec": 2.4,
+        "heatPerShot": 1.6,
+        "coolPerSec": 14,
+        "dispersionDeg": 0.35,
+        "recoilDeg": 0.35,
+        "muzzleVelocityMps": 745,
+        "effectiveRangeM": 550,
+        "maxRangeM": 1300,
+        "magicMpPerShot": 0.3,
+        "supplyCostPerMag": 3,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 900,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.bren_mk1",
+      "sfxId": "sfx.weapon.bren_mk1"
+    },
+    {
+      "id": "fliegerhammer",
+      "displayName": "Fliegerhammer",
+      "kind": "rocket_launcher",
+      "slots": [
+        "main"
+      ],
+      "dualWieldable": false,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 20,
+      "ranged": {
+        "damage": 180,
+        "ap": 70,
+        "coreMul": 1.1,
+        "fireRateRpm": 90,
+        "fireMode": "semi",
+        "magSize": 9,
+        "reserveMags": 4,
+        "reloadSec": 4.5,
+        "heatPerShot": 8,
+        "coolPerSec": 10,
+        "dispersionDeg": 0.4,
+        "recoilDeg": 1.2,
+        "muzzleVelocityMps": 300,
+        "effectiveRangeM": 900,
+        "maxRangeM": 1500,
+        "magicMpPerShot": 4,
+        "supplyCostPerMag": 20,
+        "ammoTypes": [
+          "ball"
+        ],
+        "blastRadiusM": 12
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 3000,
+        "coreSalvage": 4
+      },
+      "visualId": "vis.weapon.fliegerhammer",
+      "sfxId": "sfx.weapon.fliegerhammer"
+    },
+    {
+      "id": "rapier",
+      "displayName": "軍刺",
+      "kind": "melee_magic",
+      "slots": [
+        "secondary"
+      ],
+      "dualWieldable": false,
+      "requiredCharacterTag": "melee.rapier",
+      "tags": [],
+      "massKg": 1.0,
+      "ranged": null,
+      "melee": {
+        "damage": 90,
+        "ap": 55,
+        "coreMul": 1.2,
+        "swingSec": 0.35,
+        "rangeM": 8,
+        "arcDeg": 60,
+        "lungeM": 30,
+        "mpPerSwing": 2,
+        "clearsBolts": false,
+        "clearRadiusM": 0,
+        "beamCutSec": 0
+      },
+      "unlockCost": {
+        "supplyPoints": 600,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.rapier",
+      "sfxId": "sfx.weapon.rapier"
     }
   ]
 }

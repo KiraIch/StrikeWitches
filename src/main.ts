@@ -7,13 +7,16 @@ import { ENEMY_RESPAWN_SEC, ENEMY_SPAWN } from './app/sandbox';
 import { createSimulation } from './app/simulation';
 import { FixedClock } from './core/clock';
 import { EventBus } from './core/eventBus';
-import { emptyInput, type InputSnapshot, type Selection, type Settings } from './core/types';
+import { emptyInput, type InputSnapshot, type MissionResult, type Selection, type Settings } from './core/types';
 import { rawData, saveSchema, schemas } from './data/bundled';
+import { checkSchema } from './data/schemaCheck';
 import { createRegistry, validateData, type Registry } from './data/registry';
 import { formatIssue } from './data/schemaCheck';
 import { raySphere } from './combat/projectiles';
 import { boundingRadius } from './enemy/hitbox';
-import { FORWARD, rotate } from './core/math';
+import { FORWARD, length, rotate } from './core/math';
+import { Tutorial, tutorialText } from './app/tutorial';
+import { HitStop, IncomingGate } from './ui/hud/feedback';
 import { Hangar } from './hangar/hangar';
 import { InputDevices } from './input/devices';
 import { SceneView } from './render/scene';
@@ -21,7 +24,49 @@ import { Saver, SaveStore, type StorageLike } from './save/save';
 import { Hud } from './ui/hud/hud';
 import { inRect } from './ui/hud/layout';
 import { HangarScreen } from './ui/screens/hangarScreen';
+import { TitleScreen } from './ui/screens/titleScreen';
+import { AssetLibrary } from './assets/library';
+import { createRecipes } from './assets/procedural';
+import { FRAME_CAP_SEC } from './render/degrade';
+import { bindSortieAudio, GameAudio } from './audio/audio';
 import './ui/screens/hangar.css';
+
+/** How long the result banner stays before the debrief. */
+const RESULT_BANNER_MS = 2500;
+/** The hangar track. */
+const HANGAR_BGM = 'bgm.hangar';
+
+/** Looks and sound shared by every screen. */
+interface Media {
+  library: AssetLibrary;
+  audio: GameAudio;
+}
+
+interface Campaign {
+  missionId: string;
+  firstClear: boolean;
+  /** Called once, the moment the result is known, so closing the page cannot lose it. */
+  settle(result: MissionResult): void;
+}
+
+function createMedia(registry: Registry): Media {
+  const report = (assetId: string, reason: string) => {
+    if (import.meta.env.DEV) console.warn('asset:fallbackUsed', assetId, reason);
+  };
+  const media = { library: new AssetLibrary(registry.assets, report, undefined, undefined, createRecipes(registry.visuals)), audio: new GameAudio(registry.asset, report) };
+  if (import.meta.env.DEV) {
+    // data/assets.json and public/assets/ are watched: looks are swapped without a restart (01 §1.7).
+    import.meta.hot?.on('sw:assets', (file: unknown) => {
+      const problems = checkSchema('assets', file, schemas.assets);
+      if (problems.length > 0) return problems.forEach((p) => console.warn(formatIssue(p)));
+      const { items } = file as { items: Registry['assets'][number][] };
+      media.library.update(items);
+      media.audio.update(items);
+    });
+    Object.assign(window, { __assets: media.library });
+  }
+  return media;
+}
 
 function showError(title: string, lines: string[]): void {
   const box = document.getElementById('error')!;
@@ -45,6 +90,7 @@ function boot(): void {
   if (errors.length > 0) return showError('資料驗證失敗', errors.map(formatIssue));
 
   const registry = createRegistry(rawData);
+  const media = createMedia(registry);
   const query = new URLSearchParams(window.location.search);
   const enemyWanted = query.get('enemy');
 
@@ -54,7 +100,7 @@ function boot(): void {
     const problems = sortieErrors(registry, selection);
     if (problems.length > 0) return showError('這套配裝無法出擊', problems);
     for (const key of QUERY_KEYS) query.delete(key);
-    startSortie(registry, selection, null, enemyWanted, () => {
+    startSortie(registry, media, selection, null, enemyWanted, null, () => {
       window.location.search = query.toString();
     });
     return;
@@ -79,16 +125,30 @@ function boot(): void {
   const hangar: Hangar = new Hangar(registry, loaded.save, bus, (immediate) => saver.request(immediate));
   const screen: HangarScreen = new HangarScreen(document.getElementById('hangar')!, registry, hangar, {
     retrySave: () => saver.flush(),
-    sortie: (selection) => {
+    settingsChanged: (settings) => media.audio.setVolumes(settings),
+    sortie: (selection, missionId) => {
       saver.flush();
       screen.hide();
       modes.go('BRIEFING');
+      let result: MissionResult | null = null;
+      let joined: string[] = [];
       const back = () => {
-        modes.go('HANGAR');
+        modes.go(result ? 'DEBRIEF' : 'HANGAR');
+        media.audio.playMusic(HANGAR_BGM);
         screen.show();
+        if (result) screen.debrief(result, joined);
+      };
+      const campaign: Campaign = {
+        missionId,
+        firstClear: (hangar.save.missions[missionId]?.clearCount ?? 0) === 0,
+        settle: (done) => {
+          result = done;
+          joined = hangar.settle(done);
+        },
       };
       try {
-        startSortie(registry, selection, hangar.save.settings, enemyWanted, back);
+        media.audio.playMusic(registry.mission(missionId).bgmId);
+        startSortie(registry, media, selection, hangar.save.settings, enemyWanted, campaign, back);
       } catch (error) {
         console.error(error);
         back();
@@ -99,9 +159,21 @@ function boot(): void {
   bus.on('save:failed', (e) => screen.saveFailed(e.reason));
   bus.on('save:written', () => screen.saveWritten());
   window.addEventListener('pagehide', () => saver.flush());
-  modes.go('HANGAR');
-  screen.show();
-  screen.loadNotice(loaded);
+  media.audio.setVolumes(hangar.save.settings);
+  bus.on('hangar:transactionCompleted', () => media.audio.play('ui.confirm'));
+  bus.on('hangar:transactionRejected', () => media.audio.play('ui.cancel'));
+  // Browsers only allow sound after a gesture; any of these will do. iOS counts only the end of a touch,
+  // and interrupted audio comes back on the next one.
+  for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(type, () => media.audio.unlock(), { capture: true });
+  modes.go('TITLE');
+  const title = new TitleScreen(document.getElementById('title')!, () => {
+    media.audio.unlock();
+    media.audio.playMusic(HANGAR_BGM);
+    modes.go('HANGAR');
+    screen.show();
+    screen.loadNotice(loaded);
+  });
+  title.show();
   // A fresh, repaired or replaced save is stored right away.
   if (loaded.writable && (loaded.status === 'corrupt' || loaded.repairs.length > 0)) saver.request(true);
 
@@ -128,9 +200,11 @@ function boot(): void {
 /** One sortie from a selection; leaving it tears everything down and calls `onExit`. */
 function startSortie(
   registry: Registry,
+  media: Media,
   selection: Selection,
   settings: Settings | null,
   wanted: string | null,
+  campaign: Campaign | null,
   onExit: () => void,
 ): void {
   const listeners = new AbortController();
@@ -142,7 +216,7 @@ function startSortie(
     document.getElementById('rotate')!.style.display = '';
   };
   try {
-    runSortie(registry, selection, settings, wanted, listeners.signal, cleanups, () => {
+    runSortie(registry, media, selection, settings, wanted, campaign, listeners.signal, cleanups, () => {
       teardown();
       onExit();
     });
@@ -155,9 +229,11 @@ function startSortie(
 
 function runSortie(
   registry: Registry,
+  media: Media,
   selection: Selection,
   settings: Settings | null,
   wanted: string | null,
+  campaign: Campaign | null,
   signal: AbortSignal,
   cleanups: (() => void)[],
   exit: () => void,
@@ -178,20 +254,96 @@ function runSortie(
     wanted === 'none'
       ? undefined
       : (registry.enemies.find((e) => e.id === wanted) ?? registry.enemies.find((e) => e.core)!);
-  const simulation = createSimulation(registry, selection, bus, {
-    spawns: enemy ? [{ enemyId: enemy.id, position: ENEMY_SPAWN }] : [],
-    respawnSec: ENEMY_RESPAWN_SEC,
-  });
+  const mission = campaign ? registry.mission(campaign.missionId) : null;
+  const simulation = createSimulation(
+    registry,
+    selection,
+    bus,
+    mission ? { mission, difficulty: settings?.difficulty } : { spawns: enemy ? [{ enemyId: enemy.id, position: ENEMY_SPAWN }] : [], respawnSec: ENEMY_RESPAWN_SEC },
+  );
   const { world } = simulation;
+  const secondaryId = selection.loadout.secondaryWeaponId;
+  const ultimate = world.player.ultimate && secondaryId ? registry.weapon(secondaryId).ultimate! : null;
+  devices.ultimate = ultimate !== null;
   const character = registry.character(selection.characterId);
-  const view = new SceneView(worldCanvas, registry, selection.loadout, character.visualId, world);
+  const touchDevice = window.matchMedia('(pointer: coarse)').matches;
+  // Phones are capped at medium: the particle and pixel budgets are for a laptop (01 §1.2).
+  const chosen = settings?.quality ?? 'medium';
+  const quality = touchDevice && chosen === 'high' ? 'medium' : chosen;
+  const view = new SceneView(worldCanvas, registry, selection.loadout, character.visualId, world, {
+    mission,
+    quality,
+    reduceFlashes: settings?.reduceFlashes ?? false,
+    library: media.library,
+  });
   cleanups.push(() => view.dispose());
+  if (import.meta.env.DEV) Object.assign(window, { __view: view, __world: world });
   const hud = new Hud(hudCanvas, registry);
+  hud.mission = mission;
+  bindSortieAudio(media.audio, bus, registry);
+  const nowSec = () => performance.now() / 1000;
+  const hitStop = new HitStop(!(settings?.reduceFlashes ?? false));
+  const incoming = new IncomingGate();
+  hud.project = (p) => view.screenPoint(p);
+  hud.hpMul = (mission?.enemyHpMul ?? 1) * registry.tuning.difficulty[mission ? (settings?.difficulty ?? 'normal') : 'normal'].hpMul;
+  // Hints only on a first clear attempt, and only when the player keeps them on.
+  const steps = mission && campaign?.firstClear && (settings?.showTips ?? true) ? (mission.tutorial ?? []) : [];
+  const tutorial = new Tutorial(steps);
+  bus.on('enemy:plateHit', (e) => {
+    hud.feedback.hit(e.actorId, e.plateId, e.kind, e.damage, e.position, nowSec());
+    tutorial.complete('fired_hit');
+  });
+  bus.on('enemy:coreHit', (e) => {
+    hud.feedback.hit(e.actorId, 'core', 'core', e.damage, e.position, nowSec());
+    tutorial.complete('fired_hit');
+    tutorial.complete('core_hit');
+  });
+  const stop = (kind: 'plate' | 'kill' | 'boss') => {
+    if (!world.mission?.result) hitStop.trigger(kind, nowSec());
+  };
+  bus.on('enemy:plateStateChanged', (e) => {
+    if (e.to !== 'BROKEN') return;
+    stop('plate');
+    tutorial.complete('plate_broken');
+  });
+  bus.on('enemy:destroyed', (e) => {
+    hud.feedback.killed(registry.enemy(e.enemyId).displayName, nowSec());
+    if (e.sizeClass !== 'small') stop(e.sizeClass === 'fortress' ? 'boss' : 'kill');
+  });
+  bus.on('enemy:phaseChanged', (e) => {
+    hud.notify(registry.enemy(e.enemyId).phases![e.index]!.label);
+    stop('boss');
+  });
+  bus.on('combat:actorDamaged', (e) => {
+    if (e.targetId === world.player.actorId && e.toSource) hud.feedback.damagedFrom(view.bearing(e.toSource), nowSec());
+  });
+  bus.on('combat:perfectEvade', () => hud.notify('完美閃避'));
+  bus.on('enemy:attackPhaseChanged', (e) => {
+    if (e.phase !== 'CHARGE') return;
+    const attack = world.enemies.find((x) => x.actorId === e.actorId)?.attack;
+    if (attack?.targetId === world.player.actorId && incoming.allow(e.attackInstanceId, world.simTime)) media.audio.play('sfx.ui.incoming');
+  });
+  bus.on('flight:stateChanged', (e) => {
+    if (e.to === 'EVADE') tutorial.complete('evaded');
+  });
+  bus.on('magic:shieldBlocked', () => tutorial.complete('shield_blocked'));
+  bus.on('mission:resupplied', () => tutorial.complete('resupplied'));
+  bus.on('weapon:fired', (e) => view.showMuzzle(e.muzzle, { x: e.direction.x * 40, y: e.direction.y * 40, z: e.direction.z * 40 }));
+  bus.on('magic:shieldBlocked', (e) => view.showShieldHit(e.position));
+  bus.on('magic:shieldBroken', (e) => view.showShieldBreak(e.position));
+  bus.on('mission:waveSpawned', (e) => {
+    if (!mission) return;
+    const index = mission.waves.findIndex((w) => w.id === e.waveId);
+    hud.notify(mission.waves[index]?.callout ?? `敵群出現（第 ${index + 1} 波）`);
+  });
+  bus.on('mission:resupplied', (e) => hud.notify(`補給完成（剩 ${e.usesLeft} 次）`));
   const clock = new FixedClock(registry.tuning.sim.fixedHz, registry.tuning.sim.maxSubsteps);
   const dt = clock.stepSec;
   bus.on('ability:rejected', (e) => hud.rejected(e.reason));
   bus.on('ability:activated', () => view.showCast());
   bus.on('weapon:ammoFallback', () => hud.notify('MP 不足：改用普通彈'));
+  bus.on('ultimate:charging', () => hud.notify(`${ultimate!.displayName}：蓄力`));
+  bus.on('ultimate:released', (e) => view.showUltimate(e.origin, e.direction, e.rangeM, e.arcDeg));
   bus.on('melee:swung', (e) => {
     const melee = registry.weapon(e.weaponId).melee!;
     view.showSwing(e.origin, e.direction, melee.rangeM, melee.arcDeg);
@@ -248,7 +400,9 @@ function runSortie(
 
   // The test scene has no mission flow: a fresh click or tap after defeat returns to the hangar.
   const restart = new DefeatRestart();
-  const defeated = () => world.player.hp <= 0;
+  // A mission ends itself; the tap-to-leave after a defeat is for the test scene only.
+  const defeated = () => !campaign && world.player.hp <= 0;
+  let settledAt: number | null = null;
   hudCanvas.addEventListener('click', (e) => {
     // The back button must not lock the pointer and start the sortie.
     if (onBack(e.clientX, e.clientY)) return lastPointer === 'mouse' ? leave() : undefined;
@@ -330,7 +484,7 @@ function runSortie(
   modes.go('PAUSED');
   let last = performance.now();
   const frame = (now: number) => {
-    const frameSec = Math.min((now - last) / 1000, 0.25);
+    const frameSec = Math.min((now - last) / 1000, FRAME_CAP_SEC);
     last = now;
     restart.update(defeated(), performance.now());
     const touch = devices.device === 'touch';
@@ -340,13 +494,21 @@ function runSortie(
     const maxRatio = touch ? registry.tuning.touch.maxPixelRatio : 2;
     view.setMaxPixelRatio(maxRatio);
     if (modes.current === 'SORTIE') {
-      clock.advance(frameSec, () => {
+      const p = world.player;
+      tutorial.update(frameSec, {
+        coreEnemy: world.enemies.some((e) => e.core),
+        coreExposed: world.enemies.some((e) => e.core?.state === 'EXPOSED'),
+        lowAmmo: p.weapons.main.hands.every((gun) => gun.rounds === 0),
+      });
+      if (p.lockTargetId) tutorial.complete('locked');
+      clock.advance(frameSec * hitStop.mul(nowSec()), () => {
         if (modes.current !== 'SORTIE') return;
         const input = aimSlowdown(devices.sample(dt));
         if (input.pausePressed && defeated() && devices.device === 'gamepad') {
           if (restart.ready(performance.now())) leave();
         } else if (input.pausePressed) pause();
         else {
+          if (length(input.move) > 0) tutorial.complete('moved');
           simulation.step(input);
           if (shieldRefused(world.player, input, registry.tuning)) devices.releaseShieldToggle();
         }
@@ -363,11 +525,19 @@ function runSortie(
     }
     // The fixed step above may have left the sortie.
     if (signal.aborted) return;
+    const result = world.mission?.result;
+    if (result && settledAt === null) {
+      settledAt = now;
+      campaign!.settle(result);
+      if (document.pointerLockElement) document.exitPointerLock();
+    }
+    if (settledAt !== null && now - settledAt >= RESULT_BANNER_MS) return leave();
     view.render(world, modes.current === 'SORTIE' ? clock.alpha : 1, frameSec);
     const overlay = touch
       ? { layout: devices.layout(), controls: devices.touch, insets: devices.insets }
       : null;
-    const markers = { lock: view.lock, lead: view.lead, cores: view.coreMarks };
+    const markers = { lock: view.lock, lead: view.lead, cores: view.coreMarks, contacts: view.contacts, zone: view.zone };
+    hud.tip = tutorial.current ? tutorialText(tutorial.current, devices.device) : '';
     hud.draw(world, modes.current, view.nose, label, devices.device, maxRatio, overlay, view.threats, markers);
     frameId = requestAnimationFrame(frame);
   };
@@ -375,7 +545,7 @@ function runSortie(
 
   // Development handle for inspecting the running simulation.
   if (import.meta.env.DEV) {
-    Object.assign(window, { __sim: { simulation, modes, emptyInput } });
+    Object.assign(window, { __sim: { simulation, modes, emptyInput, view } });
   }
 }
 

@@ -141,7 +141,8 @@
                 "precision.ballistics",
                 "strength.superhuman",
                 "radar.night",
-                "storm.area"
+                "storm.area",
+                "melee.rapier"
               ]
             },
             "minItems": 0,
@@ -168,7 +169,12 @@
                   "bullet_time",
                   "strength_burst",
                   "night_radar",
-                  "storm_aoe"
+                  "storm_aoe",
+                  "spatial_grasp",
+                  "super_accel",
+                  "photon_strike",
+                  "thunder",
+                  "foresight"
                 ]
               },
               "displayName": {
@@ -396,9 +402,7 @@
                       "additionalProperties": false,
                       "required": [
                         "rangeM",
-                        "revealHiddenCore",
-                        "lockCount",
-                        "ignoreCloudAndNight"
+                        "lockCount"
                       ],
                       "properties": {
                         "rangeM": {
@@ -408,19 +412,11 @@
                           "default": 3000,
                           "description": "m"
                         },
-                        "revealHiddenCore": {
-                          "type": "boolean",
-                          "default": false
-                        },
                         "lockCount": {
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 9,
                           "default": 6
-                        },
-                        "ignoreCloudAndNight": {
-                          "type": "boolean",
-                          "default": true
                         }
                       }
                     }
@@ -482,6 +478,226 @@
                     }
                   }
                 }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "spatial_grasp"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "rangeM",
+                        "revealHiddenCore",
+                        "spreadMul"
+                      ],
+                      "properties": {
+                        "rangeM": {
+                          "type": "number",
+                          "minimum": 100,
+                          "maximum": 6000,
+                          "default": 2500
+                        },
+                        "revealHiddenCore": {
+                          "type": "boolean",
+                          "default": true
+                        },
+                        "spreadMul": {
+                          "type": "number",
+                          "minimum": 0.05,
+                          "maximum": 1,
+                          "default": 0.7
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "super_accel"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "speedMul",
+                        "accelMul"
+                      ],
+                      "properties": {
+                        "speedMul": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 2,
+                          "default": 1.5
+                        },
+                        "accelMul": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 3,
+                          "default": 2
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "photon_strike"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "radiusM",
+                        "damagePerSec",
+                        "ap",
+                        "speedMul",
+                        "shieldStrengthMul"
+                      ],
+                      "properties": {
+                        "radiusM": {
+                          "type": "number",
+                          "minimum": 2,
+                          "maximum": 40,
+                          "default": 12
+                        },
+                        "damagePerSec": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 2000,
+                          "default": 700
+                        },
+                        "ap": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 300,
+                          "default": 180
+                        },
+                        "speedMul": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 2,
+                          "default": 1.3
+                        },
+                        "shieldStrengthMul": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 2,
+                          "default": 1.6
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "thunder"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "radiusM",
+                        "damage",
+                        "ap",
+                        "clearsBolts"
+                      ],
+                      "properties": {
+                        "radiusM": {
+                          "type": "number",
+                          "minimum": 5,
+                          "maximum": 200,
+                          "default": 70
+                        },
+                        "damage": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 2000,
+                          "default": 260
+                        },
+                        "ap": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 300,
+                          "default": 60
+                        },
+                        "clearsBolts": {
+                          "type": "boolean",
+                          "default": true
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "foresight"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "rangeM",
+                        "leadSec",
+                        "damageTakenMul"
+                      ],
+                      "properties": {
+                        "rangeM": {
+                          "type": "number",
+                          "minimum": 100,
+                          "maximum": 6000,
+                          "default": 2000
+                        },
+                        "leadSec": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 3,
+                          "default": 1
+                        },
+                        "damageTakenMul": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "default": 0
+                        }
+                      }
+                    }
+                  }
+                }
               }
             ]
           },
@@ -519,6 +735,14 @@
           "visualId": {
             "type": "string",
             "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          },
+          "requiresMissionId": {"type": ["string", "null"]},
+          "shieldMpMul": {"type": "number", "minimum": 0.1, "maximum": 1},
+          "shieldCoverM": {"type": "number", "minimum": 0, "maximum": 500},
+          "issuedDefaultLoadout": {
+            "type": "boolean",
+            "default": false,
+            "description": "預設配裝視為配發給本角色，不需全域解鎖"
           }
         }
       }

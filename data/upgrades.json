@@ -303,7 +303,8 @@
       "appliesToKinds": [
         "machine_gun",
         "autocannon",
-        "anti_tank_rifle"
+        "anti_tank_rifle",
+        "rocket_launcher"
       ],
       "maxLevel": 5,
       "effects": [
@@ -372,7 +373,8 @@
       "appliesToKinds": [
         "machine_gun",
         "autocannon",
-        "anti_tank_rifle"
+        "anti_tank_rifle",
+        "rocket_launcher"
       ],
       "maxLevel": 5,
       "effects": [

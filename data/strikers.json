@@ -234,6 +234,214 @@
         "coreSalvage": 15
       },
       "visualId": "vis.striker.spitfire_mk22"
+    },
+    {
+      "id": "fw190d6",
+      "displayName": "Fw190D-6 原型機",
+      "nationality": "karlsland",
+      "tier": 3,
+      "massKg": 30.5,
+      "thrustN": 2500,
+      "refPayloadKg": 30,
+      "maxSpeedMps": 72,
+      "turnRateDegPerSec": 86,
+      "boostSpeedMul": 1.5,
+      "boostMpPerSec": 6.0,
+      "reqMpMax": 95,
+      "reqMpRegenPerSec": 4.3,
+      "prerequisiteStrikerIds": [
+        "bf109g6"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 2600,
+        "coreSalvage": 5
+      },
+      "visualId": "vis.striker.fw190d6"
+    },
+    {
+      "id": "p51d",
+      "displayName": "P-51D",
+      "nationality": "liberion",
+      "tier": 2,
+      "massKg": 29,
+      "thrustN": 2650,
+      "refPayloadKg": 26,
+      "maxSpeedMps": 79,
+      "turnRateDegPerSec": 92,
+      "boostSpeedMul": 1.55,
+      "boostMpPerSec": 6.4,
+      "reqMpMax": 105,
+      "reqMpRegenPerSec": 4.8,
+      "prerequisiteStrikerIds": [],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 3200,
+        "coreSalvage": 6
+      },
+      "visualId": "vis.striker.p51d"
+    },
+    {
+      "id": "p51h",
+      "displayName": "P-51H",
+      "nationality": "liberion",
+      "tier": 3,
+      "massKg": 28,
+      "thrustN": 2950,
+      "refPayloadKg": 26,
+      "maxSpeedMps": 84,
+      "turnRateDegPerSec": 94,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 7.4,
+      "reqMpMax": 118,
+      "reqMpRegenPerSec": 5.4,
+      "prerequisiteStrikerIds": [
+        "p51d"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 6200,
+        "coreSalvage": 16
+      },
+      "visualId": "vis.striker.p51h"
+    },
+    {
+      "id": "g55_centauro",
+      "displayName": "G55 Centauro",
+      "nationality": "romagna",
+      "tier": 1,
+      "massKg": 27,
+      "thrustN": 2150,
+      "refPayloadKg": 20,
+      "maxSpeedMps": 70,
+      "turnRateDegPerSec": 96,
+      "boostSpeedMul": 1.5,
+      "boostMpPerSec": 5.6,
+      "reqMpMax": 80,
+      "reqMpRegenPerSec": 3.6,
+      "prerequisiteStrikerIds": [],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 2000,
+        "coreSalvage": 2
+      },
+      "visualId": "vis.striker.g55_centauro"
+    },
+    {
+      "id": "g55s_strega",
+      "displayName": "G55S Strega",
+      "nationality": "romagna",
+      "tier": 2,
+      "massKg": 28,
+      "thrustN": 2500,
+      "refPayloadKg": 24,
+      "maxSpeedMps": 74,
+      "turnRateDegPerSec": 100,
+      "boostSpeedMul": 1.55,
+      "boostMpPerSec": 6.3,
+      "reqMpMax": 105,
+      "reqMpRegenPerSec": 4.8,
+      "prerequisiteStrikerIds": [
+        "g55_centauro"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 3000,
+        "coreSalvage": 6
+      },
+      "visualId": "vis.striker.g55s_strega"
+    },
+    {
+      "id": "vg39",
+      "displayName": "VG.39",
+      "nationality": "gallia",
+      "tier": 1,
+      "massKg": 25,
+      "thrustN": 2050,
+      "refPayloadKg": 18,
+      "maxSpeedMps": 71,
+      "turnRateDegPerSec": 104,
+      "boostSpeedMul": 1.5,
+      "boostMpPerSec": 5.4,
+      "reqMpMax": 75,
+      "reqMpRegenPerSec": 3.4,
+      "prerequisiteStrikerIds": [],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 2000,
+        "coreSalvage": 2
+      },
+      "visualId": "vis.striker.vg39"
+    },
+    {
+      "id": "vg39bis",
+      "displayName": "VG.39 Bis",
+      "nationality": "gallia",
+      "tier": 2,
+      "massKg": 25.5,
+      "thrustN": 2300,
+      "refPayloadKg": 22,
+      "maxSpeedMps": 74,
+      "turnRateDegPerSec": 104,
+      "boostSpeedMul": 1.5,
+      "boostMpPerSec": 5.8,
+      "reqMpMax": 90,
+      "reqMpRegenPerSec": 4.2,
+      "prerequisiteStrikerIds": [
+        "vg39"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 2800,
+        "coreSalvage": 5
+      },
+      "visualId": "vis.striker.vg39bis"
+    },
+    {
+      "id": "mig60",
+      "displayName": "MiG 60",
+      "nationality": "orussia",
+      "tier": 1,
+      "massKg": 29,
+      "thrustN": 2200,
+      "refPayloadKg": 20,
+      "maxSpeedMps": 70,
+      "turnRateDegPerSec": 86,
+      "boostSpeedMul": 1.5,
+      "boostMpPerSec": 5.8,
+      "reqMpMax": 80,
+      "reqMpRegenPerSec": 3.6,
+      "prerequisiteStrikerIds": [],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 2200,
+        "coreSalvage": 2
+      },
+      "visualId": "vis.striker.mig60"
+    },
+    {
+      "id": "i225",
+      "displayName": "MiG I-225",
+      "nationality": "orussia",
+      "tier": 2,
+      "massKg": 30,
+      "thrustN": 2750,
+      "refPayloadKg": 30,
+      "maxSpeedMps": 76,
+      "turnRateDegPerSec": 88,
+      "boostSpeedMul": 1.55,
+      "boostMpPerSec": 6.5,
+      "reqMpMax": 100,
+      "reqMpRegenPerSec": 4.6,
+      "prerequisiteStrikerIds": [
+        "mig60"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 3600,
+        "coreSalvage": 7
+      },
+      "visualId": "vis.striker.i225"
     }
   ]
 }

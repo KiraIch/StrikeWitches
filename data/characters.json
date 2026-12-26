@@ -11,8 +11,10 @@
       "mpMax": 160,
       "mpRegenPerSec": 8.0,
       "shieldStrength": 1.6,
-      "shieldRadiusM": 4.0,
-      "shieldHalfAngleDeg": 90,
+      "shieldRadiusM": 6.0,
+      "shieldHalfAngleDeg": 110,
+      "shieldMpMul": 0.4,
+      "shieldCoverM": 150,
       "gripLimitKg": 24,
       "strengthOffset": 0,
       "tags": [
@@ -114,6 +116,312 @@
         "secondaryWeaponId": null
       },
       "visualId": "vis.character.lynette_bishop"
+    },
+    {
+      "id": "minna_wilcke",
+      "displayName": "米娜",
+      "nationality": "karlsland",
+      "familiar": "未查證",
+      "availability": "mvp",
+      "requiresMissionId": "mission_02",
+      "hpMax": 100,
+      "mpMax": 130,
+      "mpRegenPerSec": 6,
+      "shieldStrength": 1.0,
+      "shieldRadiusM": 2.5,
+      "shieldHalfAngleDeg": 75,
+      "gripLimitKg": 26,
+      "strengthOffset": 0,
+      "tags": [],
+      "ability": {
+        "type": "spatial_grasp",
+        "displayName": "三次元空間把握",
+        "mpCost": 30,
+        "durationSec": 12,
+        "cooldownSec": 18,
+        "params": {
+          "rangeM": 2500,
+          "revealHiddenCore": true,
+          "spreadMul": 0.7
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "bf109k4",
+        "mainWeaponId": "mg42",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.minna_wilcke"
+    },
+    {
+      "id": "gertrud_barkhorn",
+      "displayName": "巴克霍隆",
+      "nationality": "karlsland",
+      "familiar": "未查證",
+      "availability": "mvp",
+      "requiresMissionId": "mission_02",
+      "hpMax": 120,
+      "mpMax": 125,
+      "mpRegenPerSec": 5.6,
+      "shieldStrength": 1.0,
+      "shieldRadiusM": 2.5,
+      "shieldHalfAngleDeg": 70,
+      "gripLimitKg": 60,
+      "strengthOffset": 0.5,
+      "tags": [
+        "strength.superhuman"
+      ],
+      "ability": {
+        "type": "strength_burst",
+        "displayName": "怪力",
+        "mpCost": 35,
+        "durationSec": 8,
+        "cooldownSec": 20,
+        "params": {
+          "strengthOffsetBonus": 0.3,
+          "fireRateMul": 1.2
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "fw190d9",
+        "mainWeaponId": "mg151_20",
+        "dualWield": false,
+        "secondaryWeaponId": "mg131"
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.gertrud_barkhorn"
+    },
+    {
+      "id": "erica_hartmann",
+      "displayName": "哈特曼",
+      "nationality": "karlsland",
+      "familiar": "未查證",
+      "availability": "mvp",
+      "requiresMissionId": "mission_02",
+      "hpMax": 100,
+      "mpMax": 140,
+      "mpRegenPerSec": 6.5,
+      "shieldStrength": 0.9,
+      "shieldRadiusM": 2.5,
+      "shieldHalfAngleDeg": 70,
+      "gripLimitKg": 26,
+      "strengthOffset": 0,
+      "tags": [
+        "storm.area"
+      ],
+      "ability": {
+        "type": "storm_aoe",
+        "displayName": "疾風",
+        "mpCost": 45,
+        "durationSec": 5,
+        "cooldownSec": 22,
+        "params": {
+          "radiusM": 40,
+          "damagePerSec": 160,
+          "ap": 30,
+          "clearsBolts": true,
+          "speedMul": 1.2
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "bf109k4",
+        "mainWeaponId": "mg42",
+        "dualWield": false,
+        "secondaryWeaponId": "mp40"
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.erica_hartmann"
+    },
+    {
+      "id": "charlotte_yeager",
+      "displayName": "夏莉",
+      "nationality": "liberion",
+      "familiar": "未查證",
+      "availability": "mvp",
+      "requiresMissionId": "mission_01",
+      "hpMax": 105,
+      "mpMax": 120,
+      "mpRegenPerSec": 5.5,
+      "shieldStrength": 0.9,
+      "shieldRadiusM": 2.5,
+      "shieldHalfAngleDeg": 70,
+      "gripLimitKg": 26,
+      "strengthOffset": 0,
+      "tags": [],
+      "ability": {
+        "type": "super_accel",
+        "displayName": "超加速",
+        "mpCost": 30,
+        "durationSec": 6,
+        "cooldownSec": 15,
+        "params": {
+          "speedMul": 1.5,
+          "accelMul": 2
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "p51d",
+        "mainWeaponId": "bar_m1918",
+        "dualWield": false,
+        "secondaryWeaponId": "m1911a1"
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.charlotte_yeager"
+    },
+    {
+      "id": "francesca_lucchini",
+      "displayName": "露琪尼",
+      "nationality": "romagna",
+      "familiar": "未查證",
+      "availability": "mvp",
+      "requiresMissionId": "mission_01",
+      "hpMax": 95,
+      "mpMax": 125,
+      "mpRegenPerSec": 6,
+      "shieldStrength": 1.0,
+      "shieldRadiusM": 2.5,
+      "shieldHalfAngleDeg": 70,
+      "gripLimitKg": 24,
+      "strengthOffset": 0,
+      "tags": [],
+      "ability": {
+        "type": "photon_strike",
+        "displayName": "光熱攻撃",
+        "mpCost": 40,
+        "durationSec": 3,
+        "cooldownSec": 20,
+        "params": {
+          "radiusM": 12,
+          "damagePerSec": 700,
+          "ap": 180,
+          "speedMul": 1.3,
+          "shieldStrengthMul": 1.6
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "g55s_strega",
+        "mainWeaponId": "m1919a6",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.francesca_lucchini"
+    },
+    {
+      "id": "perrine_clostermann",
+      "displayName": "佩琳",
+      "nationality": "gallia",
+      "familiar": "未查證",
+      "availability": "mvp",
+      "requiresMissionId": "mission_01",
+      "hpMax": 100,
+      "mpMax": 120,
+      "mpRegenPerSec": 5,
+      "shieldStrength": 0.8,
+      "shieldRadiusM": 2.2,
+      "shieldHalfAngleDeg": 65,
+      "gripLimitKg": 24,
+      "strengthOffset": 0,
+      "tags": [
+        "melee.rapier"
+      ],
+      "ability": {
+        "type": "thunder",
+        "displayName": "雷撃（トネール）",
+        "mpCost": 45,
+        "durationSec": 0.5,
+        "cooldownSec": 18,
+        "params": {
+          "radiusM": 70,
+          "damage": 260,
+          "ap": 60,
+          "clearsBolts": true
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "vg39bis",
+        "mainWeaponId": "bren_mk1",
+        "dualWield": false,
+        "secondaryWeaponId": "rapier"
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.perrine_clostermann"
+    },
+    {
+      "id": "sanya_litvyak",
+      "displayName": "桑妮亞",
+      "nationality": "orussia",
+      "familiar": "未查證",
+      "availability": "mvp",
+      "requiresMissionId": "mission_03",
+      "hpMax": 90,
+      "mpMax": 150,
+      "mpRegenPerSec": 6.5,
+      "shieldStrength": 1.1,
+      "shieldRadiusM": 2.8,
+      "shieldHalfAngleDeg": 75,
+      "gripLimitKg": 24,
+      "strengthOffset": 0,
+      "tags": [
+        "radar.night"
+      ],
+      "ability": {
+        "type": "night_radar",
+        "displayName": "広域探査",
+        "mpCost": 25,
+        "durationSec": 15,
+        "cooldownSec": 15,
+        "params": {
+          "rangeM": 5000,
+          "lockCount": 6
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "i225",
+        "mainWeaponId": "fliegerhammer",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.sanya_litvyak"
+    },
+    {
+      "id": "eila_juutilainen",
+      "displayName": "艾拉",
+      "nationality": "suomus",
+      "familiar": "未查證",
+      "availability": "mvp",
+      "requiresMissionId": "mission_03",
+      "hpMax": 100,
+      "mpMax": 130,
+      "mpRegenPerSec": 6,
+      "shieldStrength": 0.3,
+      "shieldRadiusM": 1.8,
+      "shieldHalfAngleDeg": 55,
+      "gripLimitKg": 24,
+      "strengthOffset": 0,
+      "tags": [],
+      "ability": {
+        "type": "foresight",
+        "displayName": "未来予知",
+        "mpCost": 35,
+        "durationSec": 5,
+        "cooldownSec": 18,
+        "params": {
+          "rangeM": 2000,
+          "leadSec": 1,
+          "damageTakenMul": 0
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "bf109k4",
+        "mainWeaponId": "mg42",
+        "dualWield": false,
+        "secondaryWeaponId": "suomi_m31"
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.eila_juutilainen"
     }
   ]
 }

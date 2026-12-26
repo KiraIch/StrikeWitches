@@ -1,5 +1,5 @@
 /** Player-facing wording of the hangar. */
-import type { LoadState, Nationality, RejectReason, UpgradeData } from '../../core/types';
+import type { BonusObjective, LoadState, MissionData, MissionEndReason, MissionResult, Nationality, RejectReason, UpgradeData } from '../../core/types';
 import { isCostEffect } from '../../data/crossCheck';
 import type { TwrGrade } from '../../hangar/panel';
 import type { LoadoutError } from '../../hangar/rules';
@@ -63,4 +63,62 @@ export function effectLines(upgrade: UpgradeData, level: number): string[] {
     return `${isCostEffect(upgrade.target, e.stat, e.op, value) ? '代價' : '效益'} ${STAT[e.stat] ?? e.stat} ${change}`;
   });
   return lines;
+}
+
+export const END_TEXT: Record<MissionEndReason, string> = {
+  cleared: '目標達成',
+  defeated: '體力耗盡，撤退',
+  time_limit: '超過作戰時限',
+  convoy_lost: '船團損失過大',
+};
+
+export const clock = (sec: number): string =>
+  `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
+export function objectiveText(mission: MissionData): string {
+  const { type } = mission.objective;
+  if (type === 'protect_convoy') return `護衛船團：全滅敵機，且至少 ${mission.convoy!.minSurvivors} 艘存活`;
+  if (type === 'survive') return `生存 ${mission.objective.surviveSec} 秒`;
+  return type === 'destroy_core' ? '摧毀巢體核心' : '擊破所有敵機';
+}
+
+const DIFFICULTY_TEXT = { relaxed: '輕鬆', normal: '標準', hard: '困難', ace: '王牌' };
+const BONUS_TEXT: Record<BonusObjective['type'], (v: number) => string> = {
+  time_under: (v) => `${v} 秒內完成`,
+  hp_above: (v) => `結束時 HP ≥ ${Math.round(v * 100)}%`,
+  chain_at_least: (v) => `最高連擊 ≥ ${v}`,
+  convoy_intact: () => '船團無損',
+  perfect_evades: (v) => `完美閃避 ≥ ${v}`,
+};
+
+/** The four parts of the rank and each bonus objective. */
+function performanceLines(result: MissionResult, mission: MissionData): string[] {
+  const p = result.performance;
+  if (!p || !result.success) return [];
+  const n = Math.round;
+  return [
+    `難度 ${DIFFICULTY_TEXT[result.difficulty ?? 'normal']}・分數 ${p.points}・最高連擊 ${p.maxChain}`,
+    `時間 ${n(p.time)}＋連擊 ${n(p.chain)}＋生存 ${n(p.survival)}＋附加 ${n(p.bonus)}＝${n(p.total)}`,
+    ...(mission.bonusObjectives ?? []).map((b, i) => `${p.bonusResults[i] ? '達成' : '未達'}：${BONUS_TEXT[b.type](b.value)}`),
+  ];
+}
+
+/** Settlement lines of one finished sortie; balances are after the fee. */
+export function debriefLines(
+  result: MissionResult,
+  mission: MissionData,
+  balance: { supplyPoints: number; coreSalvage: number },
+  joined: readonly string[] = [],
+): string[] {
+  return [
+    `${mission.displayName}：${result.success ? '任務成功' : '任務失敗'}（${END_TEXT[result.reason]}）`,
+    `時間 ${clock(result.timeSec)}${result.rank ? `・評價 ${result.rank}` : ''}`,
+    ...performanceLines(result, mission),
+    ...(result.convoySurvivors === null ? [] : [`存活船隻 ${result.convoySurvivors}/${mission.convoy!.count}`]),
+    `擊墜收入 補給 ${result.killRewards.supplyPoints}・殘骸 ${result.killRewards.coreSalvage}`,
+    `結算收入 補給 +${result.gain.supplyPoints}・殘骸 +${result.gain.coreSalvage}`,
+    `彈藥費 −${result.ammoCost}`,
+    `持有 補給 ${balance.supplyPoints}・殘骸 ${balance.coreSalvage}`,
+    ...(joined.length > 0 ? [`新加入：${joined.join('、')}`] : []),
+  ];
 }

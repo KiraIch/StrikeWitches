@@ -16,7 +16,11 @@ export const testRegistry = createRegistry({
   ...structuredClone(rawData),
   characters: {
     schemaVersion: 1,
-    items: [...(rawData.characters as { items: unknown[] }).items, fixtureCharacter],
+    // The golden shield figures of 02 use the plain multiplier; the trait is tested in unlocks.test.ts.
+    items: [
+      ...(rawData.characters as { items: Record<string, unknown>[] }).items.map((c) => ({ ...c, shieldMpMul: 1 })),
+      fixtureCharacter,
+    ],
   },
 } as RawData);
 

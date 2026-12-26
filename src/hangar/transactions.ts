@@ -1,4 +1,5 @@
 /** Research and upgrades (03 §3.3, §3.7). Pure: a refusal leaves the save untouched. */
+import { isOwned } from './rules';
 import type { Cost, Levels, RejectReason, SaveData } from '../core/types';
 import type { Registry } from '../data/registry';
 
@@ -47,11 +48,14 @@ export function unlock(registry: Registry, save: SaveData, kind: UnlockKind, id:
   const next = pay(save, item.unlockCost);
   if (kind === 'striker') {
     next.unlocked.strikerIds.push(id);
-    next.upgradeLevels.strikers[id] = zeroLevels(registry, 'striker');
+    // Issued gear may have been upgraded by its owner before anyone researched it.
+    next.upgradeLevels.strikers[id] = { ...zeroLevels(registry, 'striker'), ...next.upgradeLevels.strikers[id] };
   } else {
     next.unlocked.weaponIds.push(id);
     // Melee weapons have no upgrade record.
-    if (registry.weapon(id).ranged) next.upgradeLevels.weapons[id] = zeroLevels(registry, 'weapon');
+    if (registry.weapon(id).ranged) {
+      next.upgradeLevels.weapons[id] = { ...zeroLevels(registry, 'weapon'), ...next.upgradeLevels.weapons[id] };
+    }
   }
   return { ok: true, save: next, cost: { ...item.unlockCost } };
 }
@@ -67,8 +71,7 @@ export function upgrade(
   const weapon = target === 'weapon' ? registry.weapons.find((w) => w.id === itemId) : null;
   const exists = target === 'striker' ? registry.strikers.some((s) => s.id === itemId) : !!weapon;
   if (!data || !exists || (weapon && !data.appliesToKinds.includes(weapon.kind))) return refuse('not_found');
-  const owned = target === 'striker' ? save.unlocked.strikerIds : save.unlocked.weaponIds;
-  if (!owned.includes(itemId)) return refuse('prerequisite');
+  if (!isOwned(registry, save, save.activeCharacterId, target, itemId)) return refuse('prerequisite');
   const records = target === 'striker' ? save.upgradeLevels.strikers : save.upgradeLevels.weapons;
   const level = records[itemId]?.[upgradeId] ?? 0;
   if (level >= data.maxLevel) return refuse('max_level');

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "environments": {
+    "channel_day": {"zenith":"#3F7FB8","horizon":"#CFE6F2","seaDeep":"#123E5A","seaShallow":"#3E8C9B","sun":"#FFF0CF","sunPower":2,"fill":1.35,"fogNear":2500,"fogFar":10500,"cloudLit":"#FFFFFF","cloudShade":"#AFC5D5","stars":0,"rim":0},
+    "channel_overcast": {"zenith":"#66727D","horizon":"#B9C2C6","seaDeep":"#26363F","seaShallow":"#526A70","sun":"#DDE5EA","sunPower":0.8,"fill":1.65,"fogNear":1500,"fogFar":8000,"cloudLit":"#D7DDE0","cloudShade":"#7F8A92","stars":0,"rim":0},
+    "sea_dusk": {"zenith":"#28304F","horizon":"#F2A36B","seaDeep":"#18233D","seaShallow":"#75556A","sun":"#FFB06B","sunPower":2.1,"fill":1.05,"fogNear":2200,"fogFar":10000,"cloudLit":"#FFD0A3","cloudShade":"#665A75","stars":0,"rim":0},
+    "storm_front": {"zenith":"#26323E","horizon":"#7D8F94","seaDeep":"#14252B","seaShallow":"#36545A","sun":"#B9D1DB","sunPower":0.7,"fill":1.45,"fogNear":1000,"fogFar":6500,"cloudLit":"#9CA9AD","cloudShade":"#45535C","stars":0,"rim":0},
+    "night_clear": {"zenith":"#080E20","horizon":"#304865","seaDeep":"#07131F","seaShallow":"#1C3C4C","sun":"#B8CCFF","sunPower":0.7,"fill":0.85,"fogNear":1800,"fogFar":9000,"cloudLit":"#7587A0","cloudShade":"#28354B","stars":180,"rim":0.45}
+  },
+  "characters": [
+    {"assetId":"vis.character.miyafuji_yoshika","heightScale":0.96,"shoulderM":0.38,"headgear":"round_cap","pack":"twin_canister","main":"#F2A65A","sub":"#3C4A5C","accent":"#7FE3D0","idle":"reach","leanDeg":0},
+    {"assetId":"vis.character.sakamoto_mio","heightScale":1.04,"shoulderM":0.42,"headgear":"crest_helm","pack":"optic_mast","main":"#3F7F73","sub":"#D9D3C0","accent":"#FFB347","idle":"still","leanDeg":0},
+    {"assetId":"vis.character.lynette_bishop","heightScale":0.99,"shoulderM":0.39,"headgear":"soft_hood","pack":"long_case","main":"#8A6FB0","sub":"#E9E2D0","accent":"#F6D365","idle":"calibrate","leanDeg":0},
+    {"assetId":"vis.character.minna_wilcke","heightScale":1.04,"shoulderM":0.41,"headgear":"visor_band","pack":"antenna_ring","main":"#2F6F9F","sub":"#E7E1D3","accent":"#F28C8C","idle":"scan","leanDeg":0},
+    {"assetId":"vis.character.gertrud_barkhorn","heightScale":1.03,"shoulderM":0.47,"headgear":"slit_helm","pack":"load_frame","main":"#8C4A3A","sub":"#C9C2B2","accent":"#FFD166","idle":"braced","leanDeg":0},
+    {"assetId":"vis.character.erica_hartmann","heightScale":0.95,"shoulderM":0.37,"headgear":"goggles_up","pack":"vane_cluster","main":"#5BA3C7","sub":"#2F3640","accent":"#F7F06D","idle":"loose","leanDeg":0},
+    {"assetId":"vis.character.charlotte_yeager","heightScale":1.06,"shoulderM":0.42,"headgear":"aero_helm","pack":"twin_booster","main":"#D9534F","sub":"#F0E6D2","accent":"#4ECDC4","idle":"lean","leanDeg":8},
+    {"assetId":"vis.character.francesca_lucchini","heightScale":0.92,"shoulderM":0.35,"headgear":"short_fin","pack":"prism","main":"#59A96A","sub":"#F4EBD9","accent":"#FF7F50","idle":"kick","leanDeg":0},
+    {"assetId":"vis.character.perrine_clostermann","heightScale":0.98,"shoulderM":0.37,"headgear":"flat_cap","pack":"coil","main":"#B5838D","sub":"#F7F3E8","accent":"#C8F169","idle":"tucked","leanDeg":0},
+    {"assetId":"vis.character.sanya_litvyak","heightScale":0.94,"shoulderM":0.35,"headgear":"muff_band","pack":"rack","main":"#5C5470","sub":"#CFC8E0","accent":"#9BF6FF","idle":"float","leanDeg":0},
+    {"assetId":"vis.character.eila_juutilainen","heightScale":1,"shoulderM":0.38,"headgear":"half_hood","pack":"dial","main":"#A7C957","sub":"#3A4F41","accent":"#FFC8DD","idle":"tilt","leanDeg":0}
+  ],
+  "strikers": [
+    {"assetId":"vis.striker.a6m3a_zero22ko","tier":1,"hull":"#C7CCB8","trim":"#6E8F72","nose":"round","girth":1,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.a6m5_zero52","tier":2,"hull":"#C7CCB8","trim":"#6E8F72","nose":"round","girth":1,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.n1k2j_shidenkai","tier":3,"hull":"#C7CCB8","trim":"#6E8F72","nose":"round","girth":1,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.j7w1_shinden","tier":4,"hull":"#C7CCB8","trim":"#6E8F72","nose":"round","girth":1,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":true},
+    {"assetId":"vis.striker.bf109g2","tier":1,"hull":"#8D96A3","trim":"#D2B04C","nose":"sharp","girth":0.92,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.bf109g6","tier":2,"hull":"#8D96A3","trim":"#D2B04C","nose":"sharp","girth":0.92,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.bf109k4","tier":3,"hull":"#8D96A3","trim":"#D2B04C","nose":"sharp","girth":0.92,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.fw190d9","tier":3,"hull":"#8D96A3","trim":"#D2B04C","nose":"ring","girth":1.18,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.spitfire_mk9","tier":1,"hull":"#A9967C","trim":"#557A95","nose":"round","girth":0.96,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.spitfire_mk22","tier":3,"hull":"#A9967C","trim":"#557A95","nose":"round","girth":0.96,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.fw190d6","tier":3,"hull":"#8D96A3","trim":"#D2B04C","nose":"ring","girth":1.18,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.p51d","tier":2,"hull":"#B8BDC2","trim":"#C96F4A","nose":"blunt","girth":1.14,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.p51h","tier":3,"hull":"#B8BDC2","trim":"#C96F4A","nose":"blunt","girth":1.14,"lengthScale":0.94,"finScale":1.08,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.g55_centauro","tier":1,"hull":"#9CAF88","trim":"#E0C097","nose":"long","girth":1,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.g55s_strega","tier":2,"hull":"#9CAF88","trim":"#E0C097","nose":"long","girth":1,"lengthScale":1,"finScale":1,"extra":"belly","pushVanes":false},
+    {"assetId":"vis.striker.vg39","tier":1,"hull":"#9DB4C0","trim":"#F1C0B9","nose":"sharp","girth":0.84,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.vg39bis","tier":2,"hull":"#9DB4C0","trim":"#F1C0B9","nose":"sharp","girth":0.84,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.mig60","tier":1,"hull":"#A3A3A3","trim":"#7A9E9F","nose":"blunt","girth":1.1,"lengthScale":1,"finScale":1,"extra":"none","pushVanes":false},
+    {"assetId":"vis.striker.i225","tier":2,"hull":"#A3A3A3","trim":"#7A9E9F","nose":"blunt","girth":1.1,"lengthScale":1,"finScale":1,"extra":"sidepods","pushVanes":false}
+  ],
+  "weapons": [
+    {"assetId":"vis.weapon.type99_2_2_kai","shape":"drum","lengthM":1.4,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.mg42","shape":"belt_slotted","lengthM":1.2,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.mg151_20","shape":"autocannon","lengthM":1.8,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.boys_at_rifle","shape":"at_top","lengthM":1.6,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.lahti_l39","shape":"at_skid","lengthM":2.1,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.fuso_gunto","shape":"curved_blade","lengthM":1,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.reppumaru","shape":"channel_blade","lengthM":1.15,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.mg131","shape":"belt_short","lengthM":1.1,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.mp40","shape":"smg_stick","lengthM":0.75,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.suomi_m31","shape":"smg_drum","lengthM":0.85,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.bar_m1918","shape":"rifle_bottom","lengthM":1.2,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.m1911a1","shape":"pistol","lengthM":0.32,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.m1919a6","shape":"belt_box","lengthM":1.3,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.bren_mk1","shape":"rifle_arc","lengthM":1.15,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.fliegerhammer","shape":"launcher","lengthM":1.1,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"},
+    {"assetId":"vis.weapon.rapier","shape":"thrust_blade","lengthM":1,"body":"#30363D","metal":"#747E87","grip":"#6C5548","accent":"#79E6FF"}
+  ],
+  "enemies": [
+    {"assetId":"vis.enemy.neuroi_drone_s","noseX":0.8,"tailX":0.82,"noseY":0.78,"tailY":0.9,"chamfer":0.14,"waist":-0.15,"detail":"notch","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_fighter_m","noseX":0.78,"tailX":0.92,"noseY":0.8,"tailY":0.95,"chamfer":0.15,"waist":0.1,"detail":"slit","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_bomber_l","noseX":0.86,"tailX":0.82,"noseY":0.85,"tailY":0.8,"chamfer":0.13,"waist":0,"detail":"steps","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_fortress_xl","noseX":0.82,"tailX":0.82,"noseY":0.85,"tailY":0.85,"chamfer":0.16,"waist":0,"detail":"ridge","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_runner_s","noseX":0.95,"tailX":0.78,"noseY":0.85,"tailY":0.8,"chamfer":0.13,"waist":-0.2,"detail":"notch","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_lancer_m","noseX":0.78,"tailX":0.78,"noseY":0.78,"tailY":0.78,"chamfer":0.17,"waist":0.2,"detail":"ridge","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_bulwark_m","noseX":0.8,"tailX":0.95,"noseY":0.8,"tailY":0.95,"chamfer":0.17,"waist":0,"detail":"notch","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_rocket_m","noseX":0.85,"tailX":0.85,"noseY":0.9,"tailY":0.9,"chamfer":0.17,"waist":0,"detail":"ports","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_mimic_m","noseX":0.78,"tailX":0.86,"noseY":0.82,"tailY":0.9,"chamfer":0.17,"waist":0.25,"detail":"slit","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_frost_l","noseX":0.82,"tailX":0.82,"noseY":0.8,"tailY":0.8,"chamfer":0.17,"waist":0,"detail":"ridge","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_splitter_l","noseX":0.78,"tailX":0.9,"noseY":0.85,"tailY":0.85,"chamfer":0.15,"waist":-0.25,"detail":"slit","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"},
+    {"assetId":"vis.enemy.neuroi_carrier_xl","noseX":0.78,"tailX":0.88,"noseY":0.82,"tailY":0.86,"chamfer":0.16,"waist":0.15,"detail":"steps","hull":"#2B5963","bevel":"#57969B","seam":"#4F8A86","glow":"#FFA23C"}
+  ],
+  "ships": [
+    {"assetId":"vis.ally.convoy_ship","deck":"#B9A98C","hull":"#485B66","waterline":"#8C5046"}
+  ],
+  "quality": {
+    "high": {"maxPixelRatio":2,"clouds":240,"shards":320,"speedLines":20,"degradeMs":20,"seaDetail":true},
+    "medium": {"maxPixelRatio":1.5,"clouds":144,"shards":200,"speedLines":12,"degradeMs":20,"seaDetail":true},
+    "low": {"maxPixelRatio":1,"clouds":48,"shards":80,"speedLines":0,"degradeMs":20,"seaDetail":false},
+    "touch": {"maxPixelRatio":1.5,"clouds":80,"shards":120,"speedLines":12,"degradeMs":28,"seaDetail":true}
+  }
+}

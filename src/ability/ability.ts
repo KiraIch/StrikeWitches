@@ -4,9 +4,14 @@
  */
 import type { EventBus } from '../core/eventBus';
 import type { DamagePort, EnemyPort, MagicPort, ModifierPort } from '../core/ports';
-import type { CharacterData, InputSnapshot, WeaponData, WitchState } from '../core/types';
+import type { CharacterData, InputSnapshot, Tuning, WeaponData, WitchState } from '../core/types';
+import { areaDamage } from '../stats/areaDamage';
+import { rotate } from '../core/math';
 
 const EPS = 1e-9;
+/** Area magic lands in pulses so hit events stay countable. */
+const PULSE_SEC = 0.25;
+const FORWARD = { x: 0, y: 0, z: -1 };
 
 export interface AbilityContext {
   character: CharacterData;
@@ -15,6 +20,7 @@ export interface AbilityContext {
   damage: DamagePort;
   enemies: EnemyPort;
   bus: EventBus;
+  tuning: Tuning;
 }
 
 type Params = Record<string, unknown>;
@@ -33,8 +39,24 @@ interface Handler {
 
 const num = (p: Params, key: string): number => p[key] as number;
 
-/** Reserved types have a schema but no effect yet: casting them is refused. */
+/** A type without a handler is refused. */
 const UNIMPLEMENTED: Handler = { ready: () => false };
+
+function strike(w: WitchState, ctx: AbilityContext, radiusM: number, damage: number, ap: number): void {
+  areaDamage(ctx.enemies, ctx.tuning, w.position, rotate(w.orientation, FORWARD), radiusM, 360, { damage, ap, coreMul: 1 });
+}
+
+function clearBolts(w: WitchState, ctx: AbilityContext, p: Params, radiusM: number): void {
+  if (p['clearsBolts'] === true) ctx.enemies.clearBolts(w.position, radiusM);
+}
+
+/** Damage per second in a sphere around the caster. `timer` is the time left before this step. */
+function aura(w: WitchState, ctx: AbilityContext, p: Params, dt: number): void {
+  const left = w.abilityActiveTimer;
+  clearBolts(w, ctx, p, num(p, 'radiusM'));
+  if (Math.ceil(left / PULSE_SEC - EPS) === Math.ceil((left - dt) / PULSE_SEC - EPS)) return;
+  strike(w, ctx, num(p, 'radiusM'), num(p, 'damagePerSec') * PULSE_SEC, num(p, 'ap'));
+}
 
 const HANDLERS: Record<string, Handler> = {
   heal_aura: {
@@ -64,9 +86,47 @@ const HANDLERS: Record<string, Handler> = {
       apMul: num(p, 'apMul'),
     }),
   },
-  strength_burst: UNIMPLEMENTED,
-  night_radar: UNIMPLEMENTED,
-  storm_aoe: UNIMPLEMENTED,
+  strength_burst: {
+    modifiers: (p) => ({ strengthBonus: num(p, 'strengthOffsetBonus'), fireRateMul: num(p, 'fireRateMul') }),
+  },
+  night_radar: {
+    start: (w, _ctx, p) => {
+      w.sense = { rangeM: num(p, 'rangeM'), count: num(p, 'lockCount'), leadSec: 0 };
+    },
+  },
+  spatial_grasp: {
+    start(w, ctx, p, durationSec) {
+      w.sense = { rangeM: num(p, 'rangeM'), count: ctx.tuning.magic.senseMaxContacts, leadSec: 0 };
+      if (p['revealHiddenCore'] === true) {
+        ctx.enemies.markCores(w.position, num(p, 'rangeM'), ctx.bus.simTime + durationSec, 1, true, true);
+      }
+    },
+    end: (_w, ctx) => ctx.enemies.clearMarks(),
+    modifiers: (p) => ({ spreadMul: num(p, 'spreadMul') }),
+  },
+  foresight: {
+    start: (w, ctx, p) => {
+      w.sense = { rangeM: num(p, 'rangeM'), count: ctx.tuning.magic.senseMaxContacts, leadSec: num(p, 'leadSec') };
+    },
+    modifiers: (p) => ({ damageTakenMul: num(p, 'damageTakenMul') }),
+  },
+  storm_aoe: {
+    tick: aura,
+    modifiers: (p) => ({ speedMul: num(p, 'speedMul'), accelMul: num(p, 'speedMul') }),
+  },
+  photon_strike: {
+    tick: aura,
+    modifiers: (p) => ({ speedMul: num(p, 'speedMul'), accelMul: num(p, 'speedMul'), shieldStrengthMul: num(p, 'shieldStrengthMul') }),
+  },
+  super_accel: {
+    modifiers: (p) => ({ speedMul: num(p, 'speedMul'), accelMul: num(p, 'accelMul') }),
+  },
+  thunder: {
+    start(w, ctx, p) {
+      clearBolts(w, ctx, p, num(p, 'radiusM'));
+      strike(w, ctx, num(p, 'radiusM'), num(p, 'damage'), num(p, 'ap'));
+    },
+  },
 };
 
 export interface Abilities {
@@ -81,7 +141,10 @@ export function createAbilities(ctx: AbilityContext): Abilities {
   const { ability } = ctx.character;
   const handler = HANDLERS[ability.type] ?? UNIMPLEMENTED;
   let active: Multipliers = {};
-  const read = (key: keyof ModifierPort) => () => active[key] ?? 1;
+  const read =
+    (key: keyof ModifierPort, idle = 1) =>
+    () =>
+      active[key] ?? idle;
 
   const down = (w: WitchState) => w.exhausted || w.hp <= 0;
 
@@ -90,6 +153,7 @@ export function createAbilities(ctx: AbilityContext): Abilities {
     // The cooldown counts from the end of the effect.
     w.abilityCooldown = ability.cooldownSec;
     active = {};
+    w.sense = null;
     handler.end?.(w, ctx);
     ctx.bus.emit('ability:ended', { actorId: w.actorId, abilityType: ability.type });
   }
@@ -111,6 +175,11 @@ export function createAbilities(ctx: AbilityContext): Abilities {
       apMul: read('apMul'),
       worldTimeScale: read('worldTimeScale'),
       weaponTimeScale: read('weaponTimeScale'),
+      fireRateMul: read('fireRateMul'),
+      strengthBonus: read('strengthBonus', 0),
+      speedMul: read('speedMul'),
+      accelMul: read('accelMul'),
+      damageTakenMul: read('damageTakenMul'),
     },
 
     update(w, input, dt) {

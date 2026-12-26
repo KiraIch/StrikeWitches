@@ -20,10 +20,10 @@ const item = (d: Draft, file: DataName, id: string) => d[file].items.find((i: Dr
 const root = new URL('../..', import.meta.url).pathname;
 
 describe('shipped data', () => {
-  it('passes, with only the pending mission reference as a warning', () => {
+  it('passes without errors or warnings', () => {
     const result = validateData(rawData, schemas, REQUIRED_ASSETS);
     expect(result.errors).toEqual([]);
-    expect(result.warnings.map((w) => w.rule)).toEqual(['V-03']);
+    expect(result.warnings).toEqual([]);
     expect(loadFiles(root).parseErrors).toEqual([]);
   });
 });
@@ -80,13 +80,26 @@ describe('negative fixtures', () => {
     expect(rules(mutate)).toContain(rule);
   });
 
-  it('warns about later-phase enemy traits', () => {
+  it('accepts the later enemy traits without warnings', () => {
     const result = broken((d) => (d.enemies.items[1].traits.disguise = { kind: 'cloud', revealRangeM: 100 }));
-    expect(result.errors).toEqual([]);
-    expect(result.warnings.map((w) => w.rule)).toContain('V-11');
-    // Sense-only cores are implemented since Phase 3.
-    const sense = broken((d) => (d.enemies.items[1].core.detection = 'sense'));
-    expect(sense.warnings.filter((w) => w.path.includes('detection'))).toEqual([]);
+    expect(result).toEqual({ errors: [], warnings: [] });
+  });
+
+  it.each([
+    ['V-03', (d: Draft) => (d.strikers.items.find((i: Draft) => i.requiresMissionId).requiresMissionId = 'nobody')],
+    ['V-03', (d: Draft) => (d.missions.items[0].waves[0].spawns[0].enemyId = 'nobody')],
+    ['V-03', (d: Draft) => (d.missions.items[1].prerequisiteMissionId = 'nobody')],
+    ['V-03', (d: Draft) => (d.missions.items[2].objective.targetEnemyId = 'nobody')],
+    ['V-04', (d: Draft) => (d.missions.items[0].bgmId = 'ui.confirm')],
+    ['V-05', (d: Draft) => (d.missions.items[0].prerequisiteMissionId = d.missions.items[2].id)],
+    ['V-13', (d: Draft) => (d.missions.items[0].rankTimeSec.a = d.missions.items[0].rankTimeSec.s)],
+    ['V-13', (d: Draft) => (d.missions.items[1].convoy = null)],
+    ['V-13', (d: Draft) => (d.missions.items[1].convoy.minSurvivors = 4)],
+    ['V-13', (d: Draft) => (d.missions.items[2].waves[2].spawns[0].count = 2)],
+    ['V-13', (d: Draft) => (d.missions.items[0].waves[0].trigger = 'previous_wave_cleared')],
+    ['V-13', (d: Draft) => (d.missions.items[0].resupplyZone.centerM = [0, 400, 3500])],
+  ])('%s mission defect is reported', (rule, mutate) => {
+    expect(rules(mutate)).toContain(rule);
   });
 
   it('V-05: two strikers that require each other are a cycle', () => {
@@ -183,7 +196,9 @@ describe('boundary values (05 §5.2)', () => {
     upgrades: 326,
     enemies: 500,
     enemy_attacks: 120,
+    missions: 100,
     assets: 204,
+    visuals: 333,
   };
 
   it.each(DATA_NAMES)('%s: every numeric field accepts its minimum and maximum', (name) => {

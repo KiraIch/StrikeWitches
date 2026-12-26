@@ -90,12 +90,49 @@ export function createWeaponState(setup: WeaponSetup, dual: boolean, ammo: AmmoT
       heat: 0,
       overheated: false,
       fireCooldown: 0,
+      magCost: 0,
     })),
     reserveMags: ranged?.reserveMags ?? 0,
     reloadTimer: 0,
     swingTimer: 0,
-    magsLoadedByAmmo: {},
+    spentMagCost: 0,
   };
+}
+
+/**
+ * Ammunition fee of 04 §4.6: every magazine that was fired at least once, the first load included,
+ * each gun of a pair counted; a magazine with mixed rounds is charged at its dearest type.
+ */
+export function ammoCost(w: WitchState, setups: Record<Slot, WeaponSetup | null>): number {
+  let total = 0;
+  for (const slot of ['main', 'secondary'] as const) {
+    const state = w.weapons[slot];
+    const ranged = setups[slot]?.data.ranged;
+    if (!state || !ranged) continue;
+    const mags = state.hands.reduce((sum, gun) => sum + gun.magCost, state.spentMagCost);
+    total += mags * ranged.supplyCostPerMag;
+  }
+  // max() also turns the -0 of an unused loadout into 0.
+  return Math.max(0, Math.ceil(total - EPS));
+}
+
+/**
+ * Resupply zone (04 §4.5): full magazines, full reserve, cold barrels. Topping up is free, so the
+ * magazine in the gun stays the one already counted [設計假設].
+ */
+export function resupply(w: WitchState, setups: Record<Slot, WeaponSetup | null>): void {
+  for (const slot of ['main', 'secondary'] as const) {
+    const state = w.weapons[slot];
+    const setup = setups[slot];
+    if (!state || !setup?.data.ranged) continue;
+    state.reserveMags = setup.data.ranged.reserveMags;
+    state.reloadTimer = 0;
+    for (const gun of state.hands) {
+      gun.rounds = magCapacity(setup);
+      gun.heat = 0;
+      gun.overheated = false;
+    }
+  }
 }
 
 /** Magic ammunition is infused into ball rounds, so only API needs a different magazine. */
@@ -223,6 +260,7 @@ function fire(
 
   spawnProjectile(ctx.projectiles, muzzle, direction, ranged, ammo, modifiers.apMul());
   gun.rounds -= 1;
+  gun.magCost = Math.max(gun.magCost, ammo.costMul);
   gun.heat += ranged.heatPerShot * setup.mods.mul('heatPerShot') * ammo.heatMul;
   ctx.bus.emit('weapon:fired', {
     actorId: w.actorId,
@@ -286,9 +324,12 @@ export function stepWeapons(
       if (state.reloadTimer <= EPS) {
         state.reloadTimer = 0;
         state.reserveMags -= 1;
-        for (const gun of state.hands) gun.rounds = magCapacity(setup);
+        for (const gun of state.hands) {
+          state.spentMagCost += gun.magCost;
+          gun.magCost = 0;
+          gun.rounds = magCapacity(setup);
+        }
         state.loaded = physical(state.ammoType);
-        state.magsLoadedByAmmo[state.loaded] = (state.magsLoadedByAmmo[state.loaded] ?? 0) + state.hands.length;
         ctx.bus.emit('weapon:reloadFinished', { actorId: w.actorId, slot });
       }
     }
@@ -300,7 +341,7 @@ export function stepWeapons(
       ctx.bus.emit('weapon:reloadStarted', { actorId: w.actorId, slot, durationSec: state.reloadTimer });
     }
 
-    const interval = 60 / ranged.fireRateRpm;
+    const interval = 60 / (ranged.fireRateRpm * (ctx.modifiers?.fireRateMul() ?? 1));
     const semi = ranged.fireMode === 'semi';
     const wants = semi ? trigger.buffer > EPS : down;
     const canFire = (gun: HandState) =>

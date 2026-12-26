@@ -24,6 +24,8 @@ export class InputDevices {
   invertY = false;
   /** false: the shield key or button toggles instead of being held. Touch always toggles. */
   holdToShield = true;
+  /** The sortie has a limited strike, so touch shows its button. */
+  ultimate = false;
   private shieldLatched = false;
   private shieldWasDown = false;
 
@@ -87,7 +89,7 @@ export class InputDevices {
   }
 
   layout(): TouchLayout {
-    return touchLayout(window.innerWidth, window.innerHeight, this.insets, this.tuning.touch.stickRadiusPx);
+    return touchLayout(window.innerWidth, window.innerHeight, this.insets, this.tuning.touch.stickRadiusPx, this.ultimate);
   }
 
   private setDevice(device: Device): void {

@@ -19,6 +19,7 @@ export function createMagic(
   modifiers: ModifierPort = identityModifiers,
 ): Magic {
   const m = tuning.magic;
+  const shieldMul = character.shieldMpMul ?? 1;
   const recoverAt = () => character.mpMax * m.exhaustRecoverRatio;
 
   function lowerShield(reason: 'released' | 'broken' | 'state'): void {
@@ -69,6 +70,9 @@ export function createMagic(
     spendContinuous,
     recover,
     canSpend,
+    grant(actorId, amount) {
+      if (actorId === w.actorId && amount > 0) w.mp = Math.min(character.mpMax, w.mp + amount);
+    },
     has: (actorId, threshold) => actorId === w.actorId && !w.exhausted && w.mp >= threshold - EPS,
     trySpend(actorId, baseCost) {
       if (!canSpend(actorId, baseCost)) return false;
@@ -79,7 +83,7 @@ export function createMagic(
     absorb(actorId, damage, toSource) {
       if (actorId !== w.actorId || w.shieldState !== 'UP' || damage <= 0) return damage;
       if (angleBetweenDeg(rotate(w.orientation, FORWARD), toSource) > character.shieldHalfAngleDeg) return damage;
-      const perDamage = w.derived.blockMpPerDamage / modifiers.shieldStrengthMul();
+      const perDamage = (w.derived.blockMpPerDamage * shieldMul) / modifiers.shieldStrengthMul();
       const cost = damage * perDamage;
       const position = { ...w.position };
       if (w.mp > cost) {
@@ -123,7 +127,7 @@ export function createMagic(
       // lowerShield and exhaustion above may have changed the state.
       if ((w.shieldState as string) !== 'DOWN') {
         // Upkeep starts with the press, blocking only after the deploy time.
-        spendContinuous(w.actorId, m.shieldUpkeepMpPerSec, dt);
+        spendContinuous(w.actorId, m.shieldUpkeepMpPerSec * shieldMul, dt);
         if (w.shieldState === 'DEPLOYING') {
           w.shieldTimer -= dt;
           if (w.shieldTimer <= EPS) {

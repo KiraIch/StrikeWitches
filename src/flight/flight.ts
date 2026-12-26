@@ -18,6 +18,9 @@ import type { DamagePort, MagicPort } from '../core/ports';
 import type { FlightState, InputSnapshot, Tuning, WitchState } from '../core/types';
 
 export interface FlightContext {
+  /** Speed-up of a running magic; 1 when absent. */
+  speedMul?(): number;
+  accelMul?(): number;
   tuning: Tuning;
   magic: MagicPort;
   damage: DamagePort;
@@ -103,6 +106,7 @@ export function beginEvade(
   w.velocity = scale(direction, w.derived.maxSpeedMps * f.evadeSpeedMul);
   w.flightTimer = f.evadeDurationSec;
   w.evadeCooldown = 0;
+  w.evadeRewarded = false;
   w.lunge = null;
   setState(w, 'EVADE', ctx.bus);
 }
@@ -120,7 +124,20 @@ export function stepFlight(
   const f = t.flight;
   const local = inputDirection(input);
   const hasInput = length(local) > 0;
-  const derived = w.derived;
+  // Frozen units deliver less thrust: acceleration and top speed drop together.
+  const thrust = w.chillSec > 0 ? w.chillMul : 1;
+  w.chillSec = Math.max(0, w.chillSec - moveDt);
+  const speed = thrust * (ctx.speedMul?.() ?? 1);
+  const accelScale = thrust * (ctx.accelMul?.() ?? 1);
+  const derived =
+    speed === 1 && accelScale === 1
+      ? w.derived
+      : {
+          ...w.derived,
+          accelMps2: w.derived.accelMps2 * accelScale,
+          maxSpeedMps: w.derived.maxSpeedMps * speed,
+          boostSpeedMps: w.derived.boostSpeedMps * speed,
+        };
 
   const down = w.hp <= 0 ? 'DEFEATED' : w.exhausted ? 'STALL' : null;
   if (down) {
@@ -148,8 +165,8 @@ export function stepFlight(
   if (w.lunge) {
     const gap = sub(w.lunge.point, w.position);
     const distance = length(gap);
-    const speed = Math.min(t.combat.meleeLungeSpeedMps, distance / moveDt);
-    w.velocity = scale(normalize(gap), speed);
+    const lungeSpeed = Math.min(t.combat.meleeLungeSpeedMps, distance / moveDt);
+    w.velocity = scale(normalize(gap), lungeSpeed);
     w.lunge.timeLeft -= moveDt;
   } else if (w.flightState !== 'EVADE') {
     let target = v3();
@@ -160,7 +177,7 @@ export function stepFlight(
       target = scale(rotate(look, local), derived.boostSpeedMps);
       accel *= f.boostAccelMul;
     } else {
-      target = cruiseTarget(local, w, look, aiming, t);
+      target = scale(cruiseTarget(local, w, look, aiming, t), speed);
       // Speed above v_max (after a boost) bleeds off at a_fwd even without input.
       if (!hasInput && length(w.velocity) <= derived.maxSpeedMps) accel *= f.coastDecelMul;
     }
@@ -175,7 +192,7 @@ export function stepFlight(
     if (w.flightTimer <= 1e-9) {
       w.flightTimer = 0;
       w.velocity = scale(w.velocity, f.evadeExitSpeedRatio);
-      w.evadeCooldown = f.evadeCooldownSec;
+      w.evadeCooldown = f.evadeCooldownSec - (w.evadeRewarded ? ctx.tuning.reward.perfectEvadeCooldownCutSec : 0);
       setState(w, 'CRUISE', ctx.bus);
     }
   }
@@ -194,7 +211,7 @@ function fall(w: WitchState, look: Quat, ctx: FlightContext, dt: number, moveDt:
   w.velocity = v3();
   if (w.flightState !== 'STALL') return;
   const damage = t.arena.seaImpactDamage;
-  ctx.damage.applyToActor(w.actorId, damage, { sourceId: 'sea', toSource: v3(0, -1, 0) });
+  ctx.damage.applyToActor(w.actorId, damage, { sourceId: 'sea', toSource: v3(0, -1, 0), ambient: true });
   w.position.y = t.arena.seaRecoverAltitudeM;
   ctx.magic.recover(w.actorId);
   ctx.bus.emit('flight:seaImpact', { actorId: w.actorId, damage });

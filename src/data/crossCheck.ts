@@ -5,9 +5,11 @@ import type {
   CharacterData,
   EnemyAttackData,
   EnemyData,
+  MissionData,
   PlateData,
   StrikerData,
   Tuning,
+  VisualData,
   UpgradeData,
   WeaponData,
 } from '../core/types';
@@ -73,11 +75,12 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
   const assets = list<AssetData>('assets');
   const enemies = list<EnemyData>('enemies');
   const attacks = list<EnemyAttackData>('enemy_attacks');
+  const missions = list<MissionData>('missions');
   const tuning = raw.tuning as Tuning;
   const fail = (file: string, path: string, rule: string, message: string) =>
     errors.push({ file: `${file}.json`, path, rule, message });
 
-  const files = { characters, strikers, weapons, ammo_types: ammo, upgrades, enemies, enemy_attacks: attacks, assets };
+  const files = { characters, strikers, weapons, ammo_types: ammo, upgrades, enemies, enemy_attacks: attacks, missions, assets };
   for (const [name, items] of Object.entries(files)) {
     const seen = new Set<string>();
     items.forEach((item, i) => {
@@ -105,6 +108,24 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
     asset('weapons', `/items/${i}/visualId`, w.visualId, ['mesh', 'sprite']);
     asset('weapons', `/items/${i}/sfxId`, w.sfxId, ['sound']);
   });
+  // Every shipped mesh has exactly one look recipe (V-04).
+  const visuals = raw.visuals as VisualData;
+  const recipes: [string, { assetId: string }[], string[]][] = [
+    ['characters', visuals.characters, characters.map((c) => c.visualId)],
+    ['strikers', visuals.strikers, strikers.map((s) => s.visualId)],
+    ['weapons', visuals.weapons, weapons.map((w) => w.visualId)],
+    ['enemies', visuals.enemies, enemies.map((e) => e.visualId)],
+    ['ships', visuals.ships, missions.flatMap((m) => (m.convoy ? [m.convoy.visualId] : []))],
+  ];
+  for (const [group, looks, used] of recipes) {
+    for (const id of new Set(used)) {
+      const count = looks.filter((l) => l.assetId === id).length;
+      if (count !== 1) fail('visuals', `/${group}`, 'V-04', `${id} has ${count} recipes`);
+    }
+    looks.forEach((l, i) => {
+      if (!assetById.has(l.assetId)) fail('visuals', `/${group}/${i}/assetId`, 'V-04', `missing asset ${l.assetId}`);
+    });
+  }
   for (const [kind, ids] of Object.entries(required)) {
     for (const id of ids.split(' ')) asset('assets', '/items', id, [kind]);
   }
@@ -117,14 +138,8 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
         fail('strikers', `/items/${i}/prerequisiteStrikerIds/${j}`, 'V-05', `${pre} tier is not lower`);
       }
     });
-    if (s.requiresMissionId !== null) {
-      // Missions do not exist yet; this becomes an error from Phase 5 (05 §5.4).
-      warnings.push({
-        file: 'strikers.json',
-        path: `/items/${i}/requiresMissionId`,
-        rule: 'V-03',
-        message: `mission ${s.requiresMissionId} is not defined yet`,
-      });
+    if (s.requiresMissionId !== null && !missions.some((m) => m.id === s.requiresMissionId)) {
+      fail('strikers', `/items/${i}/requiresMissionId`, 'V-03', `unknown mission ${s.requiresMissionId}`);
     }
   });
 
@@ -164,7 +179,7 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
       if (weapon.requiredCharacterTag && !c.tags.includes(weapon.requiredCharacterTag)) {
         fail('characters', `${at}/${key}`, 'V-06', `${id} needs tag ${weapon.requiredCharacterTag}`);
       }
-      if (c.availability !== 'reserved' && !free(weapon.unlockCost)) {
+      if (c.availability !== 'reserved' && !c.issuedDefaultLoadout && !free(weapon.unlockCost)) {
         fail('characters', `${at}/${key}`, 'V-06', `${id} is not initially unlocked`);
       }
     }
@@ -173,6 +188,7 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
     }
     if (
       c.availability !== 'reserved' &&
+      !c.issuedDefaultLoadout &&
       striker &&
       (!free(striker.unlockCost) || striker.prerequisiteStrikerIds.length > 0 || striker.requiresMissionId !== null)
     ) {
@@ -222,9 +238,21 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
     if (!hasCost) bad('effects', 'no trade-off effect');
   });
 
-  checkEnemies(enemies, attacks, fail, (path, message) =>
-    warnings.push({ file: 'enemies.json', path, rule: 'V-11', message }),
-  );
+  checkEnemies(enemies, attacks, fail);
+  const knownMission = (id: string) => missions.some((m) => m.id === id);
+  characters.forEach((c, i) => {
+    const id = c.requiresMissionId ?? null;
+    if (id !== null && !knownMission(id)) fail('characters', `/items/${i}/requiresMissionId`, 'V-03', `unknown mission ${id}`);
+  });
+  if (!characters.some((c) => c.availability === 'mvp' && !c.requiresMissionId)) {
+    fail('characters', '/items', 'V-06', 'no character is playable from the start');
+  }
+  weapons.forEach((w, i) => {
+    const id = w.ultimate?.requiresMissionId;
+    if (id && !knownMission(id)) fail('weapons', `/items/${i}/ultimate/requiresMissionId`, 'V-03', `unknown mission ${id}`);
+    if (w.ultimate && !w.melee) fail('weapons', `/items/${i}/ultimate`, 'V-06', 'only melee weapons have an ultimate');
+  });
+  checkMissions(missions, enemies, fail, asset);
   enemies.forEach((e, i) => asset('enemies', `/items/${i}/visualId`, e.visualId, ['mesh', 'sprite']));
   attacks.forEach((a, i) => {
     asset('enemy_attacks', `/items/${i}/visualId`, a.visualId, ['beam', 'particle']);
@@ -259,7 +287,6 @@ function checkEnemies(
   enemies: EnemyData[],
   attacks: EnemyAttackData[],
   fail: (file: string, path: string, rule: string, message: string) => void,
-  warn: (path: string, message: string) => void,
 ): void {
   const attackById = new Map(attacks.map((a) => [a.id, a]));
   const enemyIds = new Set(enemies.map((e) => e.id));
@@ -293,11 +320,15 @@ function checkEnemies(
         fail('enemies', path, 'V-12', `${a.attackId} cannot be dodged at preferredRangeM`);
       }
     });
+    (e.phases ?? []).forEach((phase, j) => {
+      const path = `${at}/phases/${j}`;
+      const prev = e.phases![j - 1];
+      const ordered = !prev || prev.coreStage < phase.coreStage || (prev.coreStage === phase.coreStage && phase.coreHpBelow < prev.coreHpBelow);
+      if (!e.core || (phase.coreStage === 1 && !e.traits.trueCore) || !ordered) fail('enemies', path, 'V-11', 'phase needs a core and a falling threshold');
+      if (phase.summon && !enemyIds.has(phase.summon.enemyId)) fail('enemies', `${path}/summon/enemyId`, 'V-03', `unknown enemy ${phase.summon.enemyId}`);
+    });
     if (e.traits.split && !enemyIds.has(e.traits.split.childEnemyId)) {
       fail('enemies', `${at}/traits/split/childEnemyId`, 'V-03', `unknown enemy ${e.traits.split.childEnemyId}`);
-    }
-    for (const [name, value] of Object.entries(e.traits)) {
-      if (value !== null) warn(`${at}/traits/${name}`, `trait ${name} is not implemented yet`);
     }
   });
 
@@ -307,5 +338,70 @@ function checkEnemies(
     if (a.kind === 'bolt' && Math.abs(a.activeSec - (a.count - 1) * a.intervalSec) > 0.001) {
       fail('enemy_attacks', `${at}/activeSec`, 'V-12', 'must equal (count - 1) x intervalSec');
     }
+  });
+}
+
+/** V-03, V-04, V-05 and V-13 for data/missions.json. */
+function checkMissions(
+  missions: MissionData[],
+  enemies: EnemyData[],
+  fail: (file: string, path: string, rule: string, message: string) => void,
+  asset: (file: string, path: string, id: string, kinds: string[]) => void,
+): void {
+  const byId = new Map(missions.map((m) => [m.id, m]));
+  const enemyById = new Map(enemies.map((e) => [e.id, e]));
+  missions.forEach((m, i) => {
+    const at = `/items/${i}`;
+    const bad = (path: string, message: string) => fail('missions', `${at}/${path}`, 'V-13', message);
+    if (m.prerequisiteMissionId !== null && !byId.has(m.prerequisiteMissionId)) {
+      fail('missions', `${at}/prerequisiteMissionId`, 'V-03', `unknown mission ${m.prerequisiteMissionId}`);
+    }
+    const seen = new Set<string>();
+    for (let id: string | null = m.id; id !== null; id = byId.get(id)?.prerequisiteMissionId ?? null) {
+      if (seen.has(id)) {
+        fail('missions', `${at}/prerequisiteMissionId`, 'V-05', 'prerequisite cycle');
+        break;
+      }
+      seen.add(id);
+    }
+    asset('missions', `${at}/bgmId`, m.bgmId, ['music']);
+    if (m.convoy) asset('missions', `${at}/convoy/visualId`, m.convoy.visualId, ['mesh', 'sprite']);
+    const { s, a, b } = m.rankTimeSec;
+    if (!(s < a && a < b && b <= m.timeLimitSec)) bad('rankTimeSec', 'need s < a < b <= timeLimitSec');
+    if ((m.objective.type === 'protect_convoy') !== (m.convoy !== null)) bad('convoy', 'does not match the objective');
+    if (m.convoy && m.convoy.minSurvivors > m.convoy.count) bad('convoy/minSurvivors', 'exceeds count');
+    if ((m.objective.type === 'survive') !== (m.objective.surviveSec !== undefined)) bad('objective/surviveSec', 'only for survive');
+    if ((m.objective.surviveSec ?? 0) > m.timeLimitSec) bad('objective/surviveSec', 'exceeds timeLimitSec');
+    m.waves.forEach((w, j) => {
+      const rem = w.remainingAtMost ?? 0;
+      if (rem === 0) return;
+      // Split children count toward the survivors of a wave.
+      const before = m.waves[j - 1]?.spawns.reduce((n, x) => n + x.count * (enemyById.get(x.enemyId)?.traits.split?.count ?? 1), 0) ?? 0;
+      if (w.trigger !== 'previous_wave_cleared' || rem >= before) bad(`waves/${j}/remainingAtMost`, 'must be below the previous wave');
+    });
+    if (m.waves[0]?.trigger === 'previous_wave_cleared') bad('waves/0/trigger', 'the first wave has no previous wave');
+    m.waves.forEach((w, j) =>
+      w.spawns.forEach((spawn, k) => {
+        if (!enemyById.has(spawn.enemyId)) {
+          fail('missions', `${at}/waves/${j}/spawns/${k}/enemyId`, 'V-03', `unknown enemy ${spawn.enemyId}`);
+        }
+      }),
+    );
+    const target = m.objective.targetEnemyId;
+    if (target !== null && !enemyById.has(target)) {
+      fail('missions', `${at}/objective/targetEnemyId`, 'V-03', `unknown enemy ${target}`);
+    }
+    if (m.objective.type === 'destroy_core') {
+      const total = m.waves.flatMap((w) => w.spawns).filter((x) => x.enemyId === target).reduce((n, x) => n + x.count, 0);
+      if (total !== 1 || !enemyById.get(target ?? '')?.core) bad('objective/targetEnemyId', 'needs exactly one enemy with a core');
+    } else if (target !== null) bad('objective/targetEnemyId', 'must be null for this objective');
+    const outside = (p: readonly number[]) => Math.hypot(p[0]!, p[2]!) > m.arenaRadiusM;
+    if (outside(m.playerSpawnM)) bad('playerSpawnM', 'outside the arena');
+    if (outside(m.resupplyZone.centerM)) bad('resupplyZone/centerM', 'outside the arena');
+    m.waves.forEach((w, j) =>
+      w.spawns.forEach((spawn, k) => {
+        if (outside(spawn.centerM)) bad(`waves/${j}/spawns/${k}/centerM`, 'outside the arena');
+      }),
+    );
   });
 }

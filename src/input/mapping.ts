@@ -21,7 +21,7 @@ export interface PadState {
 }
 
 /** Standard Gamepad button indices. */
-export const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, START: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+export const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 
 /** Zero inside the dead zone, remapped to 0..1 outside it. */
 export function applyDeadzone(x: number, y: number, deadzone: number): { x: number; y: number } {
@@ -72,6 +72,7 @@ export function buildSnapshot(raw: RawInput, tuning: Tuning, sensitivity: number
     aim: down('Mouse2') || held(PAD.LT) || touch?.held.has('aim') === true,
     shield: down('KeyE') || held(PAD.RB) || touch?.held.has('shield') === true,
     abilityPressed: pressed.has('KeyV') || edge(PAD.UP) || tap('ability'),
+    ultimatePressed: pressed.has('KeyG') || edge(PAD.BACK) || tap('ultimate'),
     reloadPressed: pressed.has('KeyR') || edge(PAD.X) || tap('reload'),
     lockPressed: pressed.has('KeyT') || edge(PAD.R3) || tap('lock'),
     ammoSelect: pressed.has('Digit1') ? 'ball' : pressed.has('Digit2') ? 'api' : pressed.has('Digit3') ? 'magic' : null,

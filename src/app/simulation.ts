@@ -2,11 +2,16 @@
 import { createAbilities } from '../ability/ability';
 import { stepLock } from '../combat/lock';
 import { stepMelee } from '../combat/melee';
+import { stepUltimate } from '../combat/ultimate';
 import { createDamagePort } from '../combat/damage';
+import { createConvoy, createMission, type Mission } from '../mission/mission';
+import { createScore, createScoreState } from '../mission/score';
 import { createProjectilePool, stepProjectiles, type ProjectilePool, type Target } from '../combat/projectiles';
 import {
+  ammoCost,
   createTrigger,
   createWeaponState,
+  resupply,
   stepWeapons,
   type CombatContext,
   type Trigger,
@@ -15,14 +20,19 @@ import {
 import type { EventBus } from '../core/eventBus';
 import type { Pool } from '../core/pool';
 import { quatIdentity, v3, type Quat, type Vec3 } from '../core/math';
-import type { MagicPort, ModifierPort } from '../core/ports';
+import type { DamagePort,  EnemyPort, MagicPort, ModifierPort } from '../core/ports';
 import { createRng, type RngState } from '../core/rng';
 import {
   emptyInput,
   type AmmoType,
+  type Difficulty,
+  type ScoreState,
   type EnemyBolt,
   type EnemyState,
+  type ConvoyShip,
   type InputSnapshot,
+  type MissionData,
+  type MissionState,
   type Selection,
   type Slot,
   type WitchState,
@@ -53,6 +63,11 @@ export interface WorldState {
   triggers: Record<Slot, Trigger>;
   /** Time scale of this step, for effects drawn outside the simulation. */
   timeScale: number;
+  convoy: ConvoyShip[];
+  /** null in the test scene. */
+  mission: MissionState | null;
+  /** null in the test scene. */
+  score: ScoreState | null;
 }
 
 export interface Spawn {
@@ -68,18 +83,29 @@ export interface SimulationOptions {
   /** Test scene: seconds until the spawns return after all are destroyed. */
   respawnSec?: number;
   seed?: number;
+  /** A campaign sortie: waves, objective and arena come from the mission. */
+  mission?: MissionData;
+  /** Fixed for the whole sortie; missions only. */
+  difficulty?: Difficulty;
 }
 
 export interface Simulation {
   world: WorldState;
+  /** Does nothing once the mission has ended. */
   step(input: InputSnapshot): void;
+  /** Ends the mission at once (development builds and tests). */
+  finish(success: boolean): void;
+  /** For tests that need to damage enemies without aiming. */
+  enemies: EnemyPort;
+  /** The path enemy attacks take to the caster; exposed for tests. */
+  damage: DamagePort;
 }
 
 export function createSimulation(
   registry: Registry,
   selection: Selection,
   bus: EventBus,
-  { magic: magicOverride, spawns = [], respawnSec, seed = RANDOM_SEED }: SimulationOptions = {},
+  { magic: magicOverride, spawns = [], respawnSec, seed = RANDOM_SEED, mission: missionData, difficulty = 'normal' }: SimulationOptions = {},
 ): Simulation {
   const { tuning } = registry;
   const { loadout } = selection;
@@ -88,6 +114,20 @@ export function createSimulation(
   const main = registry.weapon(loadout.mainWeaponId);
   const secondary = loadout.secondaryWeaponId ? registry.weapon(loadout.secondaryWeaponId) : null;
   const derived = deriveLoadout(registry, selection);
+  let boosted: typeof derived | null = null;
+  const boostedDerived = (bonus: number) =>
+    (boosted ??= deriveLoadout(
+      {
+        ...registry,
+        character: (id: string) => {
+          const c = registry.character(id);
+          return { ...c, strengthOffset: Math.min(1, c.strengthOffset + bonus) };
+        },
+        striker: (id: string) => registry.striker(id),
+        weapon: (id: string) => registry.weapon(id),
+      },
+      selection,
+    ));
   const levels = selection.levels ?? { striker: {}, main: {}, secondary: {} };
   const { ammo } = selection;
 
@@ -110,7 +150,7 @@ export function createSimulation(
     kind: 'witch',
     faction: 'ally',
     defId: character.id,
-    position: { ...SPAWN_POSITION },
+    position: missionData ? v3(...missionData.playerSpawnM) : { ...SPAWN_POSITION },
     orientation: quatIdentity(),
     velocity: v3(),
     hp: character.hpMax,
@@ -129,7 +169,14 @@ export function createSimulation(
     recoilPitchDeg: 0,
     recoilYawDeg: 0,
     lockTargetId: null,
+    chillSec: 0,
+    chillMul: 1,
     lunge: null,
+    evadeRewarded: false,
+    ultimate:
+      selection.ultimate && secondary?.ultimate
+        ? { usesLeft: secondary.ultimate.usesPerSortie, chargeSec: 0, cooldownSec: 0 }
+        : null,
     weapons: {
       main: createWeaponState(setups.main!, loadout.dualWield, ammo?.main),
       secondary: setups.secondary ? createWeaponState(setups.secondary, false, ammo?.secondary ?? 'ball') : null,
@@ -144,7 +191,10 @@ export function createSimulation(
     player,
     look: { orientation: quatIdentity(), idleSec: 0 },
     previous: { position: player.position, orientation: player.orientation, look: quatIdentity() },
-    targets: spawns.length > 0 ? [] : createTargets(),
+    targets: missionData || spawns.length > 0 ? [] : createTargets(),
+    convoy: missionData ? createConvoy(missionData) : [],
+    mission: null,
+    score: missionData ? createScoreState() : null,
     projectiles: createProjectilePool(),
     enemies: [],
     bolts: createBoltPool(),
@@ -160,10 +210,29 @@ export function createSimulation(
     apMul: () => abilities?.modifiers.apMul() ?? 1,
     worldTimeScale: () => abilities?.modifiers.worldTimeScale() ?? 1,
     weaponTimeScale: () => abilities?.modifiers.weaponTimeScale() ?? 1,
+    fireRateMul: () => abilities?.modifiers.fireRateMul() ?? 1,
+    strengthBonus: () => abilities?.modifiers.strengthBonus() ?? 0,
+    speedMul: () => abilities?.modifiers.speedMul() ?? 1,
+    accelMul: () => abilities?.modifiers.accelMul() ?? 1,
+    damageTakenMul: () => abilities?.modifiers.damageTakenMul() ?? 1,
   };
   const ownMagic = createMagic(player, character, tuning, bus, modifiers);
   const magic = magicOverride ?? ownMagic;
-  const damage = createDamagePort(player, magic, tuning, bus);
+  const score = world.score ? createScore(world.score, tuning, bus) : undefined;
+  const level = tuning.difficulty[missionData ? difficulty : 'normal'];
+  const rawDamage = createDamagePort(player, magic, tuning, bus, world.convoy, character.shieldCoverM, score);
+  const damage: DamagePort = {
+    ...rawDamage,
+    slow(targetId, thrustMul, sec) {
+      // A fully dodged attack leaves no after-effect either.
+      if (targetId !== player.actorId || modifiers.damageTakenMul() > 0) rawDamage.slow(targetId, thrustMul, sec);
+    },
+    applyToActor(targetId, amount, source) {
+      // Foresight dodges attacks aimed at the caster; the sea cannot be foreseen away.
+      const mul = targetId === player.actorId && source.sourceId !== 'sea' ? modifiers.damageTakenMul() : 1;
+      if (mul > 0) rawDamage.applyToActor(targetId, amount * mul, source);
+    },
+  };
   const enemyContext: EnemyContext = {
     tuning,
     bus,
@@ -172,9 +241,15 @@ export function createSimulation(
     attackData: registry.enemyAttack,
     list: world.enemies,
     bolts: world.bolts,
-    hpMul: 1,
-    damageMul: 1,
+    hpMul: (missionData?.enemyHpMul ?? 1) * level.hpMul,
+    damageMul: (missionData?.enemyDamageMul ?? 1) * level.damageMul,
+    shipDamageMul: missionData?.enemyDamageMul ?? 1,
+    telegraphMul: level.telegraphMul,
+    attackTokens: tuning.ai.attackTokenCount + level.attackTokens - tuning.difficulty.normal.attackTokens,
+    score,
     ids: { actor: 0, attack: 0 },
+    convoy: world.convoy,
+    destroyed: [],
   };
   const enemyPort = createEnemyPort(enemyContext);
   const spawnAll = () => {
@@ -185,7 +260,7 @@ export function createSimulation(
   spawnAll();
   let respawnTimer = 0;
 
-  abilities = createAbilities({ character, mainWeapon: main, magic, damage, enemies: enemyPort, bus });
+  abilities = createAbilities({ character, mainWeapon: main, magic, damage, enemies: enemyPort, bus, tuning });
 
   const combat: CombatContext = {
     enemies: enemyPort,
@@ -203,12 +278,37 @@ export function createSimulation(
     strengthOffset: character.strengthOffset,
   };
   const boostMpPerSec = striker.boostMpPerSec * upgradeMods(registry.upgrades, levels.striker, 'striker').mul('boostMpPerSec');
-  const flight = { tuning, magic, damage, bus, boostMpPerSec, arenaRadiusM: ARENA_RADIUS_M };
+  const flight = { speedMul: modifiers.speedMul, accelMul: modifiers.accelMul, tuning, magic, damage, bus, boostMpPerSec, arenaRadiusM: missionData?.arenaRadiusM ?? ARENA_RADIUS_M };
+  let mission: Mission | null = null;
+  if (missionData) {
+    mission = createMission({
+      mission: missionData,
+      tuning,
+      bus,
+      enemies: enemyPort,
+      damage,
+      convoy: world.convoy,
+      rewardsOf: (id) => registry.enemy(id).rewards,
+      ammoCost: () => ammoCost(player, setups),
+      score: { state: world.score!, player },
+      difficulty,
+    });
+    world.mission = mission.state;
+    // The only event that changes the simulation (01 §1.6); it takes effect on the next step.
+    bus.on('mission:resupplied', () => resupply(player, setups));
+  }
   const dt = 1 / tuning.sim.fixedHz;
 
   return {
     world,
+    enemies: enemyPort,
+    damage,
+    finish(success) {
+      mission?.finish(success);
+      bus.flush();
+    },
     step(input) {
+      if (mission?.state.result) return;
       world.previous = { position: player.position, orientation: player.orientation, look: world.look.orientation };
       world.tick += 1;
       world.simTime = world.tick * dt;
@@ -224,18 +324,26 @@ export function createSimulation(
       world.timeScale = modifiers.worldTimeScale();
       const worldDt = dt * world.timeScale;
       const weaponDt = dt * modifiers.weaponTimeScale();
+      mission?.stepSpawns(worldDt);
       stepEnemyAi(enemyContext, player, worldDt);
+      // Strength magic (02 §2.8) changes recoil, weight penalty and handling while it runs.
+      const strengthBonus = modifiers.strengthBonus();
+      player.derived = strengthBonus > 0 ? boostedDerived(strengthBonus) : derived;
+      combat.strengthOffset = Math.min(1, character.strengthOffset + strengthBonus);
       beginEvade(player, world.look.orientation, acting, flight, worldDt);
       abilities!.update(player, acting, dt);
       if (!magicOverride) ownMagic.update(acting, dt);
       stepFlight(player, world.look.orientation, acting, flight, dt, worldDt);
       stepLock(player, world.look.orientation, acting, enemyPort, tuning);
       stepWeapons(player, world.look.orientation, acting, combat, weaponDt);
-      if (secondary?.melee) stepMelee(player, acting, { tuning, bus, magic, enemies: enemyPort, weapon: secondary }, weaponDt);
+      const charging = !!secondary?.ultimate && stepUltimate(player, world.look.orientation, acting, { bus, enemies: enemyPort, weapon: secondary }, weaponDt);
+      if (secondary?.melee && !charging) stepMelee(player, acting, { tuning, bus, magic, enemies: enemyPort, weapon: secondary }, weaponDt);
       stepProjectiles(world.projectiles, world.targets, tuning, bus, player.actorId, world.simTime, worldDt, enemyPort);
       resolveEnemyHits(enemyContext, player, damage, character.shieldHalfAngleDeg, worldDt);
       updateEnemyParts(enemyContext, worldDt);
       abilities!.sync(player);
+      score?.step(worldDt);
+      mission?.stepObjective(player, worldDt);
       for (let i = world.enemies.length - 1; i >= 0; i--) if (!world.enemies[i]!.alive) world.enemies.splice(i, 1);
       if (respawnSec !== undefined && spawns.length > 0 && world.enemies.length === 0) {
         respawnTimer += worldDt;
@@ -244,6 +352,8 @@ export function createSimulation(
           spawnAll();
         }
       }
+      // Outside a mission nobody collects the kill list.
+      if (!mission) enemyContext.destroyed.length = 0;
       bus.flush();
     },
   };

@@ -68,7 +68,8 @@
               "swarm",
               "strafe_pass",
               "bomber_run",
-              "fortress"
+              "fortress",
+              "bomb_run"
             ]
           },
           "speedMps": {
@@ -395,6 +396,114 @@
           "visualId": {
             "type": "string",
             "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          },
+          "phases": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "coreStage",
+                "coreHpBelow",
+                "staggerSec",
+                "restoreShell",
+                "attackCooldownMul",
+                "turnRateMul",
+                "plateRegenDelayMul",
+                "summon"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12
+                },
+                "coreStage": {
+                  "type": "integer",
+                  "enum": [
+                    0,
+                    1
+                  ]
+                },
+                "coreHpBelow": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "staggerSec": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 8
+                },
+                "restoreShell": {
+                  "type": "boolean"
+                },
+                "attackCooldownMul": {
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 3
+                },
+                "turnRateMul": {
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 3
+                },
+                "plateRegenDelayMul": {
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 3
+                },
+                "summon": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "enemyId",
+                        "count",
+                        "formation",
+                        "spacingM"
+                      ],
+                      "properties": {
+                        "enemyId": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 8
+                        },
+                        "formation": {
+                          "type": "string",
+                          "enum": [
+                            "single",
+                            "line",
+                            "vee",
+                            "sphere"
+                          ]
+                        },
+                        "spacingM": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 300
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
           }
         }
       }

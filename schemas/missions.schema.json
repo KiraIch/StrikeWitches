@@ -1,0 +1,554 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sw/missions.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "items"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "displayName",
+          "briefing",
+          "order",
+          "prerequisiteMissionId",
+          "environment",
+          "arenaRadiusM",
+          "playerSpawnM",
+          "timeLimitSec",
+          "enemyHpMul",
+          "enemyDamageMul",
+          "objective",
+          "convoy",
+          "resupplyZone",
+          "miasmaZones",
+          "waves",
+          "clearReward",
+          "rankTimeSec",
+          "bgmId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99,
+            "default": 1
+          },
+          "prerequisiteMissionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "environment": {
+            "type": "string",
+            "enum": [
+              "channel_day",
+              "channel_overcast",
+              "sea_dusk",
+              "storm_front",
+              "night_clear"
+            ]
+          },
+          "arenaRadiusM": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 6000,
+            "default": 3000,
+            "description": "m"
+          },
+          "playerSpawnM": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -5000,
+              "maximum": 5000
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "timeLimitSec": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 1800,
+            "default": 600,
+            "description": "s"
+          },
+          "enemyHpMul": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 3,
+            "default": 1,
+            "description": "同乘 plate.hp 與 core.hp"
+          },
+          "enemyDamageMul": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 3,
+            "default": 1
+          },
+          "objective": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "targetEnemyId"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "destroy_all",
+                  "protect_convoy",
+                  "destroy_core",
+                  "survive"
+                ]
+              },
+              "targetEnemyId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null
+              },
+              "surviveSec": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 900
+              }
+            }
+          },
+          "convoy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "count",
+                  "hpEach",
+                  "minSurvivors",
+                  "centerM",
+                  "spacingM",
+                  "speedMps",
+                  "visualId"
+                ],
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "default": 3
+                  },
+                  "hpEach": {
+                    "type": "number",
+                    "minimum": 100,
+                    "maximum": 20000,
+                    "default": 1500
+                  },
+                  "minSurvivors": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "default": 1
+                  },
+                  "centerM": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -5000,
+                      "maximum": 5000
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "spacingM": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 500,
+                    "default": 120
+                  },
+                  "speedMps": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 30,
+                    "default": 6
+                  },
+                  "visualId": {
+                    "type": "string",
+                    "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+                  }
+                }
+              }
+            ]
+          },
+          "resupplyZone": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "centerM",
+              "radiusM",
+              "dwellSec",
+              "uses"
+            ],
+            "properties": {
+              "centerM": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -5000,
+                  "maximum": 5000
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "radiusM": {
+                "type": "number",
+                "minimum": 20,
+                "maximum": 500,
+                "default": 120
+              },
+              "dwellSec": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 30,
+                "default": 6
+              },
+              "uses": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9,
+                "default": 2
+              }
+            }
+          },
+          "miasmaZones": {
+            "type": "array",
+            "maxItems": 8,
+            "description": "瘴氣汙染區（Phase 5）；防護方式未查證，傷害可由護盾抵擋 [設計假設]",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "centerM",
+                "radiusM",
+                "damagePerSec"
+              ],
+              "properties": {
+                "centerM": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": -5000,
+                    "maximum": 5000
+                  },
+                  "minItems": 3,
+                  "maxItems": 3
+                },
+                "radiusM": {
+                  "type": "number",
+                  "minimum": 50,
+                  "maximum": 2000,
+                  "default": 300
+                },
+                "damagePerSec": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 50,
+                  "default": 3
+                }
+              }
+            }
+          },
+          "waves": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "trigger",
+                "delaySec",
+                "spawns"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                },
+                "trigger": {
+                  "type": "string",
+                  "enum": [
+                    "mission_start",
+                    "previous_wave_cleared",
+                    "elapsed"
+                  ]
+                },
+                "delaySec": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 600,
+                  "default": 3,
+                  "description": "s；elapsed 時為任務時間"
+                },
+                "spawns": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "enemyId",
+                      "count",
+                      "formation",
+                      "centerM",
+                      "spacingM"
+                    ],
+                    "properties": {
+                      "enemyId": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 40,
+                        "default": 1
+                      },
+                      "formation": {
+                        "type": "string",
+                        "enum": [
+                          "single",
+                          "line",
+                          "vee",
+                          "sphere"
+                        ],
+                        "default": "single"
+                      },
+                      "centerM": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -5000,
+                          "maximum": 5000
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "spacingM": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 300,
+                        "default": 40,
+                        "description": "m"
+                      }
+                    }
+                  },
+                  "minItems": 1,
+                  "maxItems": 8
+                },
+                "remainingAtMost": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20,
+                  "default": 0
+                },
+                "callout": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 30
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 12
+          },
+          "clearReward": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "supplyPoints",
+              "coreSalvage"
+            ],
+            "properties": {
+              "supplyPoints": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99999,
+                "default": 0
+              },
+              "coreSalvage": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999,
+                "default": 0
+              }
+            }
+          },
+          "rankTimeSec": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "s",
+              "a",
+              "b"
+            ],
+            "properties": {
+              "s": {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 1800,
+                "default": 240
+              },
+              "a": {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 1800,
+                "default": 360
+              },
+              "b": {
+                "type": "integer",
+                "minimum": 30,
+                "maximum": 1800,
+                "default": 480
+              }
+            }
+          },
+          "bgmId": {
+            "type": "string",
+            "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          },
+          "briefing": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "任務簡報文字（自行原創） [設計假設]"
+          },
+          "chainPar": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 8
+          },
+          "bonusObjectives": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "value"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "time_under",
+                    "hp_above",
+                    "chain_at_least",
+                    "convoy_intact",
+                    "perfect_evades"
+                  ]
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 1800
+                }
+              }
+            }
+          },
+          "tutorial": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text",
+                "touchText",
+                "padText",
+                "trigger",
+                "completeOn",
+                "timeoutSec"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{1,47}$"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 28
+                },
+                "touchText": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 28
+                },
+                "padText": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 28
+                },
+                "trigger": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "previous_done",
+                    "core_enemy",
+                    "core_exposed",
+                    "low_ammo"
+                  ]
+                },
+                "completeOn": {
+                  "type": "string",
+                  "enum": [
+                    "moved",
+                    "fired_hit",
+                    "locked",
+                    "evaded",
+                    "shield_blocked",
+                    "plate_broken",
+                    "core_hit",
+                    "resupplied"
+                  ]
+                },
+                "timeoutSec": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 120
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

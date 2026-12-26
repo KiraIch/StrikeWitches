@@ -224,7 +224,7 @@
 |---|---|
 | `ActorState` | `actorId, kind("witch"｜"enemy"｜"convoy"), faction("ally"｜"neuroi"), defId, position, orientation, velocity, hp, hpMax` |
 | `WitchState` | `ActorState ＋ flightState, flightTimer, evadeCooldown, mp, regenDelay, exhausted, shieldState("DOWN"｜"DEPLOYING"｜"UP"), shieldTimer, shieldLock, abilityActiveTimer, abilityCooldown, recoilPitchDeg, recoilYawDeg, lockTargetId, lunge, weapons.main, weapons.secondary, derived: DerivedStats` |
-| `WeaponState` | `weaponId, ammoType, hands: [{ rounds, heat, overheated, fireCooldown }], reserveMags, reloadTimer, swingTimer, magsLoadedByAmmo, loaded("ball"｜"api")` |
+| `WeaponState` | `weaponId, ammoType, hands: [{ rounds, heat, overheated, fireCooldown, magCost }], reserveMags, reloadTimer, swingTimer, spentMagCost, loaded("ball"｜"api")` |
 | `EnemyState` | `ActorState ＋ aiState, aiTimer, plates: [{ plateId, state, hp, timer }], core: { state, hp, lowestHp, sinceHitSec, markedUntil }｜null, attack: { instanceId, attackId, phase, timer, axis, targetId }｜null, attackCooldowns` |
 | `InputSnapshot` | `move{x,y,z}, lookDelta{x,y}, boost, brake, evadePressed, firePrimary, fireSecondary, aim, shield, abilityPressed, reloadPressed, lockPressed, ammoSelect: "ball"｜"api"｜"magic"｜null, ammoCycle: -1｜0｜1（手把十字左右、觸控彈種鈕）, pausePressed` |
 
@@ -321,6 +321,8 @@
   }
 }
 ```
+
+`[設計假設]` 替換實作：`src/assets/library.ts` 支援 `glb`、`png`、`webp`（視覺）與 `ogg`、`mp3`（聲音）；`ktx2` 尚未支援，視同載入失敗。開發模式的監看由 `vite.config.ts` 的插件送出 `sw:assets` 事件完成。
 
 ### 必備素材清單
 
@@ -514,6 +516,8 @@
 }
 ```
 
+`issuedDefaultLoadout` 角色的預設配裝不計入 `unlocked`（見 `03` §3.2）。舊存檔載入時會自動取得新角色與其配裝，不需遷移，`saveVersion` 不變。下方範例為三人版本的內容；現行新存檔的 `characterIds`、`loadouts` 含全部 11 人。
+
 ### 新存檔初始值
 
 初始解鎖規則：`availability = "mvp"` 的角色，以及 `unlockCost` 兩項皆 0 且無前置條件的機型與武器。目前資料產生的新存檔必須等於下列內容（`updatedAt` 除外）：
@@ -594,7 +598,22 @@
 5. `saveVersion` 低於目前版本時，逐版執行純函式遷移；高於目前版本時拒絕載入並保留原檔。
 6. 語意修復：移除資料檔中不存在的 ID；改裝等級限制在該改裝的 `maxLevel` 內；配裝不合法時改用角色的 `defaultLoadout`，若其中裝備尚未解鎖則一併解鎖。每次修復都要記錄。
 7. 近戰武器沒有 `upgradeLevels.weapons` 項目。新解鎖的機型或槍械立即建立全為 0 的等級紀錄。
-8. `[設計假設]` `missions.json` 建立前（Phase 5 以前），新存檔只為機型 `requiresMissionId` 引用的任務建立紀錄（目前為 `mission_03`）；修復時不移除其他任務紀錄。上方範例的三筆任務自 Phase 5 起適用。
+8. `[設計假設]` 新存檔為 `missions.json` 的每個任務建立紀錄。Phase 4 的舊存檔只有部分紀錄，讀取時靜默補上缺少的任務（不列為修復訊息），既有紀錄與不在資料中的紀錄都保留；`saveVersion` 維持 1。
 9. `[設計假設]` 僅推重比不足（`E_TWR_TOO_LOW`）的配裝可以保存，修復時不改回預設。
 10. `[設計假設]` 任一份的 `saveVersion` 較新、儲存空間不可用，或損毀原文無法移到 `sw.save.corrupt` 時，本次以記憶體資料遊玩且不寫入。多份損毀原文以換行串接保存。
-11. `[設計假設]` 設定中的 `invertY` 作用於所有裝置的垂直視角；`holdToShield = false` 時鍵鼠與手把的護盾鍵改為切換。音量、畫質與降低閃光在 Phase 5 前只保存、不顯示。
+11. `[設計假設]` 設定中的 `invertY` 作用於所有裝置的垂直視角；`holdToShield = false` 時鍵鼠與手把的護盾鍵改為切換。音量、畫質與降低閃光自 Phase 5 起在整備庫「設定」分頁調整 `[設計假設]`：畫質決定抗鋸齒、雲點數與粒子上限（800／2000／5000），觸控裝置的「高」以「中」執行。
+
+## 增補：任務解鎖與存檔 `[設計假設]`
+
+- `unlocked.characterIds` 由通關紀錄推導：`availability: mvp` 且 `requiresMissionId` 為空，或該任務 `clearCount > 0`（`src/hangar/roster.ts`）。存檔版本維持 1。
+- 修復（1.8 規則 6）：移除未達條件的角色（回報一次），補上已達條件者（不回報）。未加入角色既有的配裝與改裝紀錄原樣保留。目前角色未解鎖時改用第一位可選角色。
+- 結算時 `Hangar.settle` 回傳本次新加入的角色 id，結算畫面列出名稱。
+- 事件新增 `ultimate:charging { actorId }`、`ultimate:released { actorId, weaponId, origin, direction, rangeM, arcDeg }`。
+- `src/combat/ultimate.ts` 只經 `EnemyPort.sweep` 傷害敵人；`Selection.ultimate` 表示本次出擊是否開放。
+
+## 增補：批次一遊戲性（09 A1–A8）
+
+- 新檔：`src/core/formation.ts`（`formationPoints`，供 `enemy` 召喚與 `mission` 共用）、`src/mission/score.ts`、`src/app/tutorial.ts`、`src/ui/hud/feedback.ts`、`src/audio/synth.ts`。
+- 計分以 `ScorePort` 同步呼叫（`EnemyContext.score`、`createDamagePort` 的 `score`），不經事件。
+- 事件：`enemy:plateHit` 加 `sourceId`、`kind`；`enemy:coreHit` 加 `sourceId`、`hidden`；`enemy:destroyed` 加 `sourceId`、`sizeClass`；`combat:actorDamaged` 加 `toSource`；新增 `enemy:phaseChanged`、`combat:perfectEvade`、`score:chainChanged`。
+- `settings.difficulty`、`settings.showTips`：`saveVersion` 不變，讀檔時於 Schema 驗證前補預設值。

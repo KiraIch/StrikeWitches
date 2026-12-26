@@ -1,11 +1,21 @@
 /** Part collision of 04 §4.2: OBB and sphere plates plus the core sphere, in enemy space. */
 import { add, angleBetweenDeg, clamp, conjugate, dot, length, normalize, rotate, scale, sub, v3, type Vec3 } from '../core/math';
 import type { EnemyHit, MeleeHit } from '../core/ports';
-import type { EnemyAttackData, EnemyData, EnemyState, PlateData, PlateState } from '../core/types';
+import type { CoreData, EnemyAttackData, EnemyData, EnemyState, PlateData, PlateState } from '../core/types';
 
 /** Distances closer than this count as equal; the outer layer then comes first. */
 const TIE_M = 0.001;
 const CORE_LAYER = 99;
+const CLOUD_LAYER = 98;
+/** Plate id of the cloud shield around a core. */
+export const CLOUD_ID = '@cloud';
+
+/** The core in charge now: the true core once the first one has fallen (04 §4.0). */
+export const coreDataOf = (data: EnemyData, state: EnemyState): CoreData | null =>
+  state.coreStage === 1 ? data.traits.trueCore : data.core;
+
+/** The cloud reaches one core diameter from the core centre [設計假設]. */
+export const cloudRadius = (core: CoreData): number => core.diameterM;
 
 export const toVec = ([x, y, z]: readonly [number, number, number]): Vec3 => v3(x, y, z);
 
@@ -44,7 +54,9 @@ export function rayBox(origin: Vec3, direction: Vec3, center: Vec3, size: readon
 
 export function boundingRadius(data: EnemyData): number {
   const parts = data.plates.map((p) => length(toVec(p.offsetM)) + length(toVec(p.sizeM)) / 2);
-  if (data.core) parts.push(length(toVec(data.core.offsetM)) + data.core.diameterM / 2);
+  for (const core of [data.core, data.traits.trueCore]) {
+    if (core) parts.push(length(toVec(core.offsetM)) + core.diameterM / 2);
+  }
   return Math.max(...parts);
 }
 
@@ -97,8 +109,26 @@ export function raycastEnemy(
       markMul: 1,
     });
   });
-  if (data.core && state.core) {
-    const distance = raySphereLocal(o, d, toVec(data.core.offsetM), data.core.diameterM / 2);
+  const core = coreDataOf(data, state);
+  if (core && state.core) {
+    const cloud = data.traits.cloudShield;
+    if (cloud && state.cloud && state.cloud.hp > 0) {
+      const at = raySphereLocal(o, d, toVec(core.offsetM), cloudRadius(core));
+      if (at !== null && at <= maxDistance) {
+        hits.push({
+          actorId: state.actorId,
+          part: 'plate',
+          plateId: CLOUD_ID,
+          distance: at,
+          layer: CLOUD_LAYER,
+          armorValue: cloud.armorValue,
+          regenerating: false,
+          coreHidden: false,
+          markMul: 1,
+        });
+      }
+    }
+    const distance = raySphereLocal(o, d, toVec(core.offsetM), core.diameterM / 2);
     if (distance !== null && distance <= maxDistance) {
       hits.push({
         actorId: state.actorId,
@@ -127,9 +157,10 @@ export const isMarked = (state: EnemyState, simTime: number): boolean =>
 
 /** Whether the core is shown: opened shells ('sense' cores stay unseen) or a revealing mark. */
 export function coreVisible(data: EnemyData, state: EnemyState, simTime: number): boolean {
-  if (!data.core || !state.core || state.core.state === 'DESTROYED') return false;
+  const core = coreDataOf(data, state);
+  if (!core || !state.core || state.core.state === 'DESTROYED' || state.disguised) return false;
   if (isMarked(state, simTime) && state.core.markReveals) return true;
-  return data.core.detection !== 'sense' && state.core.state === 'EXPOSED';
+  return core.detection !== 'sense' && state.core.state === 'EXPOSED';
 }
 
 /** Closest point of a plate to `p`, in enemy space. */
@@ -178,7 +209,13 @@ export function meleeHit(
   data.plates.forEach((plate, i) => {
     if (state.plates[i]!.state !== 'BROKEN') points.push({ plateId: plate.id, point: closestOnPlate(o, plate) });
   });
-  if (data.core) points.push({ plateId: '', point: closestOnSphere(o, toVec(data.core.offsetM), data.core.diameterM / 2) });
+  const coreData = coreDataOf(data, state);
+  if (coreData) {
+    points.push({ plateId: '', point: closestOnSphere(o, toVec(coreData.offsetM), coreData.diameterM / 2) });
+    if (state.cloud && state.cloud.hp > 0) {
+      points.push({ plateId: CLOUD_ID, point: closestOnSphere(o, toVec(coreData.offsetM), cloudRadius(coreData)) });
+    }
+  }
 
   let best: MeleeHit | null = null;
   let core: MeleeHit | null = null;
@@ -219,7 +256,8 @@ export function cutBeams(
     const attack = enemy.attack;
     if (!enemy.alive || !attack || attack.phase !== 'ACTIVE') continue;
     const data = attackData(attack.attackId);
-    if (data.kind !== 'beam') continue;
+    // A breath cone is not a beam that a blade can part.
+    if (data.kind !== 'beam' || data.pattern === 'freeze_cone') continue;
     const hit = attack.beams.flatMap((beam, index) => {
       const near = segmentDistance(center, beam.origin, beam.direction, beam.lengthM).distance <= reachM + data.widthM / 2;
       return near && angleBetweenDeg(forward, scale(beam.direction, -1)) <= arcDeg / 2 ? [index] : [];

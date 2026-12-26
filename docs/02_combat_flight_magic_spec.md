@@ -312,11 +312,20 @@ B_mp  = magic.shieldBlockMpPerDamage / S_eff                           DerivedSt
 | `heal_aura` | 持續期間，半徑內的自己與友軍（含船團）每秒回復 `healHpPerSec`；自身 `M_shield = shieldStrengthMul` | 無 |
 | `core_mark` | 標記施放瞬間 `rangeM` 內所有存活且有核心的敵人，效果期間顯示核心位置（包含 HIDDEN）；對被標記者 `k_mark = coreDamageMul` | 範圍內至少一個目標，否則以 `reason: "state"` 拒絕 |
 | `bullet_time` | 見下方時間縮放；散佈乘 `spreadMul`、AP 乘 `apMul` | 主武器 `tags` 含 `requiredWeaponTag` |
-| `strength_burst` | 保留：`σ` 暫時加上 `strengthOffsetBonus`（上限 1），射速乘 `fireRateMul` | 無 |
-| `night_radar` | 保留：顯示 `rangeM` 內敵人，並同時鎖定 `lockCount` 個；忽略雲與夜間能見度 | 無 |
-| `storm_aoe` | 保留：以自身為中心持續傷害、清除光彈，極速乘 `speedMul` | 無 |
+| `strength_burst` | `σ` 暫時加上 `strengthOffsetBonus`（上限 1），射速乘 `fireRateMul` | 無 |
+| `night_radar` | HUD 標出 `rangeM` 內最近的 `lockCount` 個敵人與距離 | 無 |
+| `storm_aoe` | 半徑 `radiusM` 內每 0.25 秒造成 `damagePerSec` 的脈衝傷害、可清除光彈，極速與加速度乘 `speedMul` | 無 |
+| `spatial_grasp` | HUD 標出 `rangeM` 內敵人；`revealHiddenCore` 時顯示隱藏核心（不解除偽裝）；散佈乘 `spreadMul` | 無 |
+| `super_accel` | 極速乘 `speedMul`、加速度乘 `accelMul` | 無 |
+| `photon_strike` | 同 `storm_aoe` 的小半徑高 AP 脈衝傷害，另有護盾強度乘 `shieldStrengthMul`、速度乘 `speedMul` | 無 |
+| `thunder` | 施放瞬間對 `radiusM` 內每個敵人造成一次 `damage`，可清除光彈 | 無 |
+| `foresight` | 敵方攻擊傷害乘 `damageTakenMul`（墜海不受影響）；HUD 標出敵人 `leadSec` 秒後的預測位置 | 無 |
 
-保留類型在 MVP 只有 Schema 與「未實作」註冊項；`availability = "reserved"` 的角色不得進入出擊。`strength_burst` 生效時需以暫時的 `σ` 重算 `DerivedStats`，結束後還原，是 §2.2 的唯一例外。
+偵測類效果不回報、也不解除偽裝中的敵人（`04` §4.0 的核心標記顯形只適用於 `core_mark`）。沒有自訂上限的類型最多回報 `tuning.magic.senseMaxContacts` 個。完全閃避（`damageTakenMul = 0`）時，攻擊附帶的減速也一併略過。
+
+`strength_burst` 生效期間改用以暫時 `σ` 算出的 `DerivedStats`，結束後還原，是 §2.2 的唯一例外。HUD 在偵測類效果生效時顯示目標數與畫面內標記。以上數值與效果形式皆為遊戲設定 `[設計假設]`。
+
+含 `ranged.blastRadiusM` 的彈丸（`rocket_launcher`）命中外殼或可見核心時，對範圍內每個敵人各結算一次傷害。
 
 `core_mark` 不需要視線。治癒每個模擬步套用 `healHpPerSec × dt`，不超過 `hpMax`，且不能復活。
 
@@ -564,3 +573,37 @@ API 適合破甲但過熱較快；魔力凝聚彈對核心最有效，但持續�
 | `economy.rankMulB` | 1.0 | 0.5 | 2 | — | B 評價獎勵倍率 |
 | `economy.rankMulC` | 0.85 | 0.1 | 1 | — | C 評價獎勵倍率 |
 | `economy.failKillRewardMul` | 0.3 | 0 | 1 | — | 任務失敗時擊墜補給倍率 |
+
+## 增補：角色護盾特長 `[設計假設]`
+
+角色欄位 `shieldMpMul`（預設 1）同時乘在護盾維持耗魔與格擋扣魔上；`shieldCoverM`（預設 0）表示展開中的護盾可替此距離內（自身到船中心）的護衛船格擋，僅限護盾面向的來襲方向，扣魔與破盾規則同自身。
+
+| 角色 | shieldMpMul | shieldRadiusM | shieldHalfAngleDeg | shieldCoverM |
+|---|---|---|---|---|
+| miyafuji_yoshika | 0.4 | 6.0（原 4.0） | 110（原 90） | 150 |
+| 其他 | 1 | 不變 | 不變 | 0 |
+
+耗魔 0.4 倍使相同 MP 可格擋 2.5 倍傷害，即更難破盾。本文件前述黃金數值以倍率 1 計算。
+
+## 增補：限次斬擊 `ultimate` `[設計假設]`
+
+近戰武器可帶 `ultimate`。烈風丸的「真烈風斬」：
+
+| 欄位 | 值 |
+|---|---|
+| requiresMissionId | mission_03 |
+| usesPerSortie | 2 |
+| chargeSec | 0.8 |
+| damage / ap / coreMul | 2500 / 400 / 3 |
+| rangeM / arcDeg | 200 / 60（全角） |
+| 兩次之間 | 1.5 s |
+
+- 沿鏡頭視線的圓錐；敵人以包圍球判定。對範圍內每個敵人的雲盾與所有外殼板造成傷害（板件套用裝甲效率）；核心只有在斬擊前已露出時才受傷（damage × coreMul × 標記倍率）。不影響護衛船與光彈。
+- 只能在 CRUISE / BRAKE / BOOST 起手；蓄力中暫停一般揮擊；蓄力完成時若在閃避中則延後釋放。魔力枯竭或被擊墜會中斷且不扣次數。不耗 MP，也不耗任何遊戲外資源。
+- 操作：鍵盤 `G`、手把 Back/Select（按鈕 8）、觸控「真斬」鈕（僅開放時顯示；右下安全角往左 358、往上 108，半徑 26 CSS px）。
+- 顯示：蓄力時收縮旋轉的六角環，釋放時沿圓錐依序出現 6 道六角門（原創幾何）；`reduceFlashes` 時降低不透明度。HUD 顯示剩餘次數與蓄力秒數。
+
+## 增補：完美閃避與難度 `[設計假設]`
+
+- EVADE 無敵期間擋掉敵方攻擊：MP +12（不超過上限、不解除枯竭）、本次閃避後的冷卻少 0.4 s、連擊 +1；每次 EVADE 一次，海面與瘴氣不算。
+- `tuning.difficulty` 四級數值見 `09` A7；只乘敵人 HP、對玩家傷害、預警（下限 0.35 s）、權杖與成功時補給。

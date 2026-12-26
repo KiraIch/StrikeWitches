@@ -7,11 +7,7 @@
       "placeholder": {
         "primitive": "capsule",
         "color": "#e8e8f0",
-        "sizeM": [
-          0.5,
-          1.6,
-          0.5
-        ]
+        "sizeM": [0.5, 1.6, 0.5]
       },
       "source": null
     },
@@ -21,11 +17,7 @@
       "placeholder": {
         "primitive": "capsule",
         "color": "#f4f4f4",
-        "sizeM": [
-          0.5,
-          1.6,
-          0.5
-        ]
+        "sizeM": [0.5, 1.6, 0.5]
       },
       "source": null
     },
@@ -35,11 +27,7 @@
       "placeholder": {
         "primitive": "capsule",
         "color": "#d8c8a8",
-        "sizeM": [
-          0.5,
-          1.6,
-          0.5
-        ]
+        "sizeM": [0.5, 1.6, 0.5]
       },
       "source": null
     },
@@ -49,11 +37,7 @@
       "placeholder": {
         "primitive": "cone",
         "color": "#4a6a4a",
-        "sizeM": [
-          0.3,
-          1,
-          0.3
-        ]
+        "sizeM": [0.3, 1, 0.3]
       },
       "source": null
     },
@@ -63,11 +47,7 @@
       "placeholder": {
         "primitive": "cone",
         "color": "#4a6a4a",
-        "sizeM": [
-          0.3,
-          1,
-          0.3
-        ]
+        "sizeM": [0.3, 1, 0.3]
       },
       "source": null
     },
@@ -77,11 +57,7 @@
       "placeholder": {
         "primitive": "cone",
         "color": "#4a6a4a",
-        "sizeM": [
-          0.3,
-          1,
-          0.3
-        ]
+        "sizeM": [0.3, 1, 0.3]
       },
       "source": null
     },
@@ -91,11 +67,7 @@
       "placeholder": {
         "primitive": "cone",
         "color": "#4a6a4a",
-        "sizeM": [
-          0.3,
-          1,
-          0.3
-        ]
+        "sizeM": [0.3, 1, 0.3]
       },
       "source": null
     },
@@ -105,11 +77,7 @@
       "placeholder": {
         "primitive": "cone",
         "color": "#6a7078",
-        "sizeM": [
-          0.3,
-          1,
-          0.3
-        ]
+        "sizeM": [0.3, 1, 0.3]
       },
       "source": null
     },
@@ -119,11 +87,7 @@
       "placeholder": {
         "primitive": "cone",
         "color": "#6a7078",
-        "sizeM": [
-          0.3,
-          1,
-          0.3
-        ]
+        "sizeM": [0.3, 1, 0.3]
       },
       "source": null
     },
@@ -133,11 +97,7 @@
       "placeholder": {
         "primitive": "cone",
         "color": "#6a7078",
-        "sizeM": [
-          0.3,
-          1,
-          0.3
-        ]
+        "sizeM": [0.3, 1, 0.3]
       },
       "source": null
     },
@@ -147,11 +107,7 @@
       "placeholder": {
         "primitive": "cone",
         "color": "#6a7078",
-        "sizeM": [
-          0.3,
-          1,
-          0.3
-        ]
+        "sizeM": [0.3, 1, 0.3]
       },
       "source": null
     },
@@ -161,11 +117,7 @@
       "placeholder": {
         "primitive": "cone",
         "color": "#7a6a4a",
-        "sizeM": [
-          0.3,
-          1,
-          0.3
-        ]
+        "sizeM": [0.3, 1, 0.3]
       },
       "source": null
     },
@@ -175,11 +127,7 @@
       "placeholder": {
         "primitive": "cone",
         "color": "#7a6a4a",
-        "sizeM": [
-          0.3,
-          1,
-          0.3
-        ]
+        "sizeM": [0.3, 1, 0.3]
       },
       "source": null
     },
@@ -189,11 +137,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#303438",
-        "sizeM": [
-          0.12,
-          0.16,
-          1.4
-        ]
+        "sizeM": [0.12, 0.16, 1.4]
       },
       "source": null
     },
@@ -203,11 +147,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#303438",
-        "sizeM": [
-          0.1,
-          0.15,
-          1.2
-        ]
+        "sizeM": [0.1, 0.15, 1.2]
       },
       "source": null
     },
@@ -217,11 +157,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#303438",
-        "sizeM": [
-          0.16,
-          0.2,
-          1.8
-        ]
+        "sizeM": [0.16, 0.2, 1.8]
       },
       "source": null
     },
@@ -231,11 +167,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#303438",
-        "sizeM": [
-          0.08,
-          0.14,
-          1.6
-        ]
+        "sizeM": [0.08, 0.14, 1.6]
       },
       "source": null
     },
@@ -245,11 +177,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#303438",
-        "sizeM": [
-          0.12,
-          0.2,
-          2.2
-        ]
+        "sizeM": [0.12, 0.2, 2.2]
       },
       "source": null
     },
@@ -259,11 +187,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#c8d0e0",
-        "sizeM": [
-          0.04,
-          0.04,
-          0.9
-        ]
+        "sizeM": [0.04, 0.04, 0.9]
       },
       "source": null
     },
@@ -273,11 +197,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#c8d0e0",
-        "sizeM": [
-          0.04,
-          0.04,
-          1
-        ]
+        "sizeM": [0.04, 0.04, 1]
       },
       "source": null
     },
@@ -287,11 +207,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#2b2650",
-        "sizeM": [
-          4,
-          1.5,
-          4
-        ]
+        "sizeM": [4, 1.5, 4]
       },
       "source": null
     },
@@ -301,11 +217,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#2b2650",
-        "sizeM": [
-          14,
-          4,
-          10
-        ]
+        "sizeM": [14, 4, 10]
       },
       "source": null
     },
@@ -315,11 +227,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#2b2650",
-        "sizeM": [
-          60,
-          12,
-          24
-        ]
+        "sizeM": [60, 12, 24]
       },
       "source": null
     },
@@ -329,11 +237,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#2b2650",
-        "sizeM": [
-          80,
-          80,
-          80
-        ]
+        "sizeM": [80, 80, 80]
       },
       "source": null
     },
@@ -343,11 +247,7 @@
       "placeholder": {
         "primitive": "box",
         "color": "#5a6470",
-        "sizeM": [
-          12,
-          10,
-          80
-        ]
+        "sizeM": [12, 10, 80]
       },
       "source": null
     },
@@ -357,11 +257,7 @@
       "placeholder": {
         "primitive": "line",
         "color": "#ff2a2a",
-        "sizeM": [
-          1,
-          1,
-          1
-        ]
+        "sizeM": [1, 1, 1]
       },
       "source": null
     },
@@ -371,11 +267,7 @@
       "placeholder": {
         "primitive": "sphere",
         "color": "#ff4a3a",
-        "sizeM": [
-          1,
-          1,
-          1
-        ]
+        "sizeM": [1, 1, 1]
       },
       "source": null
     },
@@ -385,11 +277,7 @@
       "placeholder": {
         "primitive": "hex_ring",
         "color": "#7ad0ff",
-        "sizeM": [
-          5,
-          5,
-          0.1
-        ]
+        "sizeM": [5, 5, 0.1]
       },
       "source": null
     },
@@ -399,11 +287,7 @@
       "placeholder": {
         "primitive": "hex_ring",
         "color": "#9ad8ff",
-        "sizeM": [
-          4,
-          4,
-          0.1
-        ]
+        "sizeM": [4, 4, 0.1]
       },
       "source": null
     },
@@ -413,11 +297,7 @@
       "placeholder": {
         "primitive": "icosahedron",
         "color": "#ff3040",
-        "sizeM": [
-          1,
-          1,
-          1
-        ]
+        "sizeM": [1, 1, 1]
       },
       "source": null
     },
@@ -427,11 +307,7 @@
       "placeholder": {
         "primitive": "points",
         "color": "#ffffff",
-        "sizeM": [
-          1,
-          1,
-          1
-        ]
+        "sizeM": [1, 1, 1]
       },
       "source": null
     },
@@ -441,11 +317,7 @@
       "placeholder": {
         "primitive": "points",
         "color": "#ffe0a0",
-        "sizeM": [
-          0.4,
-          0.4,
-          0.4
-        ]
+        "sizeM": [0.4, 0.4, 0.4]
       },
       "source": null
     },
@@ -455,11 +327,7 @@
       "placeholder": {
         "primitive": "points",
         "color": "#a0e0ff",
-        "sizeM": [
-          0.3,
-          0.3,
-          0.3
-        ]
+        "sizeM": [0.3, 0.3, 0.3]
       },
       "source": null
     },
@@ -469,11 +337,7 @@
       "placeholder": {
         "primitive": "plane",
         "color": "#ff3040",
-        "sizeM": [
-          1,
-          1,
-          1
-        ]
+        "sizeM": [1, 1, 1]
       },
       "source": null
     },
@@ -694,6 +558,436 @@
         "primitive": "silence",
         "color": null,
         "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.fw190d6",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#6a6a78",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p51d",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#70787f",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p51h",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#7a828a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.g55_centauro",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#6f7560",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.g55s_strega",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#777d66",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.vg39",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#5f6f86",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.vg39bis",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#667690",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.mig60",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#7a6a5a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.i225",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#847262",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.mg131",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [0.1, 0.15, 1.2]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.mg131",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.mp40",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [0.1, 0.15, 1.2]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.mp40",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.suomi_m31",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [0.1, 0.15, 1.2]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.suomi_m31",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.bar_m1918",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [0.1, 0.15, 1.2]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.bar_m1918",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.m1911a1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [0.1, 0.15, 1.2]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.m1911a1",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.m1919a6",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [0.1, 0.15, 1.2]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.m1919a6",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.bren_mk1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [0.1, 0.15, 1.2]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.bren_mk1",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.fliegerhammer",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [0.08, 0.14, 1.6]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.fliegerhammer",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.rapier",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#c8d0e0",
+        "sizeM": [0.04, 0.04, 0.9]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.rapier",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.minna_wilcke",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#c8b0b0",
+        "sizeM": [0.5, 1.6, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.gertrud_barkhorn",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#b0b8c8",
+        "sizeM": [0.5, 1.6, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.erica_hartmann",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#c8c8b0",
+        "sizeM": [0.5, 1.6, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.charlotte_yeager",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#b0c8b8",
+        "sizeM": [0.5, 1.6, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.francesca_lucchini",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#c8b8a0",
+        "sizeM": [0.5, 1.6, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.perrine_clostermann",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#b8b8d0",
+        "sizeM": [0.5, 1.6, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.sanya_litvyak",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#a8b8b8",
+        "sizeM": [0.5, 1.6, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.eila_juutilainen",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#c0b0c0",
+        "sizeM": [0.5, 1.6, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_runner_s",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [4, 1.5, 4]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_lancer_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [14, 4, 10]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_bulwark_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [14, 4, 10]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_rocket_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [14, 4, 10]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_mimic_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [14, 4, 10]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_frost_l",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [60, 12, 24]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_splitter_l",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [60, 12, 24]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_carrier_xl",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [80, 80, 80]
       },
       "source": null
     }

@@ -56,7 +56,9 @@
               "fan_sweep",
               "grid_cross",
               "burst",
-              "radial"
+              "radial",
+              "rocket_salvo",
+              "freeze_cone"
             ]
           },
           "telegraphSec": {
@@ -157,6 +159,27 @@
           "sfxId": {
             "type": "string",
             "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          },
+          "homingDegPerSec": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 180,
+            "default": 30,
+            "description": "deg/s，rocket_salvo 飛行中追蹤 [設計假設]"
+          },
+          "thrustMul": {
+            "type": "number",
+            "minimum": 0.3,
+            "maximum": 1,
+            "default": 0.6,
+            "description": "freeze_cone 命中後的推力倍率 [設計假設]"
+          },
+          "slowSec": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 10,
+            "default": 2,
+            "description": "s，freeze_cone 減推力持續時間 [設計假設]"
           }
         },
         "allOf": [
@@ -174,7 +197,8 @@
                   "enum": [
                     "single_track",
                     "fan_sweep",
-                    "grid_cross"
+                    "grid_cross",
+                    "freeze_cone"
                   ]
                 },
                 "speedMps": {
@@ -190,7 +214,8 @@
                 "pattern": {
                   "enum": [
                     "burst",
-                    "radial"
+                    "radial",
+                    "rocket_salvo"
                   ]
                 },
                 "speedMps": {
@@ -200,6 +225,35 @@
                   "const": 0
                 }
               }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "pattern": {
+                  "const": "rocket_salvo"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "homingDegPerSec"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "pattern": {
+                  "const": "freeze_cone"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "thrustMul",
+                "slowSec"
+              ]
             }
           }
         ]

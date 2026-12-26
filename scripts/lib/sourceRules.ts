@@ -77,9 +77,9 @@ function itemIds(file: unknown): string[] {
   return items.flatMap((i: { id?: unknown } | null) => (typeof i?.id === 'string' ? [i.id] : []));
 }
 
-/** ammo_types ids are excluded by the rule itself; missions do not exist yet. */
+/** ammo_types ids are excluded by the rule itself; every other data id is checked. */
 export function checkHardcodedIds(sources: Sources, raw: RawData): Issue[] {
-  const ids = (['characters', 'strikers', 'weapons', 'upgrades', 'enemies', 'enemy_attacks'] as const).flatMap((name) =>
+  const ids = (['characters', 'strikers', 'weapons', 'upgrades', 'enemies', 'enemy_attacks', 'missions'] as const).flatMap((name) =>
     // The data may be malformed here; schema errors are reported separately.
     itemIds(raw[name]),
   );

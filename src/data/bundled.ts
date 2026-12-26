@@ -18,8 +18,12 @@ import enemiesData from '../../data/enemies.json';
 import enemiesSchema from '../../schemas/enemies.schema.json';
 import enemy_attacksData from '../../data/enemy_attacks.json';
 import enemy_attacksSchema from '../../schemas/enemy_attacks.schema.json';
+import missionsData from '../../data/missions.json';
+import missionsSchema from '../../schemas/missions.schema.json';
 import assetsData from '../../data/assets.json';
 import assetsSchema from '../../schemas/assets.schema.json';
+import visualsData from '../../data/visuals.json';
+import visualsSchema from '../../schemas/visuals.schema.json';
 import saveSchema from '../../schemas/save.schema.json';
 
 export { saveSchema };
@@ -34,7 +38,9 @@ export const rawData: RawData = {
   upgrades: upgradesData,
   enemies: enemiesData,
   enemy_attacks: enemy_attacksData,
+  missions: missionsData,
   assets: assetsData,
+  visuals: visualsData,
 };
 
 export const schemas: Schemas = {
@@ -47,5 +53,7 @@ export const schemas: Schemas = {
   upgrades: upgradesSchema,
   enemies: enemiesSchema,
   enemy_attacks: enemy_attacksSchema,
+  missions: missionsSchema,
   assets: assetsSchema,
+  visuals: visualsSchema,
 };

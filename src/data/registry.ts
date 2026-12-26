@@ -5,9 +5,11 @@ import type {
   CharacterData,
   EnemyAttackData,
   EnemyData,
+  MissionData,
   StrikerData,
   Tuning,
   UpgradeData,
+  VisualData,
   WeaponData,
 } from '../core/types';
 import { checkForbiddenKeys, crossCheck, type CheckResult, type RequiredAssets } from './crossCheck';
@@ -35,8 +37,12 @@ export interface Registry {
   ammoTypes: readonly AmmoData[];
   upgrades: readonly UpgradeData[];
   assets: readonly AssetData[];
+  visuals: VisualData;
   enemies: readonly EnemyData[];
   enemyAttacks: readonly EnemyAttackData[];
+  /** Sorted by order. */
+  missions: readonly MissionData[];
+  mission(id: string): MissionData;
   enemy(id: string): EnemyData;
   enemyAttack(id: string): EnemyAttackData;
   character(id: string): CharacterData;
@@ -73,6 +79,7 @@ export function createRegistry(raw: RawData): Registry {
   const assets = items<AssetData>('assets');
   const enemies = items<EnemyData>('enemies');
   const enemyAttacks = items<EnemyAttackData>('enemy_attacks');
+  const missions = [...items<MissionData>('missions')].sort((a, b) => a.order - b.order);
   const assetMap = new Map(assets.map((a) => [a.id, a]));
   return {
     tuning: data.tuning as Tuning,
@@ -83,8 +90,11 @@ export function createRegistry(raw: RawData): Registry {
     ammoTypes,
     upgrades: items<UpgradeData>('upgrades'),
     assets,
+    visuals: data.visuals as VisualData,
     enemies,
     enemyAttacks,
+    missions,
+    mission: lookup(missions, 'mission'),
     enemy: lookup(enemies, 'enemy'),
     enemyAttack: lookup(enemyAttacks, 'enemy attack'),
     character: lookup(characters, 'character'),

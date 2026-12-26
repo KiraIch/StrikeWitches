@@ -19,9 +19,9 @@ import {
 } from '../core/math';
 import type { DamagePort } from '../core/ports';
 import { nextRandom } from '../core/rng';
-import type { AttackState, EnemyAttackData, EnemyState, WitchState } from '../core/types';
+import type { AttackState, ConvoyShip, EnemyAttackData, EnemyState, WitchState } from '../core/types';
 import type { EnemyContext } from './enemies';
-import { segmentDistance, worldPoint } from './hitbox';
+import { rayBox, segmentDistance, worldPoint } from './hitbox';
 
 /** Player hurt sphere, 04 §4.4 [設計假設]. */
 export const PLAYER_RADIUS_M = 0.9;
@@ -67,15 +67,25 @@ export function beamDirections(data: EnemyAttackData, attack: AttackState): Vec3
   return [d0];
 }
 
-export function startAttack(ctx: EnemyContext, enemy: EnemyState, attackId: string, offset: Vec3, target: Vec3): void {
+/** Difficulty scales only the warning, never below 0.35 s (09 A7). */
+export const telegraph = (sec: number, mul: number): number => (mul === 1 ? sec : Math.max(0.35, sec * mul));
+
+export function startAttack(
+  ctx: EnemyContext,
+  enemy: EnemyState,
+  attackId: string,
+  offset: Vec3,
+  target: { actorId: string; position: Vec3 },
+): void {
   const data = ctx.attackData(attackId);
-  const axis = normalize(sub(target, worldPoint(enemy, offset)));
+  const axis = normalize(sub(target.position, worldPoint(enemy, offset)));
   enemy.attack = {
     instanceId: ctx.ids.attack++,
     attackId,
     phase: 'TELEGRAPH',
-    timer: data.telegraphSec,
+    timer: telegraph(data.telegraphSec, ctx.telegraphMul ?? 1),
     axis,
+    targetId: target.actorId,
     emitterOffsetM: offset,
     up: frameUp(enemy, axis),
     angleDeg: 0,
@@ -122,6 +132,7 @@ function boltDirection(ctx: EnemyContext, data: EnemyAttackData, attack: AttackS
     const along = data.count <= 1 ? 1 : 1 - (2 * index) / (data.count - 1);
     return around(index * GOLDEN_ANGLE, Math.sqrt(Math.max(0, 1 - along * along)), along);
   }
+  // Rockets leave in the same cone as a burst and steer afterwards.
   const cone = (data.spreadDeg / 2) * DEG;
   const off = cone * Math.sqrt(nextRandom(ctx.rng));
   return around(2 * Math.PI * nextRandom(ctx.rng), Math.sin(off), Math.cos(off));
@@ -139,6 +150,8 @@ function fireBolts(ctx: EnemyContext, enemy: EnemyState, data: EnemyAttackData, 
     bolt.damage = data.damage;
     bolt.radiusM = data.widthM / 2;
     bolt.fadeSec = 0;
+    bolt.homingDegPerSec = data.pattern === 'rocket_salvo' ? data.homingDegPerSec! : 0;
+    bolt.targetId = attack.targetId;
     attack.shotsFired += 1;
   }
 }
@@ -173,7 +186,8 @@ export function advanceAttack(ctx: EnemyContext, enemy: EnemyState, target: Vec3
     if (data.kind === 'bolt') fireBolts(ctx, enemy, data, data.activeSec - attack.timer);
     if (attack.timer <= EPS) {
       announce(ctx, enemy, 'COOLDOWN');
-      enemy.attackCooldowns[attack.attackId] = data.cooldownSec;
+      const phase = ctx.enemyData(enemy.defId).phases?.[enemy.phaseIndex];
+      enemy.attackCooldowns[attack.attackId] = data.cooldownSec * (phase?.attackCooldownMul ?? 1);
       enemy.attack = null;
       return true;
     }
@@ -182,41 +196,96 @@ export function advanceAttack(ctx: EnemyContext, enemy: EnemyState, target: Vec3
   return false;
 }
 
-/** Step 7: beam and bolt hits on the player. Damage goes through the DamagePort only. */
+/** Hull box of a convoy ship (04 §4.4) [設計假設]. */
+export const SHIP_SIZE_M: readonly [number, number, number] = [12, 10, 80];
+
+/** Distance along the ray to a ship widened by the shot radius, or null. */
+const shipHit = (ship: ConvoyShip, origin: Vec3, direction: Vec3, radius: number): number | null => {
+  const [x, y, z] = SHIP_SIZE_M;
+  return rayBox(origin, direction, ship.position, [x + 2 * radius, y + 2 * radius, z + 2 * radius]);
+};
+
+const inCone = (point: Vec3, origin: Vec3, axis: Vec3, rangeM: number, spreadDeg: number): boolean => {
+  const to = sub(point, origin);
+  return length(to) <= rangeM && angleBetweenDeg(axis, to) <= spreadDeg / 2;
+};
+
+/** Step 7: beam and bolt hits on the player and the convoy. Damage goes through the DamagePort only. */
 export function resolveEnemyHits(ctx: EnemyContext, w: WitchState, damage: DamagePort, halfAngleDeg: number, dt: number): void {
   const forward = rotate(w.orientation, FORWARD);
+  const shielded = (toSource: Vec3) => w.shieldState === 'UP' && angleBetweenDeg(forward, toSource) <= halfAngleDeg;
   for (const enemy of ctx.list) {
     const attack = enemy.attack;
     if (!enemy.alive || !attack || attack.phase !== 'ACTIVE') continue;
     const data = ctx.attackData(attack.attackId);
     if (data.kind !== 'beam') continue;
+    const cone = data.pattern === 'freeze_cone';
     let toSource: Vec3 | null = null;
+    /** Ship to the direction back along the beam that reached it. */
+    const hitShips = new Map<ConvoyShip, Vec3>();
+    const hitShip = (ship: ConvoyShip, back: Vec3) => {
+      // As for the player, a beam the shield faces wins over one it does not.
+      if (!hitShips.has(ship) || shielded(back)) hitShips.set(ship, back);
+    };
     const cut = attack.cutSec > EPS;
     if (cut) attack.cutSec -= dt;
     for (const [index, beam] of attack.beams.entries()) {
       const { distance, along } = segmentDistance(w.position, beam.origin, beam.direction, beam.lengthM);
+      let onPlayer = false;
       // A cut beam ends at the player's position and hurts nobody there (02 §2.10).
       if (cut && attack.cutBeams.includes(index)) {
         beam.lengthM = Math.min(beam.lengthM, Math.max(0, along - SHIELD_OFFSET_M));
-        continue;
+      } else if (cone) {
+        onPlayer = inCone(w.position, beam.origin, beam.direction, beam.lengthM, data.spreadDeg);
+        const back = normalize(sub(beam.origin, w.position));
+        if (onPlayer) {
+          toSource = back;
+          // A shield facing the breath keeps the cold off.
+          if (!shielded(back)) damage.slow(w.actorId, data.thrustMul!, data.slowSec!);
+        }
+      } else if (distance <= data.widthM / 2 + PLAYER_RADIUS_M) {
+        onPlayer = true;
+        const back = scale(beam.direction, -1);
+        // Overlapping beams of one attack only count once per step.
+        toSource ??= back;
+        // A raised shield facing the beam ends it on the shield.
+        if (shielded(back)) {
+          beam.lengthM = Math.max(0, along - SHIELD_OFFSET_M);
+          toSource = back;
+        }
       }
-      if (distance > data.widthM / 2 + PLAYER_RADIUS_M) continue;
-      const back = scale(beam.direction, -1);
-      // Overlapping beams of one attack only count once per step.
-      toSource ??= back;
-      // A raised shield facing the beam ends it on the shield.
-      if (w.shieldState === 'UP' && angleBetweenDeg(forward, back) <= halfAngleDeg) {
-        beam.lengthM = Math.max(0, along - SHIELD_OFFSET_M);
-        toSource = back;
+      for (const ship of ctx.convoy) {
+        if (!ship.alive) continue;
+        if (cone) {
+          if (inCone(ship.position, beam.origin, beam.direction, beam.lengthM, data.spreadDeg)) hitShip(ship, normalize(sub(beam.origin, ship.position)));
+          continue;
+        }
+        const at = shipHit(ship, beam.origin, beam.direction, data.widthM / 2);
+        // A beam stopped by a shield or blade reaches nothing further.
+        if (at !== null && at <= beam.lengthM && !(onPlayer && shielded(scale(beam.direction, -1)) && at > along)) {
+          hitShip(ship, scale(beam.direction, -1));
+        }
       }
     }
-    if (toSource) {
-      damage.applyToActor(w.actorId, data.damage * ctx.damageMul * dt, { sourceId: enemy.actorId, toSource });
+    const amount = data.damage * ctx.damageMul * dt;
+    if (toSource) damage.applyToActor(w.actorId, amount, { sourceId: enemy.actorId, toSource });
+    for (const [ship, back] of hitShips) {
+      damage.applyToActor(ship.actorId, data.damage * (ctx.shipDamageMul ?? ctx.damageMul) * dt, { sourceId: enemy.actorId, toSource: back });
     }
   }
 
   for (const bolt of ctx.bolts.items) {
     if (!bolt.active) continue;
+    if (bolt.homingDegPerSec > 0 && bolt.fadeSec === 0) {
+      const ship = ctx.convoy.find((s) => s.actorId === bolt.targetId);
+      // A sunk target ends the homing; the rocket flies on straight and never turns on the player.
+      if (ship && !ship.alive) bolt.homingDegPerSec = 0;
+      else {
+        const to = normalize(sub((ship ?? w).position, bolt.position));
+        const heading = turnTowards(normalize(bolt.velocity), to, bolt.homingDegPerSec * dt);
+        bolt.velocity = scale(heading, length(bolt.velocity));
+      }
+    }
     const step = scale(bolt.velocity, dt);
     const span = length(step);
     if (bolt.fadeSec > 0) {
@@ -226,9 +295,20 @@ export function resolveEnemyHits(ctx: EnemyContext, w: WitchState, damage: Damag
       continue;
     }
     const direction = normalize(step);
+    const source = { sourceId: bolt.ownerId, toSource: scale(direction, -1) };
     const { distance } = segmentDistance(w.position, bolt.position, direction, span);
     if (distance <= bolt.radiusM + PLAYER_RADIUS_M) {
-      damage.applyToActor(w.actorId, bolt.damage * ctx.damageMul, { sourceId: bolt.ownerId, toSource: scale(direction, -1) });
+      damage.applyToActor(w.actorId, bolt.damage * ctx.damageMul, source);
+      ctx.bolts.release(bolt);
+      continue;
+    }
+    const ship = ctx.convoy.find((s) => {
+      if (!s.alive) return false;
+      const at = shipHit(s, bolt.position, direction, bolt.radiusM);
+      return at !== null && at <= span;
+    });
+    if (ship) {
+      damage.applyToActor(ship.actorId, bolt.damage * (ctx.shipDamageMul ?? ctx.damageMul), source);
       ctx.bolts.release(bolt);
       continue;
     }

@@ -524,7 +524,7 @@ HIDDEN 與 EXPOSED 都會再生。上限以歷史最低 HP 計算，因此玩家
 | `fortress` | 維持生成高度，以 `speedMps` 朝場地中心軸前進，到達後停留並緩慢朝向玩家 | 不使用 |
 
 - 移動限制為 `speedMps`、`accelMps2`、`turnRateDegPerSec`。同類之間保持 `ai.separationM`。敵人不會互相碰撞或互相傷害。
-- 目標：船團存活時，每次開始攻擊以 `ai.convoyTargetRatio` 的機率選擇最近的船，否則選玩家。`fortress` 一律選玩家。
+- 目標：船團存活時，每次開始攻擊以 `ai.convoyTargetRatio` 的機率選擇最近的船，否則選玩家。`fortress` 一律選玩家。進行中的攻擊其目標船沉沒時，攻擊軸改指向該船最後位置，追蹤彈停止導引並直飛，不會無預警轉向玩家 `[設計假設]`。
 - 每個敵人同時只進行一次攻擊。可用攻擊需符合：冷卻結束、目標在 `rangeM` 內、`hp/hpMax ≤ enableWhenCoreHpBelow`（以核心計；門檻為 1 時恆成立）。再依 `weight` 加權隨機。
 - 全場同時處於攻擊階段的敵人不超過 `ai.attackTokenCount`。權杖依等待時間最久者優先；`fortress` 不占用權杖。
 - 波次開始後 2 s 內不攻擊。
@@ -640,6 +640,20 @@ TELEGRAPH 起到 ACTIVE 結束，HUD 對螢幕外的攻擊顯示方向箭頭。`
 | `bomb_run` | `enemies.behavior` | 朝目標的轟炸衝線 |
 | `freeze_cone` | `enemy_attacks.pattern` | 錐形凍結吐息；降低推力，不是元素附魔 |
 
+`[設計假設]` Phase 5 的具體定義：
+
+| 項目 | 行為 |
+|---|---|
+| `rocket_salvo` | `kind = "bolt"`；以 `spreadDeg` 錐形射出，之後以 `homingDegPerSec` 轉向當次攻擊的目標 |
+| `freeze_cone` | `kind = "beam"`；目標在攻擊軸 `spreadDeg/2`、`rangeM` 內即命中，傷害為 `damage` HP/s；玩家未以護盾面向來源時，推力（加速度、極速、Boost 速度）乘上 `thrustMul`，持續 `slowSec`；閃避中不受影響；不能被近戰截斷 |
+| `bomb_run` | 以生成高度飛向最近的船（無船團時為玩家）上方，水平距離小於 `ai.breakAwayM` 後沿前向脫離 `ai.repositionSec` |
+| `traits.split` | 核心 HP 比例降到 `triggerCoreHpBelow` 時一次性分裂：本體（帶核心）外殼全部復原並移到隨機一個環上位置，其餘 `count − 1` 個位置生成 `childEnemyId` 誘餌 |
+| `traits.trueCore` | 第一個核心歸零時不擊破：換成真核資料（位置、直徑、HP），外殼全部復原；真核歸零才擊破 |
+| `traits.disguise` | 偽裝中不攻擊、不可鎖定、不顯示狀態；玩家接近到 `revealRangeM` 內、受到任何傷害，或被可顯形的核心標記時解除。`kind = "cloud"` 畫成雲團，其他值畫成楔形體 |
+| `traits.cloudShield` | 以核心為中心、半徑等於核心直徑的球，先於核心承受命中（依 `armorValue`，適用過度貫穿）；歸零後消失，`regenDelaySec` 內未再受擊即全滿復原 |
+
+出貨的三關依本節原資料，沒有配置這些特性與 `miasmaZones`。
+
 ### 命中玩家
 
 - 玩家受擊體為半徑 0.9 m 的球 `[設計假設]`；船隻為 12×10×80 m 的 OBB。
@@ -678,12 +692,13 @@ TELEGRAPH 起到 ACTIVE 結束，HUD 對螢幕外的攻擊顯示方向箭頭。`
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "id", "displayName", "order", "prerequisiteMissionId", "environment", "arenaRadiusM", "playerSpawnM", "timeLimitSec", "enemyHpMul",
+          "id", "displayName", "briefing", "order", "prerequisiteMissionId", "environment", "arenaRadiusM", "playerSpawnM", "timeLimitSec", "enemyHpMul",
           "enemyDamageMul", "objective", "convoy", "resupplyZone", "miasmaZones", "waves", "clearReward", "rankTimeSec", "bgmId"
         ],
         "properties": {
           "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"},
           "displayName": {"type": "string", "minLength": 1, "maxLength": 32},
+          "briefing": {"type": "string", "minLength": 1, "maxLength": 200, "description": "任務簡報文字（自行原創） [設計假設]"},
           "order": {"type": "integer", "minimum": 1, "maximum": 99, "default": 1},
           "prerequisiteMissionId": {"type": ["string", "null"], "default": null},
           "environment": {"type": "string", "enum": ["channel_day", "channel_overcast", "sea_dusk"]},
@@ -814,6 +829,7 @@ TELEGRAPH 起到 ACTIVE 結束，HUD 對螢幕外的攻擊顯示方向箭頭。`
     {
       "id": "mission_01",
       "displayName": "海峽攔截",
+      "briefing": "觀測站回報：低空出現成群稜片，正沿海峽逼近。先肅清子機群，隨後出現的裝甲個體需打穿外殼才能看見核心。彈藥不足時返回後方的補給空域。",
       "order": 1,
       "prerequisiteMissionId": null,
       "environment": "channel_day",
@@ -856,6 +872,7 @@ TELEGRAPH 起到 ACTIVE 結束，HUD 對螢幕外的攻擊顯示方向箭頭。`
     {
       "id": "mission_02",
       "displayName": "船團護衛",
+      "briefing": "三艘運輸船正向北航行。敵群會分出兵力攻擊船隻，至少保住一艘抵達即可完成任務；全部保住才能取得最高評價。",
       "order": 2,
       "prerequisiteMissionId": "mission_01",
       "environment": "channel_overcast",
@@ -901,6 +918,7 @@ TELEGRAPH 起到 ACTIVE 結束，HUD 對螢幕外的攻擊顯示方向箭頭。`
     {
       "id": "mission_03",
       "displayName": "要塞突入",
+      "briefing": "高空偵測到巨大的結晶巢體。摧毀巢體核心即可結束作戰，其餘敵機會隨之撤離。外殼再生很快，請集中攻擊單一方向。",
       "order": 3,
       "prerequisiteMissionId": "mission_02",
       "environment": "sea_dusk",
@@ -967,6 +985,8 @@ TELEGRAPH 起到 ACTIVE 結束，HUD 對螢幕外的攻擊顯示方向箭頭。`
 
 共同失敗條件：玩家 HP ≤ 0，或任務時間超過 `timeLimitSec`。同一步同時符合勝敗時判定勝利。
 
+`[設計假設]` 補充：`vee` 的首機最靠近玩家，其餘往 −Z 排開；補給區每次進入只補給一次，需離開後才能再用；任務時間隨世界時間（子彈時間中變慢）；出擊中途放棄不結算、不扣彈藥費；結果一確定即寫入存檔，2.5 秒後進入結算。
+
 ### 難度曲線
 
 | 關卡 | 敵人總數 | 威脅總值 | HP／傷害倍率 | 教學與壓力重點 |
@@ -1002,6 +1022,7 @@ ammo_cost = ceil(Σ (使用彈匣數 × W.supplyCostPerMag × A.costMul))
 新餘額 = max(0, 舊餘額 + supply_gain − ammo_cost)
 ```
 
+- `[設計假設]` 補給區直接填滿槍內彈匣視為同一彈匣，不重複計費。
 - 使用彈匣數為任務中裝入槍枝的彈匣數（含初始彈匣；雙持的兩槍分開計），但**完全沒發射**的彈匣不計。補給區補充不另收費。魔力彈取 `magic` 的倍率；同一彈匣混用普通與魔力彈時取較高者。
 - 餘額不足不阻止出擊，因此玩家不會因破產而卡關。
 - 評價：`timeSec ≤ rankTimeSec.s` 為 S，`≤ a` 為 A，`≤ b` 為 B，其餘為 C。`protect_convoy` 若損失任何船隻，最高為 A。C 為完成但超過 B 的時間。
@@ -1021,3 +1042,14 @@ ammo_cost = ceil(Σ (使用彈匣數 × W.supplyCostPerMag × A.costMul))
 ### 新增敵人與關卡
 
 新增既有 `behavior`、`pattern`、`objective.type` 的內容只需改資料。新增列舉值屬於程式變更，必須同時更新 Schema、本文件與測試。
+
+## 增補：戰役解鎖 `[設計假設]`
+
+通關 mission_01、02、03 各解鎖一組角色（03 增補），mission_03 另開放真烈風斬（02 增補）。任務失敗不解鎖。護衛任務中，帶 `shieldCoverM` 的角色展開護盾時可替附近船隻承受攻擊。
+
+## 增補：新敵人、關卡與王關階段
+
+- 八種新敵人、四種攻擊、五個新關卡、波次欄位 `remainingAtMost`／`callout`、目標 `survive`、`chainPar`、`bonusObjectives`、`tutorial`：數值以 `data/` 為準，規則見 `09` A3–A5、A8。
+- 王關 `phases` 見 `09` A6，但有一項不同 `[設計假設]`：**單次命中的核心傷害最多推進到下一個未進入階段的門檻**（含真烈風斬），因此任何高威力攻擊都不能跳過階段。這取代 `09`「不設傷害上限」。
+- 階段召喚不給獎勵、不計威脅總值、不佔波次存活數，但仍須擊落才算 `destroy_all` 清場。
+- V-13：`remainingAtMost` 的前一波總數把分裂子機算入（`mission_07` 需要）。

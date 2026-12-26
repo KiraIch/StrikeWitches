@@ -14,7 +14,10 @@
     "touch",
     "arena",
     "ai",
-    "economy"
+    "economy",
+    "reward",
+    "score",
+    "difficulty"
   ],
   "properties": {
     "schemaVersion": {
@@ -335,6 +338,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "senseMaxContacts",
         "loadWarn",
         "loadOver",
         "loadMax",
@@ -462,6 +466,12 @@
           "minimum": 0.05,
           "maximum": 0.9,
           "default": 0.25
+        },
+        "senseMaxContacts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "default": 32
         }
       }
     },
@@ -951,6 +961,226 @@
           "minimum": 0,
           "maximum": 1,
           "default": 0.3
+        }
+      }
+    },
+    "reward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "perfectEvadeMp",
+        "perfectEvadeCooldownCutSec"
+      ],
+      "properties": {
+        "perfectEvadeMp": {
+          "type": "number"
+        },
+        "perfectEvadeCooldownCutSec": {
+          "type": "number"
+        }
+      }
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chainWindowSec",
+        "hitKeepSec",
+        "lossCooldownSec",
+        "chainMulStep",
+        "chainMulCap",
+        "platePoints",
+        "killPointsPerThreat",
+        "evadePoints",
+        "timeS",
+        "timeA",
+        "timeB",
+        "timeC",
+        "chainMax",
+        "survivalMax",
+        "bonusMax",
+        "gradeS",
+        "gradeA",
+        "gradeB"
+      ],
+      "properties": {
+        "chainWindowSec": {
+          "type": "number"
+        },
+        "hitKeepSec": {
+          "type": "number"
+        },
+        "lossCooldownSec": {
+          "type": "number"
+        },
+        "chainMulStep": {
+          "type": "number"
+        },
+        "chainMulCap": {
+          "type": "number"
+        },
+        "platePoints": {
+          "type": "number"
+        },
+        "killPointsPerThreat": {
+          "type": "number"
+        },
+        "evadePoints": {
+          "type": "number"
+        },
+        "timeS": {
+          "type": "number"
+        },
+        "timeA": {
+          "type": "number"
+        },
+        "timeB": {
+          "type": "number"
+        },
+        "timeC": {
+          "type": "number"
+        },
+        "chainMax": {
+          "type": "number"
+        },
+        "survivalMax": {
+          "type": "number"
+        },
+        "bonusMax": {
+          "type": "number"
+        },
+        "gradeS": {
+          "type": "number"
+        },
+        "gradeA": {
+          "type": "number"
+        },
+        "gradeB": {
+          "type": "number"
+        }
+      }
+    },
+    "difficulty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relaxed",
+        "normal",
+        "hard",
+        "ace"
+      ],
+      "properties": {
+        "relaxed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hpMul",
+            "damageMul",
+            "telegraphMul",
+            "attackTokens",
+            "supplyMul"
+          ],
+          "properties": {
+            "hpMul": {
+              "type": "number"
+            },
+            "damageMul": {
+              "type": "number"
+            },
+            "telegraphMul": {
+              "type": "number"
+            },
+            "attackTokens": {
+              "type": "number"
+            },
+            "supplyMul": {
+              "type": "number"
+            }
+          }
+        },
+        "normal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hpMul",
+            "damageMul",
+            "telegraphMul",
+            "attackTokens",
+            "supplyMul"
+          ],
+          "properties": {
+            "hpMul": {
+              "type": "number"
+            },
+            "damageMul": {
+              "type": "number"
+            },
+            "telegraphMul": {
+              "type": "number"
+            },
+            "attackTokens": {
+              "type": "number"
+            },
+            "supplyMul": {
+              "type": "number"
+            }
+          }
+        },
+        "hard": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hpMul",
+            "damageMul",
+            "telegraphMul",
+            "attackTokens",
+            "supplyMul"
+          ],
+          "properties": {
+            "hpMul": {
+              "type": "number"
+            },
+            "damageMul": {
+              "type": "number"
+            },
+            "telegraphMul": {
+              "type": "number"
+            },
+            "attackTokens": {
+              "type": "number"
+            },
+            "supplyMul": {
+              "type": "number"
+            }
+          }
+        },
+        "ace": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hpMul",
+            "damageMul",
+            "telegraphMul",
+            "attackTokens",
+            "supplyMul"
+          ],
+          "properties": {
+            "hpMul": {
+              "type": "number"
+            },
+            "damageMul": {
+              "type": "number"
+            },
+            "telegraphMul": {
+              "type": "number"
+            },
+            "attackTokens": {
+              "type": "number"
+            },
+            "supplyMul": {
+              "type": "number"
+            }
+          }
         }
       }
     }

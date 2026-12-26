@@ -3,7 +3,7 @@ import type { EventBus } from '../core/eventBus';
 import { add, clampLength, FORWARD, length, normalize, rotate, scale, sub, type Vec3 } from '../core/math';
 import type { EnemyPort, MagicPort } from '../core/ports';
 import type { InputSnapshot, MeleeData, Tuning, WeaponData, WitchState } from '../core/types';
-import { armorEfficiency, penetration } from '../stats/formulas';
+import { areaDamage } from '../stats/areaDamage';
 
 const EPS = 1e-9;
 /** A dash stops this share of the reach short of the target. */
@@ -35,14 +35,7 @@ function swing(w: WitchState, melee: MeleeData, ctx: MeleeContext, targetId: str
   const forward = target ? normalize(sub(target.position, origin)) : rotate(w.orientation, FORWARD);
   ctx.bus.emit('melee:swung', { actorId: w.actorId, weaponId: ctx.weapon.id, origin, direction: forward });
 
-  for (const hit of ctx.enemies.meleeHits(origin, forward, melee.rangeM, melee.arcDeg)) {
-    if (hit.part === 'core') {
-      ctx.enemies.applyCoreDamage(hit.actorId, melee.damage * melee.coreMul * hit.markMul, hit.position);
-    } else {
-      const efficiency = armorEfficiency(t, penetration(melee.ap, hit.armorValue));
-      ctx.enemies.applyPlateDamage(hit.actorId, hit.plateId, melee.damage * efficiency, efficiency, hit.position);
-    }
-  }
+  areaDamage(ctx.enemies, t, origin, forward, melee.rangeM, melee.arcDeg, melee);
   if (melee.clearsBolts) {
     const count = ctx.enemies.clearBolts(origin, melee.clearRadiusM);
     if (count > 0) ctx.bus.emit('melee:boltsCleared', { actorId: w.actorId, center: origin, count });

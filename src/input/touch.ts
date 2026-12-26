@@ -1,7 +1,7 @@
 /** Multi-finger touch controls: layout and pointer state. Pure, DOM-free. */
 export type TouchButton =
   | 'fire' | 'aim' | 'boost' | 'evade' | 'brake' | 'reload' | 'secondary' | 'up' | 'down' | 'shield' | 'pause'
-  | 'ability' | 'ammo' | 'lock';
+  | 'ability' | 'ammo' | 'lock' | 'ultimate';
 
 export interface Insets {
   top: number;
@@ -32,7 +32,7 @@ const STICK_ZONE = 0.45;
 const HIT_SLOP = 6;
 
 /** 02 §2.3 touch layout. The cluster is anchored to the bottom-right safe corner: [left of it, above it, radius]. */
-const CLUSTER: Record<Exclude<TouchButton, 'pause' | 'lock'>, readonly [number, number, number]> = {
+const CLUSTER: Record<Exclude<TouchButton, 'pause' | 'lock' | 'ultimate'>, readonly [number, number, number]> = {
   fire: [58, 100, 42],
   aim: [58, 188, 28],
   brake: [58, 28, 26],
@@ -48,7 +48,7 @@ const CLUSTER: Record<Exclude<TouchButton, 'pause' | 'lock'>, readonly [number, 
   ammo: [286, 180, 26],
 };
 
-export function touchLayout(width: number, height: number, insets: Insets, stickRadiusPx: number): TouchLayout {
+export function touchLayout(width: number, height: number, insets: Insets, stickRadiusPx: number, ultimate = false): TouchLayout {
   const right = width - insets.right - 12;
   const bottom = height - insets.bottom - 12;
   // Lock sits under pause: the bottom corner cluster is full on a 667 px wide screen.
@@ -59,6 +59,8 @@ export function touchLayout(width: number, height: number, insets: Insets, stick
   for (const [name, [dx, dy, r]] of Object.entries(CLUSTER)) {
     buttons[name as TouchButton] = { x: right - dx, y: bottom - dy, r };
   }
+  // Only there for a sortie that has the strike; left of the cluster, above the stick [設計假設].
+  if (ultimate) buttons.ultimate = { x: right - 358, y: bottom - 108, r: 26 };
   return {
     buttons,
     stickZoneX: width * STICK_ZONE,

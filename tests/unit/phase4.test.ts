@@ -16,7 +16,6 @@ const NOW = new Date('2026-01-01T00:00:00.000Z');
 const fresh = () => newSave(registry, saveSchema, NOW);
 const HEALER = 'miyafuji_yoshika';
 const SWORD = 'sakamoto_mio';
-const SNIPER = 'lynette_bishop';
 
 const memory = () => {
   const map = new Map<string, string>();
@@ -53,7 +52,7 @@ describe('new save', () => {
     const save = fresh();
     expect(save.resources).toEqual({ supplyPoints: 1000, coreSalvage: 0 });
     expect(save.unlocked).toEqual({
-      characterIds: [HEALER, SWORD, SNIPER],
+      characterIds: registry.characters.filter((c) => c.availability === 'mvp' && !c.requiresMissionId).map((c) => c.id),
       strikerIds: ['a6m3a_zero22ko', 'spitfire_mk9'],
       weaponIds: ['type99_2_2_kai', 'boys_at_rifle', 'fuso_gunto'],
     });
@@ -75,6 +74,8 @@ describe('new save', () => {
       reduceFlashes: false,
       holdToShield: true,
       quality: 'medium',
+      difficulty: 'normal',
+      showTips: true,
     });
     expect(repairSave(registry, save)).toEqual({ save, repairs: [] });
     expect(checkForbiddenKeys('save.schema.json', saveSchema)).toEqual([]);

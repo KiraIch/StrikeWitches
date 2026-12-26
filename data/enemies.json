@@ -17,16 +17,8 @@
           "sector": "sector_hull",
           "layer": 0,
           "shape": "box",
-          "offsetM": [
-            0,
-            0,
-            0
-          ],
-          "sizeM": [
-            4,
-            1.5,
-            4
-          ],
+          "offsetM": [0, 0, 0],
+          "sizeM": [4, 1.5, 4],
           "armorValue": 12,
           "hp": 120
         }
@@ -43,11 +35,7 @@
       "attacks": [
         {
           "attackId": "bolt_burst_s",
-          "emitterOffsetM": [
-            0,
-            0,
-            -2
-          ],
+          "emitterOffsetM": [0, 0, -2],
           "weight": 1,
           "enableWhenCoreHpBelow": 1
         }
@@ -74,16 +62,8 @@
           "sector": "sector_front",
           "layer": 0,
           "shape": "box",
-          "offsetM": [
-            0,
-            0,
-            -2.5
-          ],
-          "sizeM": [
-            12,
-            4,
-            5
-          ],
+          "offsetM": [0, 0, -2.5],
+          "sizeM": [12, 4, 5],
           "armorValue": 25,
           "hp": 400
         },
@@ -92,16 +72,8 @@
           "sector": "sector_rear",
           "layer": 0,
           "shape": "box",
-          "offsetM": [
-            0,
-            0,
-            2.5
-          ],
-          "sizeM": [
-            12,
-            4,
-            5
-          ],
+          "offsetM": [0, 0, 2.5],
+          "sizeM": [12, 4, 5],
           "armorValue": 25,
           "hp": 400
         }
@@ -109,11 +81,7 @@
       "plateRegenDelaySec": 12,
       "plateRegenSec": 6,
       "core": {
-        "offsetM": [
-          0,
-          0,
-          0
-        ],
+        "offsetM": [0, 0, 0],
         "diameterM": 2,
         "hp": 600,
         "regenDelaySec": 4,
@@ -130,21 +98,13 @@
       "attacks": [
         {
           "attackId": "beam_track_m",
-          "emitterOffsetM": [
-            0,
-            0,
-            -5
-          ],
+          "emitterOffsetM": [0, 0, -5],
           "weight": 2,
           "enableWhenCoreHpBelow": 1
         },
         {
           "attackId": "bolt_burst_s",
-          "emitterOffsetM": [
-            0,
-            0,
-            -5
-          ],
+          "emitterOffsetM": [0, 0, -5],
           "weight": 1,
           "enableWhenCoreHpBelow": 1
         }
@@ -171,16 +131,8 @@
           "sector": "sector_dorsal",
           "layer": 0,
           "shape": "box",
-          "offsetM": [
-            0,
-            3,
-            -5
-          ],
-          "sizeM": [
-            60,
-            6,
-            14
-          ],
+          "offsetM": [0, 3, -5],
+          "sizeM": [60, 6, 14],
           "armorValue": 32,
           "hp": 700
         },
@@ -189,16 +141,8 @@
           "sector": "sector_dorsal",
           "layer": 1,
           "shape": "box",
-          "offsetM": [
-            0,
-            2,
-            -4.5
-          ],
-          "sizeM": [
-            12,
-            4,
-            13
-          ],
+          "offsetM": [0, 2, -4.5],
+          "sizeM": [12, 4, 13],
           "armorValue": 25,
           "hp": 450
         },
@@ -207,16 +151,8 @@
           "sector": "sector_ventral",
           "layer": 0,
           "shape": "box",
-          "offsetM": [
-            0,
-            -3,
-            -5
-          ],
-          "sizeM": [
-            60,
-            6,
-            14
-          ],
+          "offsetM": [0, -3, -5],
+          "sizeM": [60, 6, 14],
           "armorValue": 32,
           "hp": 700
         },
@@ -225,16 +161,8 @@
           "sector": "sector_ventral",
           "layer": 1,
           "shape": "box",
-          "offsetM": [
-            0,
-            -2,
-            -4.5
-          ],
-          "sizeM": [
-            12,
-            4,
-            13
-          ],
+          "offsetM": [0, -2, -4.5],
+          "sizeM": [12, 4, 13],
           "armorValue": 25,
           "hp": 450
         },
@@ -243,16 +171,8 @@
           "sector": "sector_tail",
           "layer": 0,
           "shape": "box",
-          "offsetM": [
-            0,
-            0,
-            7
-          ],
-          "sizeM": [
-            60,
-            12,
-            10
-          ],
+          "offsetM": [0, 0, 7],
+          "sizeM": [60, 12, 10],
           "armorValue": 32,
           "hp": 700
         },
@@ -261,16 +181,8 @@
           "sector": "sector_tail",
           "layer": 1,
           "shape": "box",
-          "offsetM": [
-            0,
-            0,
-            4.5
-          ],
-          "sizeM": [
-            12,
-            8,
-            5
-          ],
+          "offsetM": [0, 0, 4.5],
+          "sizeM": [12, 8, 5],
           "armorValue": 25,
           "hp": 450
         }
@@ -278,11 +190,7 @@
       "plateRegenDelaySec": 10,
       "plateRegenSec": 6,
       "core": {
-        "offsetM": [
-          0,
-          0,
-          2
-        ],
+        "offsetM": [0, 0, 2],
         "diameterM": 4,
         "hp": 1800,
         "regenDelaySec": 4,
@@ -299,31 +207,19 @@
       "attacks": [
         {
           "attackId": "beam_fan_l",
-          "emitterOffsetM": [
-            0,
-            0,
-            -12
-          ],
+          "emitterOffsetM": [0, 0, -12],
           "weight": 2,
           "enableWhenCoreHpBelow": 1
         },
         {
           "attackId": "beam_track_m",
-          "emitterOffsetM": [
-            0,
-            6,
-            0
-          ],
+          "emitterOffsetM": [0, 6, 0],
           "weight": 2,
           "enableWhenCoreHpBelow": 1
         },
         {
           "attackId": "bolt_burst_s",
-          "emitterOffsetM": [
-            0,
-            -6,
-            0
-          ],
+          "emitterOffsetM": [0, -6, 0],
           "weight": 1,
           "enableWhenCoreHpBelow": 1
         }
@@ -350,16 +246,8 @@
           "sector": "sector_q1",
           "layer": 0,
           "shape": "box",
-          "offsetM": [
-            20,
-            20,
-            0
-          ],
-          "sizeM": [
-            40,
-            40,
-            80
-          ],
+          "offsetM": [20, 20, 0],
+          "sizeM": [40, 40, 80],
           "armorValue": 36,
           "hp": 1200
         },
@@ -368,16 +256,8 @@
           "sector": "sector_q1",
           "layer": 1,
           "shape": "box",
-          "offsetM": [
-            8,
-            8,
-            0
-          ],
-          "sizeM": [
-            16,
-            16,
-            32
-          ],
+          "offsetM": [8, 8, 0],
+          "sizeM": [16, 16, 32],
           "armorValue": 28,
           "hp": 800
         },
@@ -386,16 +266,8 @@
           "sector": "sector_q2",
           "layer": 0,
           "shape": "box",
-          "offsetM": [
-            -20,
-            20,
-            0
-          ],
-          "sizeM": [
-            40,
-            40,
-            80
-          ],
+          "offsetM": [-20, 20, 0],
+          "sizeM": [40, 40, 80],
           "armorValue": 36,
           "hp": 1200
         },
@@ -404,16 +276,8 @@
           "sector": "sector_q2",
           "layer": 1,
           "shape": "box",
-          "offsetM": [
-            -8,
-            8,
-            0
-          ],
-          "sizeM": [
-            16,
-            16,
-            32
-          ],
+          "offsetM": [-8, 8, 0],
+          "sizeM": [16, 16, 32],
           "armorValue": 28,
           "hp": 800
         },
@@ -422,16 +286,8 @@
           "sector": "sector_q3",
           "layer": 0,
           "shape": "box",
-          "offsetM": [
-            -20,
-            -20,
-            0
-          ],
-          "sizeM": [
-            40,
-            40,
-            80
-          ],
+          "offsetM": [-20, -20, 0],
+          "sizeM": [40, 40, 80],
           "armorValue": 36,
           "hp": 1200
         },
@@ -440,16 +296,8 @@
           "sector": "sector_q3",
           "layer": 1,
           "shape": "box",
-          "offsetM": [
-            -8,
-            -8,
-            0
-          ],
-          "sizeM": [
-            16,
-            16,
-            32
-          ],
+          "offsetM": [-8, -8, 0],
+          "sizeM": [16, 16, 32],
           "armorValue": 28,
           "hp": 800
         },
@@ -458,16 +306,8 @@
           "sector": "sector_q4",
           "layer": 0,
           "shape": "box",
-          "offsetM": [
-            20,
-            -20,
-            0
-          ],
-          "sizeM": [
-            40,
-            40,
-            80
-          ],
+          "offsetM": [20, -20, 0],
+          "sizeM": [40, 40, 80],
           "armorValue": 36,
           "hp": 1200
         },
@@ -476,16 +316,8 @@
           "sector": "sector_q4",
           "layer": 1,
           "shape": "box",
-          "offsetM": [
-            8,
-            -8,
-            0
-          ],
-          "sizeM": [
-            16,
-            16,
-            32
-          ],
+          "offsetM": [8, -8, 0],
+          "sizeM": [16, 16, 32],
           "armorValue": 28,
           "hp": 800
         }
@@ -493,11 +325,7 @@
       "plateRegenDelaySec": 22,
       "plateRegenSec": 6,
       "core": {
-        "offsetM": [
-          0,
-          0,
-          0
-        ],
+        "offsetM": [0, 0, 0],
         "diameterM": 10,
         "hp": 3000,
         "regenDelaySec": 5,
@@ -514,40 +342,680 @@
       "attacks": [
         {
           "attackId": "beam_grid_xl",
-          "emitterOffsetM": [
-            0,
-            0,
-            -40
-          ],
+          "emitterOffsetM": [0, 0, -40],
           "weight": 2,
           "enableWhenCoreHpBelow": 1
         },
         {
           "attackId": "bolt_radial_xl",
-          "emitterOffsetM": [
-            0,
-            40,
-            0
-          ],
+          "emitterOffsetM": [0, 40, 0],
           "weight": 2,
           "enableWhenCoreHpBelow": 1
         },
         {
           "attackId": "beam_focus_xl",
-          "emitterOffsetM": [
-            0,
-            0,
-            -40
-          ],
+          "emitterOffsetM": [0, 0, -40],
           "weight": 3,
           "enableWhenCoreHpBelow": 0.5
+        },
+        {
+          "attackId": "rocket_ring_xl",
+          "emitterOffsetM": [0, -40, 0],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 0.33
         }
       ],
       "rewards": {
         "supplyPoints": 1000,
         "coreSalvage": 8
       },
-      "visualId": "vis.enemy.neuroi_fortress_xl"
+      "visualId": "vis.enemy.neuroi_fortress_xl",
+      "phases": [
+        {
+          "id": "shell_rebuild",
+          "label": "外殼重組",
+          "coreStage": 0,
+          "coreHpBelow": 0.66,
+          "staggerSec": 3,
+          "restoreShell": true,
+          "attackCooldownMul": 0.85,
+          "turnRateMul": 1,
+          "plateRegenDelayMul": 1,
+          "summon": {
+            "enemyId": "neuroi_drone_s",
+            "count": 2,
+            "formation": "sphere",
+            "spacingM": 110
+          }
+        },
+        {
+          "id": "core_overheat",
+          "label": "核心過熱",
+          "coreStage": 0,
+          "coreHpBelow": 0.33,
+          "staggerSec": 2,
+          "restoreShell": false,
+          "attackCooldownMul": 0.65,
+          "turnRateMul": 2,
+          "plateRegenDelayMul": 1.6,
+          "summon": null
+        }
+      ]
+    },
+    {
+      "id": "neuroi_runner_s",
+      "displayName": "投彈疾行體",
+      "sizeClass": "small",
+      "threat": 1,
+      "behavior": "bomb_run",
+      "speedMps": 60,
+      "accelMps2": 25,
+      "turnRateDegPerSec": 60,
+      "preferredRangeM": 300,
+      "plates": [
+        {
+          "id": "hull_0",
+          "sector": "hull",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, 0, 0],
+          "sizeM": [3, 1.5, 6],
+          "armorValue": 12,
+          "hp": 100
+        }
+      ],
+      "plateRegenDelaySec": 30,
+      "plateRegenSec": 30,
+      "core": null,
+      "traits": {
+        "split": null,
+        "trueCore": null,
+        "disguise": null,
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "bolt_burst_s",
+          "emitterOffsetM": [0, -0.75, 0],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 20,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.enemy.neuroi_runner_s"
+    },
+    {
+      "id": "neuroi_lancer_m",
+      "displayName": "長稜狙擊體",
+      "sizeClass": "medium",
+      "threat": 7,
+      "behavior": "swarm",
+      "speedMps": 45,
+      "accelMps2": 20,
+      "turnRateDegPerSec": 45,
+      "preferredRangeM": 800,
+      "plates": [
+        {
+          "id": "front_0",
+          "sector": "front",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, 0, -5],
+          "sizeM": [4, 4, 10],
+          "armorValue": 22,
+          "hp": 320
+        },
+        {
+          "id": "rear_0",
+          "sector": "rear",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, 0, 5],
+          "sizeM": [4, 4, 10],
+          "armorValue": 22,
+          "hp": 320
+        }
+      ],
+      "plateRegenDelaySec": 12,
+      "plateRegenSec": 6,
+      "core": {
+        "offsetM": [0, 0, 0],
+        "diameterM": 2,
+        "hp": 450,
+        "regenDelaySec": 4,
+        "regenPerSec": 25,
+        "regenCapRatio": 0.25,
+        "detection": "exposure"
+      },
+      "traits": {
+        "split": null,
+        "trueCore": null,
+        "disguise": null,
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "beam_snipe_m",
+          "emitterOffsetM": [0, 0, -10],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 130,
+        "coreSalvage": 1
+      },
+      "visualId": "vis.enemy.neuroi_lancer_m"
+    },
+    {
+      "id": "neuroi_bulwark_m",
+      "displayName": "盾冠護衛體",
+      "sizeClass": "medium",
+      "threat": 8,
+      "behavior": "strafe_pass",
+      "speedMps": 42,
+      "accelMps2": 15,
+      "turnRateDegPerSec": 28,
+      "preferredRangeM": 350,
+      "plates": [
+        {
+          "id": "front_0",
+          "sector": "front",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, 0, -1.5],
+          "sizeM": [16, 12, 3],
+          "armorValue": 60,
+          "hp": 900
+        },
+        {
+          "id": "rear_0",
+          "sector": "rear",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, 0, 2.5],
+          "sizeM": [6, 6, 5],
+          "armorValue": 18,
+          "hp": 250
+        }
+      ],
+      "plateRegenDelaySec": 14,
+      "plateRegenSec": 7,
+      "core": {
+        "offsetM": [0, 0, 0],
+        "diameterM": 2,
+        "hp": 500,
+        "regenDelaySec": 4,
+        "regenPerSec": 25,
+        "regenCapRatio": 0.25,
+        "detection": "exposure"
+      },
+      "traits": {
+        "split": null,
+        "trueCore": null,
+        "disguise": null,
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "bolt_burst_s",
+          "emitterOffsetM": [0, 0, -3],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "beam_track_m",
+          "emitterOffsetM": [0, 0, -3],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 150,
+        "coreSalvage": 1
+      },
+      "visualId": "vis.enemy.neuroi_bulwark_m"
+    },
+    {
+      "id": "neuroi_rocket_m",
+      "displayName": "箭束齊射體",
+      "sizeClass": "medium",
+      "threat": 7,
+      "behavior": "swarm",
+      "speedMps": 48,
+      "accelMps2": 20,
+      "turnRateDegPerSec": 50,
+      "preferredRangeM": 500,
+      "plates": [
+        {
+          "id": "upper_0",
+          "sector": "upper",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, 1.5, 0],
+          "sizeM": [9, 3, 9],
+          "armorValue": 24,
+          "hp": 330
+        },
+        {
+          "id": "lower_0",
+          "sector": "lower",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, -1.5, 0],
+          "sizeM": [9, 3, 9],
+          "armorValue": 24,
+          "hp": 330
+        }
+      ],
+      "plateRegenDelaySec": 12,
+      "plateRegenSec": 6,
+      "core": {
+        "offsetM": [0, 0, 0],
+        "diameterM": 1.8,
+        "hp": 450,
+        "regenDelaySec": 4,
+        "regenPerSec": 25,
+        "regenCapRatio": 0.25,
+        "detection": "exposure"
+      },
+      "traits": {
+        "split": null,
+        "trueCore": null,
+        "disguise": null,
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "rocket_salvo_m",
+          "emitterOffsetM": [0, 0, -4.5],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 140,
+        "coreSalvage": 1
+      },
+      "visualId": "vis.enemy.neuroi_rocket_m"
+    },
+    {
+      "id": "neuroi_mimic_m",
+      "displayName": "雲隱擬體",
+      "sizeClass": "medium",
+      "threat": 7,
+      "behavior": "strafe_pass",
+      "speedMps": 58,
+      "accelMps2": 25,
+      "turnRateDegPerSec": 60,
+      "preferredRangeM": 400,
+      "plates": [
+        {
+          "id": "port_0",
+          "sector": "port",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [-3.5, 0, 0],
+          "sizeM": [7, 4, 8],
+          "armorValue": 22,
+          "hp": 350
+        },
+        {
+          "id": "starboard_0",
+          "sector": "starboard",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [3.5, 0, 0],
+          "sizeM": [7, 4, 8],
+          "armorValue": 22,
+          "hp": 350
+        }
+      ],
+      "plateRegenDelaySec": 12,
+      "plateRegenSec": 6,
+      "core": {
+        "offsetM": [0, 0, 0],
+        "diameterM": 2,
+        "hp": 500,
+        "regenDelaySec": 4,
+        "regenPerSec": 30,
+        "regenCapRatio": 0.25,
+        "detection": "exposure"
+      },
+      "traits": {
+        "split": null,
+        "trueCore": null,
+        "disguise": {
+          "kind": "cloud",
+          "revealRangeM": 220
+        },
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "bolt_burst_s",
+          "emitterOffsetM": [0, 0, -4],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "beam_track_m",
+          "emitterOffsetM": [0, 0, -4],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 130,
+        "coreSalvage": 1
+      },
+      "visualId": "vis.enemy.neuroi_mimic_m"
+    },
+    {
+      "id": "neuroi_frost_l",
+      "displayName": "凍息環體",
+      "sizeClass": "large",
+      "threat": 15,
+      "behavior": "bomber_run",
+      "speedMps": 35,
+      "accelMps2": 10,
+      "turnRateDegPerSec": 25,
+      "preferredRangeM": 380,
+      "plates": [
+        {
+          "id": "lower_0",
+          "sector": "lower",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, -4, 0],
+          "sizeM": [26, 8, 14],
+          "armorValue": 30,
+          "hp": 650
+        },
+        {
+          "id": "upper_0",
+          "sector": "upper",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, 4, 0],
+          "sizeM": [26, 8, 14],
+          "armorValue": 30,
+          "hp": 650
+        }
+      ],
+      "plateRegenDelaySec": 14,
+      "plateRegenSec": 6,
+      "core": {
+        "offsetM": [0, 0, 0],
+        "diameterM": 3.5,
+        "hp": 1100,
+        "regenDelaySec": 4,
+        "regenPerSec": 45,
+        "regenCapRatio": 0.25,
+        "detection": "exposure"
+      },
+      "traits": {
+        "split": null,
+        "trueCore": null,
+        "disguise": null,
+        "cloudShield": {
+          "hp": 500,
+          "armorValue": 30,
+          "regenDelaySec": 18
+        }
+      },
+      "attacks": [
+        {
+          "attackId": "frost_cone_l",
+          "emitterOffsetM": [0, 0, -7],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "bolt_burst_s",
+          "emitterOffsetM": [0, 0, -7],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 320,
+        "coreSalvage": 2
+      },
+      "visualId": "vis.enemy.neuroi_frost_l"
+    },
+    {
+      "id": "neuroi_splitter_l",
+      "displayName": "分光巢片",
+      "sizeClass": "large",
+      "threat": 16,
+      "behavior": "swarm",
+      "speedMps": 40,
+      "accelMps2": 15,
+      "turnRateDegPerSec": 30,
+      "preferredRangeM": 550,
+      "plates": [
+        {
+          "id": "front_0",
+          "sector": "front",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, 0, -5],
+          "sizeM": [20, 10, 10],
+          "armorValue": 28,
+          "hp": 550
+        },
+        {
+          "id": "rear_0",
+          "sector": "rear",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [0, 0, 5],
+          "sizeM": [20, 10, 10],
+          "armorValue": 28,
+          "hp": 550
+        }
+      ],
+      "plateRegenDelaySec": 12,
+      "plateRegenSec": 6,
+      "core": {
+        "offsetM": [0, 0, 0],
+        "diameterM": 3,
+        "hp": 1000,
+        "regenDelaySec": 4,
+        "regenPerSec": 45,
+        "regenCapRatio": 0.25,
+        "detection": "exposure"
+      },
+      "traits": {
+        "split": {
+          "childEnemyId": "neuroi_drone_s",
+          "count": 4,
+          "triggerCoreHpBelow": 0.5
+        },
+        "trueCore": null,
+        "disguise": null,
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "beam_fan_l",
+          "emitterOffsetM": [0, 0, -10],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "bolt_burst_s",
+          "emitterOffsetM": [0, 0, -10],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 360,
+        "coreSalvage": 2
+      },
+      "visualId": "vis.enemy.neuroi_splitter_l"
+    },
+    {
+      "id": "neuroi_carrier_xl",
+      "displayName": "真核母體",
+      "sizeClass": "fortress",
+      "threat": 70,
+      "behavior": "fortress",
+      "speedMps": 8,
+      "accelMps2": 2,
+      "turnRateDegPerSec": 4,
+      "preferredRangeM": 700,
+      "plates": [
+        {
+          "id": "port_outer_0",
+          "sector": "port",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [-12, 0, 0],
+          "sizeM": [24, 36, 72],
+          "armorValue": 38,
+          "hp": 1300
+        },
+        {
+          "id": "port_inner_1",
+          "sector": "port",
+          "layer": 1,
+          "shape": "box",
+          "offsetM": [-6, 0, 0],
+          "sizeM": [12, 18, 36],
+          "armorValue": 30,
+          "hp": 900
+        },
+        {
+          "id": "starboard_outer_0",
+          "sector": "starboard",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [12, 0, 0],
+          "sizeM": [24, 36, 72],
+          "armorValue": 38,
+          "hp": 1300
+        },
+        {
+          "id": "starboard_inner_1",
+          "sector": "starboard",
+          "layer": 1,
+          "shape": "box",
+          "offsetM": [6, 0, 0],
+          "sizeM": [12, 18, 36],
+          "armorValue": 30,
+          "hp": 900
+        }
+      ],
+      "plateRegenDelaySec": 22,
+      "plateRegenSec": 6,
+      "core": {
+        "offsetM": [0, 0, 0],
+        "diameterM": 8,
+        "hp": 2400,
+        "regenDelaySec": 5,
+        "regenPerSec": 70,
+        "regenCapRatio": 0.15,
+        "detection": "exposure"
+      },
+      "traits": {
+        "split": null,
+        "trueCore": {
+          "offsetM": [0, 12, -20],
+          "diameterM": 5,
+          "hp": 1600,
+          "regenDelaySec": 5,
+          "regenPerSec": 50,
+          "regenCapRatio": 0.15,
+          "detection": "exposure"
+        },
+        "disguise": null,
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "beam_grid_xl",
+          "emitterOffsetM": [0, 0, -36],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "bolt_radial_xl",
+          "emitterOffsetM": [0, 18, 0],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "rocket_ring_xl",
+          "emitterOffsetM": [0, -18, 0],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "beam_focus_xl",
+          "emitterOffsetM": [0, 0, -36],
+          "weight": 3,
+          "enableWhenCoreHpBelow": 0.5
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 1400,
+        "coreSalvage": 10
+      },
+      "visualId": "vis.enemy.neuroi_carrier_xl",
+      "phases": [
+        {
+          "id": "escort_deploy",
+          "label": "護衛展開",
+          "coreStage": 0,
+          "coreHpBelow": 0.5,
+          "staggerSec": 3,
+          "restoreShell": true,
+          "attackCooldownMul": 0.85,
+          "turnRateMul": 1,
+          "plateRegenDelayMul": 1,
+          "summon": {
+            "enemyId": "neuroi_drone_s",
+            "count": 3,
+            "formation": "sphere",
+            "spacingM": 100
+          }
+        },
+        {
+          "id": "true_core_wake",
+          "label": "真核甦醒",
+          "coreStage": 1,
+          "coreHpBelow": 1,
+          "staggerSec": 4,
+          "restoreShell": false,
+          "attackCooldownMul": 0.8,
+          "turnRateMul": 1.5,
+          "plateRegenDelayMul": 1,
+          "summon": {
+            "enemyId": "neuroi_runner_s",
+            "count": 2,
+            "formation": "line",
+            "spacingM": 80
+          }
+        },
+        {
+          "id": "last_stand",
+          "label": "最後反撲",
+          "coreStage": 1,
+          "coreHpBelow": 0.4,
+          "staggerSec": 2,
+          "restoreShell": false,
+          "attackCooldownMul": 0.6,
+          "turnRateMul": 2,
+          "plateRegenDelayMul": 1.8,
+          "summon": null
+        }
+      ]
     }
   ]
 }

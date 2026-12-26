@@ -38,6 +38,8 @@ function setup(...spawns: [string, Vec3?][]) {
     hpMul: 1,
     damageMul: 1,
     ids: { actor: 0, attack: 0 },
+    convoy: [],
+    destroyed: [],
   };
   for (const [id, at] of spawns) spawnEnemy(ctx, id, at ?? v3(0, 600, 0), v3(0, 0, -1));
   return { ctx, bus, port: createEnemyPort(ctx), enemy: ctx.list[0]! };
@@ -223,7 +225,7 @@ describe('plates and core (04 §4.2)', () => {
 
   it('destroying the core ends the enemy, its beams and its collision in the same step', () => {
     const s = setup([FIGHTER.id]);
-    startAttack(s.ctx, s.enemy, 'beam_track_m', v3(), v3(0, 600, -300));
+    startAttack(s.ctx, s.enemy, 'beam_track_m', v3(), { actorId: 'player', position: v3(0, 600, -300) });
     s.port.applyCoreDamage(s.enemy.actorId, 600, v3());
     expect([s.enemy.alive, s.enemy.attack, s.enemy.core!.state]).toEqual([false, null, 'DESTROYED']);
     expect(s.port.raycast(v3(0, 600, -100), v3(0, 0, 1), 500)).toEqual([]);
@@ -248,7 +250,7 @@ function duel(attackId: string, range = 700) {
   const w = s.world.player;
   const foe = setup([FORT.id, v3(0, 600, -range)]);
   const damage = createDamagePort(w, { ...passThrough }, tuning, foe.bus);
-  startAttack(foe.ctx, foe.enemy, attackId, v3(), w.position);
+  startAttack(foe.ctx, foe.enemy, attackId, v3(), w);
   return { foe, w, damage };
 }
 const passThrough = {
@@ -257,6 +259,7 @@ const passThrough = {
   canSpend: () => true,
   has: () => true,
   recover: () => {},
+    grant: () => {},
   absorb: (_a: string, d: number) => d,
 };
 
@@ -277,12 +280,18 @@ function playAttack(d: ReturnType<typeof duel>, seconds: number) {
 describe('attacks (04 §4.4)', () => {
   it.each(registry.enemyAttacks.map((a) => [a.id] as const))('%s: harmless until ACTIVE, then does damage', (id) => {
     // Close enough that the cone of a burst still covers the player.
-    const d = duel(id, 50);
     const data = registry.enemyAttack(id);
+    // Rockets need room to steer in from their wide cone.
+    const rockets = data.pattern === 'rocket_salvo';
+    const d = duel(id, rockets ? 300 : 50);
     expect(playAttack(d, data.telegraphSec + data.chargeSec - 0.02)).toBe(0);
     expect(d.foe.enemy.attack!.phase).toBe('CHARGE');
-    expect(playAttack(d, data.activeSec + 0.1)).toBeGreaterThan(0);
+    const hp = d.w.hp;
+    playAttack(d, data.activeSec + 0.1);
     expect(d.foe.enemy.attack).toBeNull();
+    // Rockets already in the air keep flying without their owner doing anything else.
+    if (rockets) for (let i = 0; i < 240; i++) resolveEnemyHits(d.foe.ctx, d.w, d.damage, 90, 1 / 60);
+    expect(hp - d.w.hp).toBeGreaterThan(0);
     expect(d.foe.enemy.attackCooldowns[id]).toBeGreaterThan(0);
   });
 
@@ -314,6 +323,7 @@ describe('attacks (04 §4.4)', () => {
     const data = registry.enemyAttack('bolt_radial_xl');
     playAttack(d, data.telegraphSec + data.chargeSec + 0.5);
     expect(d.foe.ctx.bolts.activeCount).toBeGreaterThan(5);
+    d.foe.enemy.phaseIndex = 99;
     d.foe.port.applyCoreDamage(d.foe.enemy.actorId, 1e6, v3());
     const hp = d.w.hp;
     for (let i = 0; i < 31; i++) resolveEnemyHits(d.foe.ctx, d.w, d.damage, 90, 1 / 60);
@@ -353,5 +363,24 @@ describe('test scene', () => {
 
   it.each(registry.enemies.map((e) => [e.id] as const))('%s runs 30 s deterministically', (id) => {
     expect(JSON.stringify(play(id))).toBe(JSON.stringify(play(id)));
+  });
+});
+
+describe('covering a ship', () => {
+  it('uses the direction back along the beam that hit, not the attack axis', () => {
+    const d = duel('beam_grid_xl');
+    const data = registry.enemyAttack('beam_grid_xl');
+    playAttack(d, data.telegraphSec + data.chargeSec);
+    const attack = d.foe.enemy.attack!;
+    const ship = { actorId: 'ship_0', kind: 'convoy', faction: 'ally', defId: 'x', position: v3(500, 5, 0), orientation: d.w.orientation, velocity: v3(), hp: 100, hpMax: 100, alive: true } as const;
+    d.foe.ctx.convoy = [{ ...ship }];
+    // One beam from straight above the ship, away from the player and unlike the attack axis.
+    attack.beams = [{ origin: v3(500, 305, 0), direction: v3(0, -1, 0), lengthM: 600 }];
+    const seen: Vec3[] = [];
+    const port = { ...d.damage, applyToActor: (id: string, _n: number, source: { toSource: Vec3 }) => id === 'ship_0' && seen.push(source.toSource) };
+    resolveEnemyHits(d.foe.ctx, d.w, port, 90, 1 / 60);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.y).toBeCloseTo(1, 9);
+    expect(Math.hypot(seen[0]!.x, seen[0]!.z)).toBeCloseTo(0, 9);
   });
 });

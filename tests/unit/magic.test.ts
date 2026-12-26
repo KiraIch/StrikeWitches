@@ -5,6 +5,7 @@ import type { InputSnapshot } from '../../src/core/types';
 import { createDamagePort } from '../../src/combat/damage';
 import { createMagic } from '../../src/magic/magic';
 import { forward, input, sim, testRegistry } from './helpers';
+import { registry } from './helpers';
 
 type Sim = ReturnType<typeof sim>;
 const run = (s: Sim, steps: number, patch: Partial<InputSnapshot> = {}) => {
@@ -124,7 +125,8 @@ describe('shield (02 §2.7)', () => {
     run(s, 1, { evadePressed: true });
     const mp = player(s).mp;
     s.hit(50);
-    expect([player(s).hp, player(s).mp]).toEqual([100, mp]);
+    // Dodging it is a perfect evade, which pays MP back (09 A2).
+    expect([player(s).hp, player(s).mp]).toEqual([100, Math.min(registry.character(player(s).defId).mpMax, mp + registry.tuning.reward.perfectEvadeMp)]);
     run(s, 23);
     s.hit(50);
     expect(player(s).hp).toBe(50);

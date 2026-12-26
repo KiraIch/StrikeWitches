@@ -3,19 +3,23 @@ import type { AmmoType, Cost, Levels, SaveData, SavedLoadout, Selection, WeaponD
 import type { Registry } from '../../data/registry';
 import { patchLoadout, type Hangar } from '../../hangar/hangar';
 import { panelOf, type Panel } from '../../hangar/panel';
-import { loadoutErrors, selectionOf, unlockedAmmo } from '../../hangar/rules';
+import { isOwned, loadoutErrors, selectionOf, unlockedAmmo } from '../../hangar/rules';
 import { missingRequirements, unlock, upgrade, type TransactionResult } from '../../hangar/transactions';
 import { PadNavigator, readPad, type NavAction } from '../../input/padNav';
 import type { Loaded } from '../../save/save';
 import { el, isGhostClick, neighbour, type Direction } from './dom';
-import { effectLines, ERROR_TEXT, LOAD_TEXT, NATION, REJECT_TEXT, TWR_TEXT } from './labels';
+import { clock, debriefLines, effectLines, ERROR_TEXT, LOAD_TEXT, NATION, objectiveText, REJECT_TEXT, TWR_TEXT } from './labels';
+import { missionUnlocked, nextMission } from '../../hangar/settlement';
+import type { MissionResult, Settings } from '../../core/types';
 
 export interface HangarActions {
-  sortie(selection: Selection): void;
+  sortie(selection: Selection, missionId: string): void;
   retrySave(): void;
+  settingsChanged(settings: Settings): void;
 }
 
 const TABS = [
+  ['mission', '任務'],
   ['loadout', '配裝'],
   ['upgrade', '改裝'],
   ['research', '研發'],
@@ -36,6 +40,8 @@ const signed = (value: number, digits: number) => `${value > 0 ? '+' : ''}${valu
 
 export class HangarScreen {
   private tab: Tab = 'loadout';
+  /** Mission picked for the next sortie; null follows the campaign. */
+  private missionId: string | null = null;
   private dialog: Dialog | null = null;
   /** Panel of the hovered or focused choice; null shows the last applied change. */
   private preview: Panel | null = null;
@@ -230,22 +236,89 @@ export class HangarScreen {
     (find(this.returnKey) ?? find(`tab:${this.tab}`))?.focus();
   }
 
+  /** The mission the next sortie flies: the chosen one while it stays open, else the campaign's next. */
+  private selectedMission(): string {
+    const save = this.hangar.save;
+    const chosen = this.missionId;
+    return chosen && missionUnlocked(this.registry, save, chosen) ? chosen : nextMission(this.registry, save);
+  }
+
+  /** Briefing: the mission, and whether this loadout may fly it. */
   private trySortie(): void {
+    const mission = this.registry.mission(this.selectedMission());
     const check = this.hangar.sortie();
     const selection = check.selection;
     if (!selection) {
       this.open({ title: '無法出擊', lines: check.errors.map((code) => `${ERROR_TEXT[code]}（${code}）`), confirm: null });
-    } else if (check.overload) {
+      return;
+    }
+    const { rankTimeSec: rank, clearReward: reward } = mission;
+    const lines = [
+      mission.briefing,
+      `目標：${objectiveText(mission)}`,
+      `時限 ${clock(mission.timeLimitSec)}・S ${clock(rank.s)} / A ${clock(rank.a)} / B ${clock(rank.b)}`,
+      `通關獎勵 補給 ${reward.supplyPoints}・殘骸 ${reward.coreSalvage}（另計擊墜，依評價調整，扣除彈藥費）`,
+    ];
+    if (check.overload) {
       const s = this.hangar.panel().stats;
-      this.open({
-        title: '魔力過載警告',
-        lines: [
-          `魔力負載 ${Math.round(s.magicLoad * 100)}%`,
-          `耗魔 ×${s.mpCostMul.toFixed(2)}・護盾 ×${s.shieldDecayMul.toFixed(2)}・回魔 ×${s.mpRegenMul.toFixed(2)}`,
-        ],
-        confirm: { label: '確認出擊', run: () => this.actions.sortie(selection) },
-      });
-    } else this.actions.sortie(selection);
+      lines.push(
+        `⚠ 魔力過載 ${Math.round(s.magicLoad * 100)}%：耗魔 ×${s.mpCostMul.toFixed(2)}・護盾 ×${s.shieldDecayMul.toFixed(2)}・回魔 ×${s.mpRegenMul.toFixed(2)}`,
+      );
+    }
+    this.open({
+      title: `任務簡報：${mission.displayName}`,
+      lines,
+      confirm: {
+        label: check.overload ? '過載出擊' : '出擊',
+        run: () => this.actions.sortie(selection, mission.id),
+      },
+    });
+  }
+
+  /** Settlement of the sortie just flown (DEBRIEF). */
+  debrief(result: MissionResult, joined: readonly string[] = []): void {
+    // The picked mission is done; follow the campaign again.
+    if (result.success) this.missionId = null;
+    this.open({
+      title: '作戰結算',
+      lines: debriefLines(result, this.registry.mission(result.missionId), this.hangar.save.resources, joined.map((id) => this.registry.character(id).displayName)),
+      confirm: null,
+    });
+  }
+
+  private missionTab(): Node[] {
+    const { save } = this.hangar;
+    const selected = this.selectedMission();
+    return [
+      this.group(
+        '作戰任務',
+        ...this.registry.missions.map((m) => {
+          const open = missionUnlocked(this.registry, save, m.id);
+          const record = save.missions[m.id];
+          const before = m.prerequisiteMissionId;
+          const note = !open
+            ? `🔒 需先完成「${this.registry.mission(before!).displayName}」`
+            : record?.clearCount
+              ? `已完成 ${record.clearCount} 次・最佳 ${record.bestRank} ${clock(record.bestTimeSec ?? 0)}`
+              : '尚未完成';
+          const button = this.option(
+            `mission:${m.id}`,
+            `${m.order}. ${m.displayName}`,
+            `${objectiveText(m)}\n${note}`,
+            open && m.id === selected,
+            null,
+            () => {
+              this.missionId = m.id;
+              this.render();
+            },
+            !open,
+          );
+          button.classList.add('hg-wide');
+          return button;
+        }),
+      ),
+      el('p', { class: 'hg-note', text: '按右上角「出擊」閱讀簡報並出發。' }),
+    ];
   }
 
   private transaction(title: string, cost: Cost, result: TransactionResult, lines: string[], run: () => TransactionResult): void {
@@ -351,6 +424,15 @@ export class HangarScreen {
     return button;
   }
 
+  private ultimateNote({ ultimate }: WeaponData): string {
+    if (!ultimate) return '';
+    const open = (this.hangar.save.missions[ultimate.requiresMissionId]?.clearCount ?? 0) > 0;
+    const when = open
+      ? `每次出擊 ${ultimate.usesPerSortie} 次`
+      : `🔒 通關「${this.registry.mission(ultimate.requiresMissionId).displayName}」解鎖`;
+    return `・${ultimate.displayName}：${when}`;
+  }
+
   private group(title: string, ...children: (Node | null)[]): HTMLElement {
     return el('div', { class: 'hg-group' }, el('h2', { text: title }), el('div', { class: 'hg-options' }, ...children));
   }
@@ -360,6 +442,7 @@ export class HangarScreen {
       loadout: () => this.loadoutTab(),
       upgrade: () => this.upgradeTab(),
       research: () => this.researchTab(),
+      mission: () => this.missionTab(),
       settings: () => this.settingsTab(),
     }[this.tab];
     this.content.replaceChildren(...view());
@@ -373,12 +456,24 @@ export class HangarScreen {
     const preview = (patch: Partial<SavedLoadout>) => () => this.panelFor(hangar.save, patch);
 
     const characters = registry.characters
-      .filter((c) => c.availability === 'mvp' && owned.characterIds.includes(c.id))
+      .filter((c) => c.availability === 'mvp')
       .map((c) =>
-        this.option(
+        !owned.characterIds.includes(c.id)
+          ? this.option(
+              `char:${c.id}`,
+              c.displayName,
+              `🔒 通關「${registry.mission(c.requiresMissionId!).displayName}」後加入`,
+              false,
+              null,
+              () => {},
+              true,
+            )
+          : this.option(
           `char:${c.id}`,
           c.displayName,
-          NATION[c.nationality],
+          (c.shieldMpMul ?? 1) < 1
+            ? `${NATION[c.nationality]}・特長：巨大護盾（耗魔 ×${c.shieldMpMul}${c.shieldCoverM ? '、掩護護衛船' : ''}）`
+            : NATION[c.nationality],
           c.id === hangar.characterId,
           () => panelOf(registry, selectionOf(registry, hangar.save, c.id, hangar.save.loadouts[c.id]!)),
           () => {
@@ -392,7 +487,7 @@ export class HangarScreen {
 
     /** Locked gear is previewed and offered for research instead of being equipped. */
     const strikers = registry.strikers.map((s) => {
-      const has = owned.strikerIds.includes(s.id);
+      const has = isOwned(registry, hangar.save, hangar.characterId, 'striker', s.id);
       return this.option(
         `striker:${s.id}`,
         s.displayName,
@@ -403,12 +498,12 @@ export class HangarScreen {
       );
     });
     const gear = (w: WeaponData, patch: Partial<SavedLoadout>, key: string, selected: boolean) => {
-      const has = owned.weaponIds.includes(w.id);
+      const has = isOwned(registry, hangar.save, hangar.characterId, 'weapon', w.id);
       const usable = !w.requiredCharacterTag || character.tags.includes(w.requiredCharacterTag);
       return this.option(
         key,
         w.displayName,
-        !usable ? '此角色無法使用' : has ? `${w.massKg} kg` : '🔒 未研發',
+        !usable ? '此角色無法使用' : `${has ? `${w.massKg} kg` : '🔒 未研發'}${this.ultimateNote(w)}`,
         selected,
         preview(patch),
         () => (has ? this.apply(patch) : this.askUnlock('weapon', w.id, patch)),
@@ -554,7 +649,6 @@ export class HangarScreen {
 
   private researchTab(): Node[] {
     const { registry, hangar } = this;
-    const owned = hangar.save.unlocked;
     const nations = [...new Set(registry.strikers.map((s) => s.nationality))];
     const trees = nations.map((nation) =>
       this.group(
@@ -563,7 +657,7 @@ export class HangarScreen {
           .filter((s) => s.nationality === nation)
           .sort((a, b) => a.tier - b.tier)
           .map((s) => {
-            const has = owned.strikerIds.includes(s.id);
+            const has = isOwned(registry, hangar.save, hangar.characterId, 'striker', s.id);
             const from = s.prerequisiteStrikerIds.map((id) => registry.striker(id).displayName).join('、');
             const note = [
               `階層 ${s.tier}${from ? `・前置 ${from}` : ''}${s.requiresMissionId ? `・任務 ${s.requiresMissionId}` : ''}`,
@@ -586,7 +680,7 @@ export class HangarScreen {
     const weapons = this.group(
       '武器',
       ...registry.weapons.map((w) => {
-        const has = owned.weaponIds.includes(w.id);
+        const has = isOwned(registry, hangar.save, hangar.characterId, 'weapon', w.id);
         const button = this.option(
           `arm:${w.id}`,
           w.displayName,
@@ -615,19 +709,53 @@ export class HangarScreen {
     };
     range.addEventListener('input', change);
     range.addEventListener('change', change);
-    const toggle = (key: 'invertY' | 'holdToShield', label: string, on: string, off: string) =>
+    const toggle = (key: 'invertY' | 'holdToShield' | 'reduceFlashes' | 'showTips', label: string, on: string, off: string) =>
       this.option(`set:${key}`, label, settings[key] ? on : off, false, null, () => {
-        this.hangar.setSettings({ [key]: !this.hangar.save.settings[key] });
+        this.changeSettings({ [key]: !this.hangar.save.settings[key] });
+        this.render();
+      });
+    const volume = (key: 'masterVolume' | 'bgmVolume' | 'sfxVolume', label: string) => {
+      const input = el('input', { key: `set:${key}` });
+      Object.assign(input, { type: 'range', min: '0', max: '1', step: '0.05', value: String(settings[key]) });
+      const shown = el('span', { text: `${Math.round(settings[key] * 100)}%` });
+      const apply = () => {
+        this.changeSettings({ [key]: Number(input.value) });
+        shown.textContent = `${Math.round(Number(input.value) * 100)}%`;
+      };
+      input.addEventListener('input', apply);
+      input.addEventListener('change', apply);
+      return el('label', { class: 'hg-slider' }, el('span', { text: label }), input, shown);
+    };
+    const quality = (value: Settings['quality'], label: string) =>
+      this.option(`set:quality:${value}`, label, '', settings.quality === value, null, () => {
+        this.changeSettings({ quality: value });
+        this.render();
+      });
+    const difficulty = (value: Settings['difficulty'], label: string) =>
+      this.option(`set:difficulty:${value}`, label, '', settings.difficulty === value, null, () => {
+        this.changeSettings({ difficulty: value });
         this.render();
       });
     return [
+      this.group('難度', difficulty('relaxed', '輕鬆'), difficulty('normal', '標準'), difficulty('hard', '困難'), difficulty('ace', '王牌')),
+      this.group('教學', toggle('showTips', '情境提示', '開啟', '關閉')),
       el('label', { class: 'hg-slider' }, el('span', { text: '視角靈敏度' }), range, value),
       this.group(
         '操作',
         toggle('invertY', '垂直視角', '反轉', '正常'),
         toggle('holdToShield', '護盾按法', '按住展開', '按一下切換'),
       ),
+      volume('masterVolume', '主音量'),
+      volume('sfxVolume', '音效'),
+      volume('bgmVolume', '音樂'),
+      this.group('畫面', toggle('reduceFlashes', '降低閃光', '開啟', '關閉')),
+      this.group('畫質', quality('low', '低'), quality('medium', '中'), quality('high', '高')),
     ];
+  }
+
+  private changeSettings(patch: Partial<Settings>): void {
+    this.hangar.setSettings(patch);
+    this.actions.settingsChanged(this.hangar.save.settings);
   }
 
   private renderPanel(): void {

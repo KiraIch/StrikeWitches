@@ -199,6 +199,7 @@ describe('melee (02 §2.10)', () => {
       phase: 'ACTIVE',
       timer: 2,
       axis: v3(0, 0, 1),
+      targetId: 'player',
       emitterOffsetM: rotate({ ...enemy.orientation, x: -enemy.orientation.x, y: -enemy.orientation.y, z: -enemy.orientation.z }, sub(origin, enemy.position)),
       up: v3(0, 1, 0),
       angleDeg: 0,

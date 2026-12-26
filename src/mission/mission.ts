@@ -1,0 +1,231 @@
+/** Waves, convoy, resupply zone, miasma, victory and settlement of one mission (04 §4.5, §4.6). */
+import type { EventBus } from '../core/eventBus';
+import { formationPoints } from '../core/formation';
+import { add, FORWARD, length, rotate, sub, v3 } from '../core/math';
+import type { DamagePort, EnemyPort } from '../core/ports';
+import { ratePerformance } from './score';
+import type {
+  Difficulty,
+  ScoreState,
+  ConvoyShip,
+  Cost,
+  MissionData,
+  MissionEndReason,
+  MissionResult,
+  MissionState,
+  Rank,
+  Tuning,
+  WitchState,
+} from '../core/types';
+
+/** The resupply cylinder reaches this far above and below its centre. */
+const ZONE_HALF_HEIGHT_M = 150;
+/** Ships stop here, as a share of the arena radius. */
+const CONVOY_STOP_RATIO = 0.9;
+const EPS = 1e-9;
+
+export { formationPoints };
+
+export function createConvoy(mission: MissionData): ConvoyShip[] {
+  const c = mission.convoy;
+  if (!c) return [];
+  const [x, y, z] = c.centerM;
+  return formationPoints('line', c.count, v3(x, y, z), c.spacingM).map((position, i) => ({
+    actorId: `ship_${i}`,
+    kind: 'convoy',
+    faction: 'ally',
+    defId: c.visualId,
+    position,
+    orientation: { x: 0, y: 0, z: 0, w: 1 },
+    velocity: v3(0, 0, -c.speedMps),
+    hp: c.hpEach,
+    hpMax: c.hpEach,
+    alive: true,
+  }));
+}
+
+/** S, A, B within the limits, otherwise C; a lost ship caps the rank at A (04 §4.6). */
+export function rankFor(timeSec: number, limits: MissionData['rankTimeSec'], lostShip: boolean): Rank {
+  const rank: Rank = timeSec <= limits.s ? 'S' : timeSec <= limits.a ? 'A' : timeSec <= limits.b ? 'B' : 'C';
+  return lostShip && rank === 'S' ? 'A' : rank;
+}
+
+/** supply_gain and salvage_gain of 04 §4.6. */
+export function missionGain(tuning: Tuning, clearReward: Cost, kills: Cost, rank: Rank | null, supplyMul = 1): Cost {
+  const e = tuning.economy;
+  if (rank === null) return { supplyPoints: Math.floor(kills.supplyPoints * e.failKillRewardMul + EPS), coreSalvage: 0 };
+  const mul = { S: e.rankMulS, A: e.rankMulA, B: e.rankMulB, C: e.rankMulC }[rank];
+  return {
+    supplyPoints: Math.floor((clearReward.supplyPoints + kills.supplyPoints) * mul * supplyMul + EPS),
+    coreSalvage: clearReward.coreSalvage + kills.coreSalvage,
+  };
+}
+
+export interface MissionContext {
+  mission: MissionData;
+  tuning: Tuning;
+  bus: EventBus;
+  enemies: EnemyPort;
+  damage: DamagePort;
+  convoy: ConvoyShip[];
+  rewardsOf(enemyId: string): Cost;
+  ammoCost(): number;
+  /** Performance rank (09 A5); without it the rank is the time tier alone. */
+  score?: { state: ScoreState; player: Pick<WitchState, 'hp' | 'hpMax'> };
+  difficulty?: Difficulty;
+}
+
+export interface Mission {
+  state: MissionState;
+  /** Step 2 of 01 §1.5: convoy movement and due waves. */
+  stepSpawns(dt: number): void;
+  /** Step 9: rewards, miasma, resupply, objective and time limit. */
+  stepObjective(player: WitchState, dt: number): void;
+  /** Ends the mission at once (development builds and tests). */
+  finish(success: boolean): void;
+}
+
+export function createMission(ctx: MissionContext): Mission {
+  const { mission, bus, enemies } = ctx;
+  const state: MissionState = {
+    missionId: mission.id,
+    timeSec: 0,
+    nextWave: 0,
+    clearedSec: -1,
+    waveActorIds: [],
+    killRewards: { supplyPoints: 0, coreSalvage: 0 },
+    dwellSec: 0,
+    usesLeft: mission.resupplyZone.uses,
+    result: null,
+  };
+  /** One resupply per visit: the player has to leave before the zone works again [設計假設]. */
+  let served = false;
+  let started = false;
+  const [sx, sy, sz] = mission.playerSpawnM;
+  const spawnPoint = v3(sx, sy, sz);
+  const survivors = () => ctx.convoy.filter((s) => s.alive).length;
+
+  function spawnWave(): void {
+    const wave = mission.waves[state.nextWave]!;
+    state.waveActorIds = wave.spawns.flatMap((spawn) => {
+      const [x, y, z] = spawn.centerM;
+      return formationPoints(spawn.formation, spawn.count, v3(x, y, z), spawn.spacingM).map((at) =>
+        enemies.spawn(spawn.enemyId, at, sub(spawnPoint, at)),
+      );
+    });
+    state.nextWave += 1;
+    state.clearedSec = -1;
+    bus.emit('mission:waveSpawned', { missionId: mission.id, waveId: wave.id });
+  }
+
+  function end(success: boolean, reason: MissionEndReason): void {
+    if (state.result) return;
+    const lost = ctx.convoy.some((s) => !s.alive);
+    const rated = ctx.score
+      ? ratePerformance(ctx.tuning, mission, ctx.score.state, { timeSec: state.timeSec, hp: ctx.score.player.hp, hpMax: ctx.score.player.hpMax, lostShip: lost })
+      : null;
+    const rank = !success ? null : rated ? rated.rank : rankFor(state.timeSec, mission.rankTimeSec, lost);
+    const supplyMul = ctx.tuning.difficulty[ctx.difficulty ?? 'normal'].supplyMul;
+    state.result = {
+      missionId: mission.id,
+      success,
+      reason,
+      timeSec: state.timeSec,
+      rank,
+      killRewards: { ...state.killRewards },
+      gain: missionGain(ctx.tuning, mission.clearReward, state.killRewards, rank, supplyMul),
+      ...(rated ? { performance: rated.performance } : {}),
+      difficulty: ctx.difficulty ?? 'normal',
+      ammoCost: ctx.ammoCost(),
+      convoySurvivors: mission.convoy ? survivors() : null,
+    } satisfies MissionResult;
+    bus.emit('mission:ended', state.result);
+  }
+
+  function resupplyStep(player: WitchState, dt: number): void {
+    const zone = mission.resupplyZone;
+    const [x, y, z] = zone.centerM;
+    const inside =
+      player.hp > 0 &&
+      Math.hypot(player.position.x - x, player.position.z - z) <= zone.radiusM &&
+      Math.abs(player.position.y - y) <= ZONE_HALF_HEIGHT_M;
+    if (!inside) {
+      served = false;
+      state.dwellSec = 0;
+      return;
+    }
+    if (served || state.usesLeft <= 0) return;
+    state.dwellSec += dt;
+    if (state.dwellSec < zone.dwellSec - EPS) return;
+    state.dwellSec = 0;
+    state.usesLeft -= 1;
+    served = true;
+    bus.emit('mission:resupplied', { actorId: player.actorId, usesLeft: state.usesLeft });
+  }
+
+  return {
+    state,
+    stepSpawns(dt) {
+      if (state.result) return;
+      if (!started) {
+        started = true;
+        bus.emit('mission:started', { missionId: mission.id });
+      }
+      state.timeSec += dt;
+      const stop = mission.arenaRadiusM * CONVOY_STOP_RATIO;
+      for (const ship of ctx.convoy) {
+        if (!ship.alive) continue;
+        const next = add(ship.position, v3(0, 0, ship.velocity.z * dt));
+        if (length(v3(next.x, 0, next.z)) > stop && Math.abs(next.z) > Math.abs(ship.position.z)) continue;
+        ship.position = next;
+      }
+      const wave = mission.waves[state.nextWave];
+      if (!wave) return;
+      if (wave.trigger === 'previous_wave_cleared') {
+        if (enemies.countAlive(state.waveActorIds) > (wave.remainingAtMost ?? 0)) return;
+        state.clearedSec = state.clearedSec < 0 ? 0 : state.clearedSec + dt;
+        if (state.clearedSec >= wave.delaySec - EPS) spawnWave();
+      } else if (state.timeSec >= wave.delaySec - EPS) spawnWave();
+    },
+
+    stepObjective(player, dt) {
+      if (state.result) return;
+      const { type, targetEnemyId } = mission.objective;
+      let coreTaken = false;
+      for (const kill of enemies.takeDestroyed()) {
+        if (kill.summoned) continue;
+        const reward = ctx.rewardsOf(kill.enemyId);
+        state.killRewards.supplyPoints += reward.supplyPoints;
+        state.killRewards.coreSalvage += reward.coreSalvage;
+        if (type === 'destroy_core' && kill.enemyId === targetEnemyId) coreTaken = true;
+      }
+      // Miasma surrounds the flyer, so a raised shield takes it whichever way she faces [設計假設].
+      for (const zone of mission.miasmaZones) {
+        const [x, y, z] = zone.centerM;
+        if (length(sub(player.position, v3(x, y, z))) > zone.radiusM) continue;
+        ctx.damage.applyToActor(player.actorId, zone.damagePerSec * dt, {
+          sourceId: 'miasma',
+          ambient: true,
+          toSource: rotate(player.orientation, FORWARD),
+        });
+      }
+      resupplyStep(player, dt);
+
+      const cleared = state.nextWave === mission.waves.length && enemies.aliveCount() === 0;
+      const minShips = mission.convoy?.minSurvivors ?? 0;
+      // Victory wins a tie within one step.
+      const won =
+        type === 'destroy_core'
+          ? coreTaken
+          : type === 'survive'
+            ? player.hp > 0 && state.timeSec >= mission.objective.surviveSec! - EPS
+            : cleared && survivors() >= minShips;
+      if (won) return end(true, 'cleared');
+      if (player.hp <= 0) end(false, 'defeated');
+      else if (survivors() < minShips) end(false, 'convoy_lost');
+      else if (state.timeSec > mission.timeLimitSec + EPS) end(false, 'time_limit');
+    },
+
+    finish: (success) => end(success, success ? 'cleared' : 'defeated'),
+  };
+}

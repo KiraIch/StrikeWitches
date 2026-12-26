@@ -6,6 +6,7 @@ import type {
   CoreStateName,
   FlightState,
   GameMode,
+  MissionResult,
   PlateStateName,
   RejectReason,
   SavedLoadout,
@@ -29,17 +30,34 @@ export interface EventMap {
   'ability:ended': { actorId: string; abilityType: string };
   'ability:rejected': { actorId: string; reason: 'mp' | 'cooldown' | 'state' | 'weapon' };
   'weapon:ammoFallback': { actorId: string; slot: Slot; reason: 'mp' };
+  'ultimate:charging': { actorId: string };
+  'ultimate:released': { actorId: string; weaponId: string; origin: Vec3; direction: Vec3; rangeM: number; arcDeg: number };
   'melee:swung': { actorId: string; weaponId: string; origin: Vec3; direction: Vec3 };
   'melee:boltsCleared': { actorId: string; center: Vec3; count: number };
+  'mission:started': { missionId: string };
+  'mission:waveSpawned': { missionId: string; waveId: string };
+  'mission:resupplied': { actorId: string; usesLeft: number };
+  'mission:ended': MissionResult;
   'combat:actorHealed': { targetId: string; amount: number };
   'combat:actorDefeated': { targetId: string; sourceId: string };
   'enemy:spawned': { actorId: string; enemyId: string };
   'enemy:attackPhaseChanged': { actorId: string; attackInstanceId: number; attackId: string; phase: AttackPhase | 'COOLDOWN' };
-  'enemy:plateHit': { actorId: string; plateId: string; damage: number; efficiency: number; position: Vec3 };
+  'enemy:plateHit': {
+    actorId: string;
+    plateId: string;
+    damage: number;
+    efficiency: number;
+    position: Vec3;
+    sourceId: string;
+    kind: 'normal' | 'pierce' | 'glance';
+  };
   'enemy:plateStateChanged': { actorId: string; plateId: string; from: PlateStateName; to: PlateStateName };
-  'enemy:coreHit': { actorId: string; damage: number; position: Vec3 };
+  'enemy:coreHit': { actorId: string; damage: number; position: Vec3; sourceId: string; hidden: boolean };
+  'enemy:phaseChanged': { actorId: string; enemyId: string; phaseId: string; index: number; total: number };
+  'combat:perfectEvade': { actorId: string; sourceId: string; position: Vec3 };
+  'score:chainChanged': { chain: number; mul: number; reason: 'gain' | 'hit_taken' | 'timeout' };
   'enemy:coreStateChanged': { actorId: string; from: CoreStateName; to: CoreStateName };
-  'enemy:destroyed': { actorId: string; enemyId: string; position: Vec3 };
+  'enemy:destroyed': { actorId: string; enemyId: string; position: Vec3; sourceId: string; sizeClass: 'small' | 'medium' | 'large' | 'fortress' };
   'weapon:fired': {
     actorId: string;
     slot: Slot;
@@ -53,7 +71,7 @@ export interface EventMap {
   'weapon:reloadFinished': { actorId: string; slot: Slot };
   'weapon:overheated': { actorId: string; slot: Slot; hand: 0 | 1 };
   'weapon:cooledDown': { actorId: string; slot: Slot; hand: 0 | 1 };
-  'combat:actorDamaged': { targetId: string; sourceId: string; amount: number; position: Vec3 };
+  'combat:actorDamaged': { targetId: string; sourceId: string; amount: number; position: Vec3; toSource: Vec3 | null };
   'hangar:loadoutChanged': { characterId: string; loadout: SavedLoadout; panel: object };
   'hangar:transactionCompleted': { kind: TransactionKind; targetId: string; cost: Cost };
   'hangar:transactionRejected': { kind: TransactionKind; targetId: string; reason: RejectReason };

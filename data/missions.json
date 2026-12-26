@@ -1,0 +1,1059 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "mission_01",
+      "displayName": "海峽攔截",
+      "briefing": "觀測站回報：低空出現成群稜片，正沿海峽逼近。先肅清子機群，隨後出現的裝甲個體需打穿外殼才能看見核心。彈藥不足時返回後方的補給空域。",
+      "order": 1,
+      "prerequisiteMissionId": null,
+      "environment": "channel_day",
+      "arenaRadiusM": 3000,
+      "playerSpawnM": [0, 600, 0],
+      "timeLimitSec": 480,
+      "enemyHpMul": 0.9,
+      "enemyDamageMul": 0.8,
+      "objective": {
+        "type": "destroy_all",
+        "targetEnemyId": null
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 400, 1500],
+        "radiusM": 120,
+        "dwellSec": 6,
+        "uses": 2
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 4,
+              "formation": "vee",
+              "centerM": [0, 600, -1200],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 2,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [400, 700, -1200],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 1
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 800, -1400],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 800, -1300],
+              "spacingM": 80
+            }
+          ],
+          "remainingAtMost": 2
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 900,
+        "coreSalvage": 2
+      },
+      "rankTimeSec": {
+        "s": 150,
+        "a": 240,
+        "b": 360
+      },
+      "bgmId": "bgm.mission_01",
+      "chainPar": 6,
+      "bonusObjectives": [
+        {
+          "type": "hp_above",
+          "value": 0.5
+        },
+        {
+          "type": "chain_at_least",
+          "value": 5
+        }
+      ],
+      "tutorial": [
+        {
+          "id": "move",
+          "text": "用 WASD 移動，Space / C 升降",
+          "touchText": "左側拖曳可移動",
+          "padText": "左搖桿移動，A / L3 升降",
+          "trigger": "start",
+          "completeOn": "moved",
+          "timeoutSec": 14
+        },
+        {
+          "id": "hit",
+          "text": "對準敵人按左鍵射擊",
+          "touchText": "按住射擊鈕攻擊敵人",
+          "padText": "按 RT 射擊敵人",
+          "trigger": "previous_done",
+          "completeOn": "fired_hit",
+          "timeoutSec": 14
+        },
+        {
+          "id": "lock",
+          "text": "按 T 鎖定目標",
+          "touchText": "點鎖定鈕鎖定目標",
+          "padText": "按 R3 鎖定目標",
+          "trigger": "previous_done",
+          "completeOn": "locked",
+          "timeoutSec": 14
+        },
+        {
+          "id": "evade",
+          "text": "按 F 緊急閃避",
+          "touchText": "點閃避鈕緊急閃避",
+          "padText": "按 B 緊急閃避",
+          "trigger": "previous_done",
+          "completeOn": "evaded",
+          "timeoutSec": 14
+        },
+        {
+          "id": "shield",
+          "text": "按住 E 以護盾擋下攻擊",
+          "touchText": "點護盾鈕擋下攻擊",
+          "padText": "按住 RB 擋下攻擊",
+          "trigger": "previous_done",
+          "completeOn": "shield_blocked",
+          "timeoutSec": 14
+        },
+        {
+          "id": "plate",
+          "text": "集中打同一面外殼",
+          "touchText": "集中打同一面外殼",
+          "padText": "集中打同一面外殼",
+          "trigger": "core_enemy",
+          "completeOn": "plate_broken",
+          "timeoutSec": 14
+        },
+        {
+          "id": "core",
+          "text": "核心露出，攻擊紅光",
+          "touchText": "核心露出，攻擊紅光",
+          "padText": "核心露出，攻擊紅光",
+          "trigger": "core_exposed",
+          "completeOn": "core_hit",
+          "timeoutSec": 14
+        },
+        {
+          "id": "ammo",
+          "text": "彈匣用盡時飛往補給區停留",
+          "touchText": "彈匣用盡時飛往補給區停留",
+          "padText": "彈匣用盡時飛往補給區停留",
+          "trigger": "low_ammo",
+          "completeOn": "resupplied",
+          "timeoutSec": 14
+        }
+      ]
+    },
+    {
+      "id": "mission_02",
+      "displayName": "船團護衛",
+      "briefing": "三艘運輸船正向北航行。敵群會分出兵力攻擊船隻，至少保住一艘抵達即可完成任務；全部保住才能取得最高評價。",
+      "order": 2,
+      "prerequisiteMissionId": "mission_01",
+      "environment": "channel_overcast",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 500, 300],
+      "timeLimitSec": 600,
+      "enemyHpMul": 1.0,
+      "enemyDamageMul": 1.0,
+      "objective": {
+        "type": "protect_convoy",
+        "targetEnemyId": null
+      },
+      "convoy": {
+        "count": 3,
+        "hpEach": 1500,
+        "minSurvivors": 1,
+        "centerM": [0, 5, 0],
+        "spacingM": 150,
+        "speedMps": 6,
+        "visualId": "vis.ally.convoy_ship"
+      },
+      "resupplyZone": {
+        "centerM": [0, 300, 1200],
+        "radiusM": 120,
+        "dwellSec": 6,
+        "uses": 2
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "vee",
+              "centerM": [0, 500, -1500],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-600, 700, -1500],
+              "spacingM": 200
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 4,
+              "formation": "vee",
+              "centerM": [600, 500, -1500],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 900, -2000],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 4,
+              "formation": "sphere",
+              "centerM": [0, 900, -1900],
+              "spacingM": 80
+            }
+          ],
+          "remainingAtMost": 1
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 1500,
+        "coreSalvage": 4
+      },
+      "rankTimeSec": {
+        "s": 270,
+        "a": 390,
+        "b": 510
+      },
+      "bgmId": "bgm.mission_02",
+      "chainPar": 10,
+      "bonusObjectives": [
+        {
+          "type": "convoy_intact",
+          "value": 1
+        },
+        {
+          "type": "chain_at_least",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": "mission_03",
+      "displayName": "要塞突入",
+      "briefing": "高空偵測到巨大的結晶巢體。摧毀巢體核心即可結束作戰，其餘敵機會隨之撤離。外殼再生很快，請集中攻擊單一方向。",
+      "order": 3,
+      "prerequisiteMissionId": "mission_02",
+      "environment": "sea_dusk",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [0, 1000, 1500],
+      "timeLimitSec": 900,
+      "enemyHpMul": 1.0,
+      "enemyDamageMul": 1.15,
+      "objective": {
+        "type": "destroy_core",
+        "targetEnemyId": "neuroi_fortress_xl"
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 2800],
+        "radiusM": 120,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 1000, -900],
+              "spacingM": 250
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "vee",
+              "centerM": [0, 1100, -900],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [500, 1200, -1500],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-500, 1100, -1200],
+              "spacingM": 0
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 8,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fortress_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1500, -1500],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "sphere",
+              "centerM": [0, 1500, -1350],
+              "spacingM": 120
+            }
+          ],
+          "remainingAtMost": 0
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 2500,
+        "coreSalvage": 8
+      },
+      "rankTimeSec": {
+        "s": 420,
+        "a": 600,
+        "b": 780
+      },
+      "bgmId": "bgm.mission_03",
+      "chainPar": 10,
+      "bonusObjectives": [
+        {
+          "type": "time_under",
+          "value": 480
+        },
+        {
+          "type": "perfect_evades",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "id": "mission_04",
+      "displayName": "碎雲伏擊",
+      "briefing": "雲層裡的反應忽隱忽現。擬體會裝作雲塊，靠近或命中才現形。保持高度與距離，先清子機，再逐一擊破現形的目標。",
+      "order": 4,
+      "prerequisiteMissionId": "mission_03",
+      "environment": "storm_front",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 700, 500],
+      "timeLimitSec": 540,
+      "enemyHpMul": 1,
+      "enemyDamageMul": 1,
+      "objective": {
+        "type": "destroy_all",
+        "targetEnemyId": null
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 500, 1800],
+        "radiusM": 120,
+        "dwellSec": 6,
+        "uses": 2
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "vee",
+              "centerM": [0, 700, -1300],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 2,
+          "spawns": [
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 800, -1200],
+              "spacingM": 300
+            }
+          ],
+          "remainingAtMost": 2,
+          "callout": "雲層中有異常反應"
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [-900, 700, -900],
+              "spacingM": 40
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [900, 800, -900],
+              "spacingM": 0
+            }
+          ],
+          "remainingAtMost": 1
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 900, -1500],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 900, -1300],
+              "spacingM": 300
+            }
+          ],
+          "remainingAtMost": 2
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 1700,
+        "coreSalvage": 5
+      },
+      "rankTimeSec": {
+        "s": 210,
+        "a": 300,
+        "b": 420
+      },
+      "chainPar": 10,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 9
+        },
+        {
+          "type": "hp_above",
+          "value": 0.5
+        }
+      ],
+      "bgmId": "bgm.mission_01"
+    },
+    {
+      "id": "mission_05",
+      "displayName": "長程壓制",
+      "briefing": "撐過三分半鐘等待主力抵達。遠方有狙擊個體，看到預警線就持續橫移，有空檔再切入近距離擊破。",
+      "order": 5,
+      "prerequisiteMissionId": "mission_04",
+      "environment": "sea_dusk",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 900, 0],
+      "timeLimitSec": 240,
+      "enemyHpMul": 1,
+      "enemyDamageMul": 1,
+      "objective": {
+        "type": "survive",
+        "targetEnemyId": null,
+        "surviveSec": 210
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1200],
+        "radiusM": 120,
+        "dwellSec": 6,
+        "uses": 2
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "vee",
+              "centerM": [0, 900, -1300],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 35,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 1100, -1500],
+              "spacingM": 300
+            }
+          ],
+          "callout": "遠方有狙擊反應"
+        },
+        {
+          "id": "wave_3",
+          "trigger": "elapsed",
+          "delaySec": 70,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [1200, 900, 0],
+              "spacingM": 40
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 900, 1300],
+              "spacingM": 0
+            }
+          ]
+        },
+        {
+          "id": "wave_4",
+          "trigger": "elapsed",
+          "delaySec": 105,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1300, 1000, 0],
+              "spacingM": 200
+            }
+          ]
+        },
+        {
+          "id": "wave_5",
+          "trigger": "elapsed",
+          "delaySec": 140,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1200, -1500],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 900, -1200],
+              "spacingM": 200
+            }
+          ]
+        },
+        {
+          "id": "wave_6",
+          "trigger": "elapsed",
+          "delaySec": 175,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "sphere",
+              "centerM": [0, 1000, 1300],
+              "spacingM": 100
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1000, -1300],
+              "spacingM": 0
+            }
+          ]
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 1900,
+        "coreSalvage": 5
+      },
+      "rankTimeSec": {
+        "s": 180,
+        "a": 200,
+        "b": 210
+      },
+      "chainPar": 14,
+      "bonusObjectives": [
+        {
+          "type": "perfect_evades",
+          "value": 4
+        },
+        {
+          "type": "chain_at_least",
+          "value": 12
+        }
+      ],
+      "bgmId": "bgm.mission_02"
+    },
+    {
+      "id": "mission_06",
+      "displayName": "凍港護航",
+      "briefing": "護送四艘運輸船駛離凍港。疾行體直撲船團需優先攔截；凍息環體的寒氣可用護盾正面擋下。",
+      "order": 6,
+      "prerequisiteMissionId": "mission_05",
+      "environment": "channel_overcast",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 500, 300],
+      "timeLimitSec": 660,
+      "enemyHpMul": 1,
+      "enemyDamageMul": 1,
+      "objective": {
+        "type": "protect_convoy",
+        "targetEnemyId": null
+      },
+      "convoy": {
+        "count": 4,
+        "hpEach": 1500,
+        "minSurvivors": 2,
+        "centerM": [0, 5, 0],
+        "spacingM": 150,
+        "speedMps": 6,
+        "visualId": "vis.ally.convoy_ship"
+      },
+      "resupplyZone": {
+        "centerM": [0, 300, 1200],
+        "radiusM": 120,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 8,
+              "formation": "line",
+              "centerM": [0, 500, -1600],
+              "spacingM": 60
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 40,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [1300, 500, -400],
+              "spacingM": 60
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 600, -1500],
+              "spacingM": 0
+            }
+          ],
+          "callout": "右舷有另一群"
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 700, -1500],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 4,
+              "formation": "vee",
+              "centerM": [400, 600, -1400],
+              "spacingM": 40
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 900, -2000],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 6,
+              "formation": "line",
+              "centerM": [-1300, 500, -400],
+              "spacingM": 60
+            }
+          ],
+          "remainingAtMost": 1
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 2200,
+        "coreSalvage": 6
+      },
+      "rankTimeSec": {
+        "s": 300,
+        "a": 420,
+        "b": 540
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "convoy_intact",
+          "value": 1
+        },
+        {
+          "type": "time_under",
+          "value": 420
+        }
+      ],
+      "bgmId": "bgm.mission_02"
+    },
+    {
+      "id": "mission_07",
+      "displayName": "分光迷陣",
+      "briefing": "巢片受創後會分裂並藏起核心。分裂後找出重組外殼的本體，用範圍火力或連續射擊收拾分身。",
+      "order": 7,
+      "prerequisiteMissionId": "mission_06",
+      "environment": "night_clear",
+      "arenaRadiusM": 3500,
+      "playerSpawnM": [0, 900, 500],
+      "timeLimitSec": 720,
+      "enemyHpMul": 1,
+      "enemyDamageMul": 1.1,
+      "objective": {
+        "type": "destroy_all",
+        "targetEnemyId": null
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 600, 1800],
+        "radiusM": 120,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 1100, -1500],
+              "spacingM": 300
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 4,
+              "formation": "vee",
+              "centerM": [0, 900, -1200],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1000, -1500],
+              "spacingM": 0
+            }
+          ],
+          "remainingAtMost": 1
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [1200, 900, -600],
+              "spacingM": 200
+            },
+            {
+              "enemyId": "neuroi_mimic_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-1200, 900, -600],
+              "spacingM": 200
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_4",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_splitter_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1000, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_bulwark_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [0, 900, -1300],
+              "spacingM": 250
+            }
+          ],
+          "remainingAtMost": 1
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 2600,
+        "coreSalvage": 8
+      },
+      "rankTimeSec": {
+        "s": 330,
+        "a": 450,
+        "b": 600
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "chain_at_least",
+          "value": 10
+        },
+        {
+          "type": "time_under",
+          "value": 480
+        }
+      ],
+      "bgmId": "bgm.mission_01"
+    },
+    {
+      "id": "mission_08",
+      "displayName": "母體決戰",
+      "briefing": "母體持有兩顆核心，外殼重組時暫停強攻、清掉護衛。打穿任一側外殼，集中火力擊破露出的核心。",
+      "order": 8,
+      "prerequisiteMissionId": "mission_07",
+      "environment": "night_clear",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [0, 1100, 1500],
+      "timeLimitSec": 900,
+      "enemyHpMul": 1,
+      "enemyDamageMul": 1.1,
+      "objective": {
+        "type": "destroy_core",
+        "targetEnemyId": "neuroi_carrier_xl"
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 700, 2900],
+        "radiusM": 120,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 5,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 8,
+              "formation": "vee",
+              "centerM": [0, 1100, -900],
+              "spacingM": 40
+            },
+            {
+              "enemyId": "neuroi_rocket_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1200, -1000],
+              "spacingM": 0
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_frost_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [400, 1200, -1300],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 2,
+              "formation": "line",
+              "centerM": [-400, 1300, -1500],
+              "spacingM": 300
+            }
+          ],
+          "remainingAtMost": 2
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 6,
+          "spawns": [
+            {
+              "enemyId": "neuroi_carrier_xl",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 1500, -1600],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 6,
+              "formation": "sphere",
+              "centerM": [0, 1500, -1400],
+              "spacingM": 120
+            }
+          ],
+          "callout": "母體接近"
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 3600,
+        "coreSalvage": 12
+      },
+      "rankTimeSec": {
+        "s": 420,
+        "a": 600,
+        "b": 780
+      },
+      "chainPar": 12,
+      "bonusObjectives": [
+        {
+          "type": "perfect_evades",
+          "value": 5
+        },
+        {
+          "type": "hp_above",
+          "value": 0.4
+        }
+      ],
+      "bgmId": "bgm.mission_03"
+    }
+  ]
+}

@@ -1,15 +1,17 @@
 /** Runs the real composition root with stand-ins for the DOM, the renderer and the screens. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Selection } from '../../src/core/types';
+import type { SaveData, Selection } from '../../src/core/types';
+import { registry } from '../unit/helpers';
 
 const state = vi.hoisted(() => ({
   views: [] as { disposed: number; rendered: number }[],
   failView: false,
-  actions: null as null | { sortie(selection: unknown): void },
+  actions: null as null | { sortie(selection: unknown, missionId: string): void },
   shown: 0,
   failures: [] as string[],
   hangar: null as null | { sortie(): { selection: unknown } },
   enemies: [] as number[],
+  debriefs: [] as unknown[],
 }));
 
 vi.mock('../../src/render/scene', () => ({
@@ -32,7 +34,11 @@ vi.mock('../../src/render/scene', () => ({
     dispose() {
       this.disposed++;
     }
+    zone = null;
     setMaxPixelRatio() {}
+    showMuzzle() {}
+    showShieldHit() {}
+    showShieldBreak() {}
     showCast() {}
     showSwing() {}
   },
@@ -46,6 +52,14 @@ vi.mock('../../src/ui/hud/hud', () => ({
   },
 }));
 vi.mock('../../src/ui/screens/hangar.css', () => ({}));
+vi.mock('../../src/ui/screens/titleScreen', () => ({
+  TitleScreen: class {
+    constructor(_root: unknown, private readonly start: () => void) {}
+    show() {
+      this.start();
+    }
+  },
+}));
 vi.mock('../../src/ui/screens/hangarScreen', () => ({
   HangarScreen: class {
     constructor(_root: unknown, _registry: unknown, hangar: never, actions: never) {
@@ -63,6 +77,9 @@ vi.mock('../../src/ui/screens/hangarScreen', () => ({
     saveFailed() {}
     saveWritten() {}
     render() {}
+    debrief(result: unknown) {
+      state.debriefs.push(result);
+    }
   },
 }));
 
@@ -93,21 +110,21 @@ let doc: Target;
 let elements: Record<string, ReturnType<typeof element>>;
 
 const key = (code: string) => win.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { code, repeat: false }));
-const runFrame = () => {
+const runFrame = (now = performance.now()) => {
   const pending = [...frames.values()];
   frames.clear();
-  pending.forEach((frame) => frame(performance.now()));
+  pending.forEach((frame) => frame(now));
 };
 const attached = () => [win, doc, ...Object.values(elements)].reduce((n, t) => n + t.live.size, 0);
 
-async function start(search = '') {
+async function start(search = '', localStorage: unknown = null) {
   vi.resetModules();
   frames = new Map();
   let nextFrame = 0;
-  elements = { world: element(), hud: element(), hangar: element(), rotate: element(), 'safe-area': element(), error: element() };
+  elements = { world: element(), hud: element(), hangar: element(), title: element(), rotate: element(), 'safe-area': element(), error: element() };
   win = Object.assign(new Target(), {
     location: { search },
-    localStorage: null,
+    localStorage,
     innerWidth: 812,
     innerHeight: 375,
     devicePixelRatio: 1,
@@ -127,10 +144,11 @@ async function start(search = '') {
   await import('../../src/main');
 }
 
-const sortie = () => state.actions!.sortie(state.hangar!.sortie().selection as Selection);
+const firstMission = registry.missions[0]!.id;
+const sortie = () => state.actions!.sortie(state.hangar!.sortie().selection as Selection, firstMission);
 
 beforeEach(() => {
-  Object.assign(state, { views: [], failView: false, shown: 0, failures: [], enemies: [] });
+  Object.assign(state, { views: [], failView: false, shown: 0, failures: [], enemies: [], debriefs: [] });
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -177,10 +195,50 @@ describe('sortie lifecycle', () => {
     expect(state.views).toHaveLength(1);
   });
 
-  it('uses the default enemy for an unknown ?enemy= id', async () => {
-    await start('?enemy=nobody');
-    sortie();
+  it('uses the default enemy for an unknown ?enemy= id in the development test scene', async () => {
+    await start('?enemy=nobody&character=' + registry.characters[0]!.id);
     expect(state.failures).toEqual([]);
     expect(state.enemies).toEqual([1]);
+  });
+
+  it('a campaign sortie starts without enemies: the waves come from the mission', async () => {
+    await start();
+    sortie();
+    expect(state.failures).toEqual([]);
+    expect(state.enemies).toEqual([0]);
+  });
+
+  // Smoke test of 05 §5.8 through the real composition root, the DOM and renderer being stand-ins.
+  it('title, hangar, sortie, forced clear, debrief and hangar again, with the save paid', async () => {
+    const stored = new Map<string, string>();
+    await start('', {
+      getItem: (k: string) => stored.get(k) ?? null,
+      setItem: (k: string, v: string) => void stored.set(k, v),
+      removeItem: (k: string) => void stored.delete(k),
+    });
+    const idle = attached();
+    sortie();
+    const dev = (win as unknown as { __sim: { simulation: { finish(s: boolean): void } } }).__sim;
+    const t = performance.now();
+    runFrame(t);
+    dev.simulation.finish(true);
+    runFrame(t + 16);
+    // The banner holds for a moment; the reward is already written.
+    expect(state.debriefs).toEqual([]);
+    const written = () =>
+      [...stored.values()].map((v) => JSON.parse(v)).sort((a, b) => b.revision - a.revision)[0] as SaveData;
+    expect(written().missions[firstMission]!.clearCount).toBe(1);
+    // Cleared at once with nothing fired: full time and survival, no chain, one bonus of two, so rank A.
+    const reward = registry.missions[0]!.clearReward;
+    expect(written().resources).toEqual({
+      supplyPoints: registry.tuning.economy.startSupplyPoints + reward.supplyPoints * registry.tuning.economy.rankMulA,
+      coreSalvage: reward.coreSalvage,
+    });
+    runFrame(t + 3000);
+    expect(state.debriefs).toHaveLength(1);
+    expect(state.shown).toBe(2);
+    expect(frames.size).toBe(0);
+    expect(attached()).toBe(idle);
+    expect(console.error).not.toHaveBeenCalled();
   });
 });

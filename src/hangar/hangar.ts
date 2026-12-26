@@ -1,8 +1,11 @@
 /** Hangar session over the save data: loadout changes, transactions and the sortie check. */
 import type { EventBus } from '../core/eventBus';
-import type { SaveData, SavedLoadout, Selection, Settings, TransactionKind } from '../core/types';
+import type { MissionResult, SaveData, SavedLoadout, Selection, Settings, TransactionKind } from '../core/types';
 import type { Registry } from '../data/registry';
+import { joinedIds } from './roster';
 import { savedPanel, type Panel } from './panel';
+import { defaultSavedLoadout } from '../save/save';
+import { applySettlement } from './settlement';
 import { loadoutErrors, selectionOf, unlockedAmmo, type LoadoutError } from './rules';
 import { unlock, upgrade, type TransactionResult, type UnlockKind } from './transactions';
 
@@ -74,6 +77,23 @@ export class Hangar {
   setSettings(patch: Partial<Settings>): void {
     this.save.settings = { ...this.save.settings, ...patch };
     this.persist(false);
+  }
+
+  /** A finished sortie: paid, recorded and written at once (01 §1.8). */
+  settle(result: MissionResult): string[] {
+    this.save = applySettlement(this.save, result);
+    const added = joinedIds(this.registry, this.save).filter((id) => !this.save.unlocked.characterIds.includes(id));
+    for (const id of added) {
+      this.save.unlocked.characterIds.push(id);
+      // A loadout kept from an older save wins over the default one, if it is still legal.
+      // Too little thrust only blocks the sortie (02 §2.4).
+      const kept = this.save.loadouts[id];
+      if (!kept || loadoutErrors(this.registry, this.save, id, kept).some((e) => e !== 'E_TWR_TOO_LOW')) {
+        this.save.loadouts[id] = defaultSavedLoadout(this.registry, id);
+      }
+    }
+    this.persist(true);
+    return added;
   }
 
   unlock(kind: UnlockKind, id: string): TransactionResult {

@@ -33,3 +33,12 @@
 .hg-body { min-height: 0; }
 .hg-buttons { display: flex; justify-content: flex-end; gap: 8px; padding-top: 8px; }
 @media (orientation: portrait) and (pointer: coarse) { body.in-hangar #rotate { display: flex; } }
+/* docs/09 B7: cut corners, thin lines and a short accent bar. No images. */
+#hangar { color: #f3f5ef; background: radial-gradient(120% 80% at 70% -10%, #27506a 0%, #122331 45%, #0a141d 100%); }
+#hangar button { background: #1b3344; border-color: #45616e; border-radius: 0; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); transition: background-color 160ms; }
+#hangar button[aria-pressed="true"] { background: #1f4f58; border-color: #72d6d0; box-shadow: inset 0 -3px #72d6d0; }
+#hangar button:focus-visible, #hangar input:focus-visible { outline-color: #ffe28a; outline-offset: -3px; }
+#hangar h2 { color: #72d6d0; border-left: 3px solid #72d6d0; padding-left: 6px; }
+#hangar .hg-sortie { background: #176a6a; border-color: #72d6d0; }
+.hg-header, .hg-panel { background: #122331e6; border-color: #45616e; }
+@media (prefers-reduced-motion: reduce) { #hangar button { transition: none; } }
