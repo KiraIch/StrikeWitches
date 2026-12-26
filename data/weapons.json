@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "type99_2_2_kai",
+      "displayName": "九九式二號二型改",
+      "kind": "machine_gun",
+      "slots": [
+        "main",
+        "secondary"
+      ],
+      "dualWieldable": true,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 22,
+      "ranged": {
+        "damage": 24,
+        "ap": 22,
+        "coreMul": 1,
+        "fireRateRpm": 750,
+        "fireMode": "auto",
+        "magSize": 100,
+        "reserveMags": 9,
+        "reloadSec": 2.8,
+        "heatPerShot": 2,
+        "coolPerSec": 13,
+        "dispersionDeg": 0.55,
+        "recoilDeg": 0.42,
+        "muzzleVelocityMps": 800,
+        "effectiveRangeM": 500,
+        "maxRangeM": 1200,
+        "magicMpPerShot": 0.5,
+        "supplyCostPerMag": 8,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 0,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.type99_2_2_kai",
+      "sfxId": "sfx.weapon.type99_2_2_kai"
+    },
+    {
+      "id": "mg42",
+      "displayName": "MG42",
+      "kind": "machine_gun",
+      "slots": [
+        "main",
+        "secondary"
+      ],
+      "dualWieldable": true,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 14,
+      "ranged": {
+        "damage": 13,
+        "ap": 16,
+        "coreMul": 0.9,
+        "fireRateRpm": 1200,
+        "fireMode": "auto",
+        "magSize": 200,
+        "reserveMags": 7,
+        "reloadSec": 3.4,
+        "heatPerShot": 1.6,
+        "coolPerSec": 14,
+        "dispersionDeg": 0.75,
+        "recoilDeg": 0.3,
+        "muzzleVelocityMps": 750,
+        "effectiveRangeM": 400,
+        "maxRangeM": 1000,
+        "magicMpPerShot": 0.3,
+        "supplyCostPerMag": 8,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 800,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.mg42",
+      "sfxId": "sfx.weapon.mg42"
+    },
+    {
+      "id": "mg151_20",
+      "displayName": "MG151/20",
+      "kind": "autocannon",
+      "slots": [
+        "main"
+      ],
+      "dualWieldable": true,
+      "requiredCharacterTag": null,
+      "tags": [],
+      "massKg": 46,
+      "ranged": {
+        "damage": 36,
+        "ap": 34,
+        "coreMul": 1.1,
+        "fireRateRpm": 700,
+        "fireMode": "auto",
+        "magSize": 150,
+        "reserveMags": 5,
+        "reloadSec": 4,
+        "heatPerShot": 2.9,
+        "coolPerSec": 15,
+        "dispersionDeg": 0.6,
+        "recoilDeg": 0.8,
+        "muzzleVelocityMps": 780,
+        "effectiveRangeM": 600,
+        "maxRangeM": 1400,
+        "magicMpPerShot": 0.8,
+        "supplyCostPerMag": 20,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 3500,
+        "coreSalvage": 6
+      },
+      "visualId": "vis.weapon.mg151_20",
+      "sfxId": "sfx.weapon.mg151_20"
+    },
+    {
+      "id": "boys_at_rifle",
+      "displayName": "博伊斯反戰車步槍",
+      "kind": "anti_tank_rifle",
+      "slots": [
+        "main"
+      ],
+      "dualWieldable": false,
+      "requiredCharacterTag": null,
+      "tags": [
+        "precision"
+      ],
+      "massKg": 17.5,
+      "ranged": {
+        "damage": 220,
+        "ap": 90,
+        "coreMul": 1.6,
+        "fireRateRpm": 30,
+        "fireMode": "semi",
+        "magSize": 5,
+        "reserveMags": 9,
+        "reloadSec": 3,
+        "heatPerShot": 8,
+        "coolPerSec": 10,
+        "dispersionDeg": 0.08,
+        "recoilDeg": 4,
+        "muzzleVelocityMps": 850,
+        "effectiveRangeM": 1200,
+        "maxRangeM": 2500,
+        "magicMpPerShot": 6,
+        "supplyCostPerMag": 10,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 0,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.boys_at_rifle",
+      "sfxId": "sfx.weapon.boys_at_rifle"
+    },
+    {
+      "id": "lahti_l39",
+      "displayName": "Lahti L-39",
+      "kind": "anti_tank_rifle",
+      "slots": [
+        "main"
+      ],
+      "dualWieldable": false,
+      "requiredCharacterTag": null,
+      "tags": [
+        "precision"
+      ],
+      "massKg": 52,
+      "ranged": {
+        "damage": 300,
+        "ap": 120,
+        "coreMul": 1.6,
+        "fireRateRpm": 45,
+        "fireMode": "semi",
+        "magSize": 10,
+        "reserveMags": 4,
+        "reloadSec": 4.5,
+        "heatPerShot": 16,
+        "coolPerSec": 10,
+        "dispersionDeg": 0.12,
+        "recoilDeg": 5.5,
+        "muzzleVelocityMps": 800,
+        "effectiveRangeM": 1400,
+        "maxRangeM": 2600,
+        "magicMpPerShot": 8,
+        "supplyCostPerMag": 24,
+        "ammoTypes": [
+          "ball",
+          "api",
+          "magic"
+        ]
+      },
+      "melee": null,
+      "unlockCost": {
+        "supplyPoints": 4000,
+        "coreSalvage": 8
+      },
+      "visualId": "vis.weapon.lahti_l39",
+      "sfxId": "sfx.weapon.lahti_l39"
+    },
+    {
+      "id": "fuso_gunto",
+      "displayName": "扶桑刀",
+      "kind": "melee_magic",
+      "slots": [
+        "secondary"
+      ],
+      "dualWieldable": false,
+      "requiredCharacterTag": "melee.swordsmanship",
+      "tags": [],
+      "massKg": 1.5,
+      "ranged": null,
+      "melee": {
+        "damage": 110,
+        "ap": 60,
+        "coreMul": 1.2,
+        "swingSec": 0.45,
+        "rangeM": 8,
+        "arcDeg": 110,
+        "lungeM": 25,
+        "mpPerSwing": 2,
+        "clearsBolts": false,
+        "clearRadiusM": 0,
+        "beamCutSec": 0
+      },
+      "unlockCost": {
+        "supplyPoints": 0,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.weapon.fuso_gunto",
+      "sfxId": "sfx.weapon.fuso_gunto"
+    },
+    {
+      "id": "reppumaru",
+      "displayName": "烈風丸",
+      "kind": "melee_magic",
+      "slots": [
+        "secondary"
+      ],
+      "dualWieldable": false,
+      "requiredCharacterTag": "melee.swordsmanship",
+      "tags": [],
+      "massKg": 1.6,
+      "ranged": null,
+      "melee": {
+        "damage": 320,
+        "ap": 200,
+        "coreMul": 1.5,
+        "swingSec": 0.5,
+        "rangeM": 12,
+        "arcDeg": 140,
+        "lungeM": 40,
+        "mpPerSwing": 10,
+        "clearsBolts": true,
+        "clearRadiusM": 15,
+        "beamCutSec": 0.6
+      },
+      "unlockCost": {
+        "supplyPoints": 2500,
+        "coreSalvage": 6
+      },
+      "visualId": "vis.weapon.reppumaru",
+      "sfxId": "sfx.weapon.reppumaru"
+    }
+  ]
+}

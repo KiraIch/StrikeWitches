@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sw/enemy_attacks.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "items"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "pattern",
+          "telegraphSec",
+          "chargeSec",
+          "activeSec",
+          "cooldownSec",
+          "count",
+          "intervalSec",
+          "spreadDeg",
+          "trackDegPerSec",
+          "sweepDegPerSec",
+          "damage",
+          "widthM",
+          "speedMps",
+          "rangeM",
+          "visualId",
+          "sfxId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "beam",
+              "bolt"
+            ]
+          },
+          "pattern": {
+            "type": "string",
+            "enum": [
+              "single_track",
+              "fan_sweep",
+              "grid_cross",
+              "burst",
+              "radial"
+            ]
+          },
+          "telegraphSec": {
+            "type": "number",
+            "minimum": 0.4,
+            "maximum": 5,
+            "default": 1.2,
+            "description": "s"
+          },
+          "chargeSec": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 5,
+            "default": 0.5,
+            "description": "s"
+          },
+          "activeSec": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 10,
+            "default": 1.5,
+            "description": "s；bolt 為 (count-1)×intervalSec，由設定直接給值"
+          },
+          "cooldownSec": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 30,
+            "default": 5,
+            "description": "s，自 active 結束起算"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 64,
+            "default": 1,
+            "description": "光束數或光彈數"
+          },
+          "intervalSec": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0,
+            "description": "s，bolt 發射間隔；beam 填 0"
+          },
+          "spreadDeg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360,
+            "default": 0,
+            "description": "deg，全張角"
+          },
+          "trackDegPerSec": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 90,
+            "default": 30,
+            "description": "deg/s，telegraph 期間追瞄"
+          },
+          "sweepDegPerSec": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 30,
+            "default": 6,
+            "description": "deg/s，active 期間轉速；bolt 填 0"
+          },
+          "damage": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 300,
+            "default": 35,
+            "description": "beam 為 HP/s；bolt 為 HP／發"
+          },
+          "widthM": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 20,
+            "default": 1.5,
+            "description": "m，直徑"
+          },
+          "speedMps": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 600,
+            "default": 0,
+            "description": "m/s；beam 填 0（即時）"
+          },
+          "rangeM": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 3000,
+            "default": 1200,
+            "description": "m"
+          },
+          "visualId": {
+            "type": "string",
+            "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          },
+          "sfxId": {
+            "type": "string",
+            "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "beam"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "pattern": {
+                  "enum": [
+                    "single_track",
+                    "fan_sweep",
+                    "grid_cross"
+                  ]
+                },
+                "speedMps": {
+                  "const": 0
+                },
+                "intervalSec": {
+                  "const": 0
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "pattern": {
+                  "enum": [
+                    "burst",
+                    "radial"
+                  ]
+                },
+                "speedMps": {
+                  "minimum": 50
+                },
+                "sweepDegPerSec": {
+                  "const": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,701 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "vis.character.miyafuji_yoshika",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#e8e8f0",
+        "sizeM": [
+          0.5,
+          1.6,
+          0.5
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.sakamoto_mio",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#f4f4f4",
+        "sizeM": [
+          0.5,
+          1.6,
+          0.5
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.lynette_bishop",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#d8c8a8",
+        "sizeM": [
+          0.5,
+          1.6,
+          0.5
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.a6m3a_zero22ko",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [
+          0.3,
+          1,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.a6m5_zero52",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [
+          0.3,
+          1,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.n1k2j_shidenkai",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [
+          0.3,
+          1,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.j7w1_shinden",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [
+          0.3,
+          1,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.bf109g2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#6a7078",
+        "sizeM": [
+          0.3,
+          1,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.bf109g6",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#6a7078",
+        "sizeM": [
+          0.3,
+          1,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.bf109k4",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#6a7078",
+        "sizeM": [
+          0.3,
+          1,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.fw190d9",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#6a7078",
+        "sizeM": [
+          0.3,
+          1,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.spitfire_mk9",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#7a6a4a",
+        "sizeM": [
+          0.3,
+          1,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.spitfire_mk22",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#7a6a4a",
+        "sizeM": [
+          0.3,
+          1,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.type99_2_2_kai",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [
+          0.12,
+          0.16,
+          1.4
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.mg42",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [
+          0.1,
+          0.15,
+          1.2
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.mg151_20",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [
+          0.16,
+          0.2,
+          1.8
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.boys_at_rifle",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [
+          0.08,
+          0.14,
+          1.6
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.lahti_l39",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [
+          0.12,
+          0.2,
+          2.2
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.fuso_gunto",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#c8d0e0",
+        "sizeM": [
+          0.04,
+          0.04,
+          0.9
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.reppumaru",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#c8d0e0",
+        "sizeM": [
+          0.04,
+          0.04,
+          1
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_drone_s",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [
+          4,
+          1.5,
+          4
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_fighter_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [
+          14,
+          4,
+          10
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_bomber_l",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [
+          60,
+          12,
+          24
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_fortress_xl",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [
+          80,
+          80,
+          80
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.ally.convoy_ship",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#5a6470",
+        "sizeM": [
+          12,
+          10,
+          80
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.attack.beam_red",
+      "kind": "beam",
+      "placeholder": {
+        "primitive": "line",
+        "color": "#ff2a2a",
+        "sizeM": [
+          1,
+          1,
+          1
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.attack.bolt_red",
+      "kind": "particle",
+      "placeholder": {
+        "primitive": "sphere",
+        "color": "#ff4a3a",
+        "sizeM": [
+          1,
+          1,
+          1
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.fx.shield",
+      "kind": "magic_circle",
+      "placeholder": {
+        "primitive": "hex_ring",
+        "color": "#7ad0ff",
+        "sizeM": [
+          5,
+          5,
+          0.1
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.fx.cast_circle",
+      "kind": "magic_circle",
+      "placeholder": {
+        "primitive": "hex_ring",
+        "color": "#9ad8ff",
+        "sizeM": [
+          4,
+          4,
+          0.1
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.fx.core_glow",
+      "kind": "particle",
+      "placeholder": {
+        "primitive": "icosahedron",
+        "color": "#ff3040",
+        "sizeM": [
+          1,
+          1,
+          1
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.fx.shatter",
+      "kind": "particle",
+      "placeholder": {
+        "primitive": "points",
+        "color": "#ffffff",
+        "sizeM": [
+          1,
+          1,
+          1
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.fx.muzzle",
+      "kind": "particle",
+      "placeholder": {
+        "primitive": "points",
+        "color": "#ffe0a0",
+        "sizeM": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.fx.trail",
+      "kind": "particle",
+      "placeholder": {
+        "primitive": "points",
+        "color": "#a0e0ff",
+        "sizeM": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.fx.core_mark",
+      "kind": "sprite",
+      "placeholder": {
+        "primitive": "plane",
+        "color": "#ff3040",
+        "sizeM": [
+          1,
+          1,
+          1
+        ]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.type99_2_2_kai",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.mg42",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.mg151_20",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.boys_at_rifle",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.lahti_l39",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.fuso_gunto",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.reppumaru",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.attack.beam",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.attack.bolt",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.fx.shield_raise",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.fx.shield_hit",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.fx.shield_break",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.fx.core_destroyed",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.fx.plate_break",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.fx.overheat",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.fx.exhausted",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "ui.confirm",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "ui.cancel",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "bgm.mission_01",
+      "kind": "music",
+      "placeholder": {
+        "primitive": "silence",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "bgm.mission_02",
+      "kind": "music",
+      "placeholder": {
+        "primitive": "silence",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "bgm.mission_03",
+      "kind": "music",
+      "placeholder": {
+        "primitive": "silence",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "bgm.hangar",
+      "kind": "music",
+      "placeholder": {
+        "primitive": "silence",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    }
+  ]
+}

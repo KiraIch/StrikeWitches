@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "a6m3a_zero22ko",
+      "displayName": "零戰二二型甲",
+      "nationality": "fuso",
+      "tier": 1,
+      "massKg": 24,
+      "thrustN": 1700,
+      "refPayloadKg": 18,
+      "maxSpeedMps": 60,
+      "turnRateDegPerSec": 115,
+      "boostSpeedMul": 1.45,
+      "boostMpPerSec": 5,
+      "reqMpMax": 60,
+      "reqMpRegenPerSec": 2.8,
+      "prerequisiteStrikerIds": [],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 0,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.striker.a6m3a_zero22ko"
+    },
+    {
+      "id": "a6m5_zero52",
+      "displayName": "零戰五二型",
+      "nationality": "fuso",
+      "tier": 2,
+      "massKg": 25,
+      "thrustN": 1850,
+      "refPayloadKg": 18,
+      "maxSpeedMps": 62.8,
+      "turnRateDegPerSec": 110,
+      "boostSpeedMul": 1.45,
+      "boostMpPerSec": 5.2,
+      "reqMpMax": 70,
+      "reqMpRegenPerSec": 3.2,
+      "prerequisiteStrikerIds": [
+        "a6m3a_zero22ko"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 1500,
+        "coreSalvage": 3
+      },
+      "visualId": "vis.striker.a6m5_zero52"
+    },
+    {
+      "id": "n1k2j_shidenkai",
+      "displayName": "紫電改",
+      "nationality": "fuso",
+      "tier": 3,
+      "massKg": 28,
+      "thrustN": 2350,
+      "refPayloadKg": 24,
+      "maxSpeedMps": 66,
+      "turnRateDegPerSec": 105,
+      "boostSpeedMul": 1.5,
+      "boostMpPerSec": 6,
+      "reqMpMax": 95,
+      "reqMpRegenPerSec": 4.4,
+      "prerequisiteStrikerIds": [
+        "a6m5_zero52"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 4000,
+        "coreSalvage": 10
+      },
+      "visualId": "vis.striker.n1k2j_shidenkai"
+    },
+    {
+      "id": "j7w1_shinden",
+      "displayName": "震電 J7W1",
+      "nationality": "fuso",
+      "tier": 4,
+      "massKg": 32,
+      "thrustN": 3300,
+      "refPayloadKg": 28,
+      "maxSpeedMps": 83.3,
+      "turnRateDegPerSec": 98,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 8.5,
+      "reqMpMax": 150,
+      "reqMpRegenPerSec": 7.5,
+      "prerequisiteStrikerIds": [
+        "n1k2j_shidenkai"
+      ],
+      "requiresMissionId": "mission_03",
+      "unlockCost": {
+        "supplyPoints": 9000,
+        "coreSalvage": 30
+      },
+      "visualId": "vis.striker.j7w1_shinden"
+    },
+    {
+      "id": "bf109g2",
+      "displayName": "Bf109G-2",
+      "nationality": "karlsland",
+      "tier": 1,
+      "massKg": 26,
+      "thrustN": 2150,
+      "refPayloadKg": 18,
+      "maxSpeedMps": 71.1,
+      "turnRateDegPerSec": 92,
+      "boostSpeedMul": 1.5,
+      "boostMpPerSec": 5.6,
+      "reqMpMax": 80,
+      "reqMpRegenPerSec": 3.6,
+      "prerequisiteStrikerIds": [],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 2000,
+        "coreSalvage": 2
+      },
+      "visualId": "vis.striker.bf109g2"
+    },
+    {
+      "id": "bf109g6",
+      "displayName": "Bf109G-6",
+      "nationality": "karlsland",
+      "tier": 2,
+      "massKg": 27.5,
+      "thrustN": 2250,
+      "refPayloadKg": 26,
+      "maxSpeedMps": 69,
+      "turnRateDegPerSec": 90,
+      "boostSpeedMul": 1.5,
+      "boostMpPerSec": 5.8,
+      "reqMpMax": 85,
+      "reqMpRegenPerSec": 3.9,
+      "prerequisiteStrikerIds": [
+        "bf109g2"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 2200,
+        "coreSalvage": 4
+      },
+      "visualId": "vis.striker.bf109g6"
+    },
+    {
+      "id": "bf109k4",
+      "displayName": "Bf109K-4",
+      "nationality": "karlsland",
+      "tier": 3,
+      "massKg": 28.5,
+      "thrustN": 2800,
+      "refPayloadKg": 24,
+      "maxSpeedMps": 78.9,
+      "turnRateDegPerSec": 90,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 7,
+      "reqMpMax": 120,
+      "reqMpRegenPerSec": 5.6,
+      "prerequisiteStrikerIds": [
+        "bf109g6"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 6000,
+        "coreSalvage": 16
+      },
+      "visualId": "vis.striker.bf109k4"
+    },
+    {
+      "id": "fw190d9",
+      "displayName": "Fw190D-9",
+      "nationality": "karlsland",
+      "tier": 3,
+      "massKg": 31,
+      "thrustN": 2850,
+      "refPayloadKg": 34,
+      "maxSpeedMps": 76.2,
+      "turnRateDegPerSec": 84,
+      "boostSpeedMul": 1.55,
+      "boostMpPerSec": 6.6,
+      "reqMpMax": 115,
+      "reqMpRegenPerSec": 5.2,
+      "prerequisiteStrikerIds": [
+        "bf109g6"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 5800,
+        "coreSalvage": 15
+      },
+      "visualId": "vis.striker.fw190d9"
+    },
+    {
+      "id": "spitfire_mk9",
+      "displayName": "噴火式 Mk.IX",
+      "nationality": "britannia",
+      "tier": 1,
+      "massKg": 25.5,
+      "thrustN": 2100,
+      "refPayloadKg": 18,
+      "maxSpeedMps": 73,
+      "turnRateDegPerSec": 102,
+      "boostSpeedMul": 1.5,
+      "boostMpPerSec": 5.5,
+      "reqMpMax": 80,
+      "reqMpRegenPerSec": 3.5,
+      "prerequisiteStrikerIds": [],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 0,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.striker.spitfire_mk9"
+    },
+    {
+      "id": "spitfire_mk22",
+      "displayName": "噴火式 Mk.XXII",
+      "nationality": "britannia",
+      "tier": 3,
+      "massKg": 30,
+      "thrustN": 2950,
+      "refPayloadKg": 26,
+      "maxSpeedMps": 80.4,
+      "turnRateDegPerSec": 96,
+      "boostSpeedMul": 1.55,
+      "boostMpPerSec": 7.2,
+      "reqMpMax": 115,
+      "reqMpRegenPerSec": 5.5,
+      "prerequisiteStrikerIds": [
+        "spitfire_mk9"
+      ],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 6000,
+        "coreSalvage": 15
+      },
+      "visualId": "vis.striker.spitfire_mk22"
+    }
+  ]
+}

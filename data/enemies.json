@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "neuroi_drone_s",
+      "displayName": "稜片子機",
+      "sizeClass": "small",
+      "threat": 1,
+      "behavior": "swarm",
+      "speedMps": 55,
+      "accelMps2": 30,
+      "turnRateDegPerSec": 90,
+      "preferredRangeM": 300,
+      "plates": [
+        {
+          "id": "hull",
+          "sector": "sector_hull",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [
+            0,
+            0,
+            0
+          ],
+          "sizeM": [
+            4,
+            1.5,
+            4
+          ],
+          "armorValue": 12,
+          "hp": 120
+        }
+      ],
+      "plateRegenDelaySec": 30,
+      "plateRegenSec": 30,
+      "core": null,
+      "traits": {
+        "split": null,
+        "trueCore": null,
+        "disguise": null,
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "bolt_burst_s",
+          "emitterOffsetM": [
+            0,
+            0,
+            -2
+          ],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 20,
+        "coreSalvage": 0
+      },
+      "visualId": "vis.enemy.neuroi_drone_s"
+    },
+    {
+      "id": "neuroi_fighter_m",
+      "displayName": "雙稜迎擊體",
+      "sizeClass": "medium",
+      "threat": 6,
+      "behavior": "strafe_pass",
+      "speedMps": 62,
+      "accelMps2": 25,
+      "turnRateDegPerSec": 60,
+      "preferredRangeM": 450,
+      "plates": [
+        {
+          "id": "front",
+          "sector": "sector_front",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [
+            0,
+            0,
+            -2.5
+          ],
+          "sizeM": [
+            12,
+            4,
+            5
+          ],
+          "armorValue": 25,
+          "hp": 400
+        },
+        {
+          "id": "rear",
+          "sector": "sector_rear",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [
+            0,
+            0,
+            2.5
+          ],
+          "sizeM": [
+            12,
+            4,
+            5
+          ],
+          "armorValue": 25,
+          "hp": 400
+        }
+      ],
+      "plateRegenDelaySec": 12,
+      "plateRegenSec": 6,
+      "core": {
+        "offsetM": [
+          0,
+          0,
+          0
+        ],
+        "diameterM": 2,
+        "hp": 600,
+        "regenDelaySec": 4,
+        "regenPerSec": 30,
+        "regenCapRatio": 0.25,
+        "detection": "exposure"
+      },
+      "traits": {
+        "split": null,
+        "trueCore": null,
+        "disguise": null,
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "beam_track_m",
+          "emitterOffsetM": [
+            0,
+            0,
+            -5
+          ],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "bolt_burst_s",
+          "emitterOffsetM": [
+            0,
+            0,
+            -5
+          ],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 120,
+        "coreSalvage": 1
+      },
+      "visualId": "vis.enemy.neuroi_fighter_m"
+    },
+    {
+      "id": "neuroi_bomber_l",
+      "displayName": "層艙轟炸體",
+      "sizeClass": "large",
+      "threat": 20,
+      "behavior": "bomber_run",
+      "speedMps": 30,
+      "accelMps2": 6,
+      "turnRateDegPerSec": 12,
+      "preferredRangeM": 600,
+      "plates": [
+        {
+          "id": "dorsal_outer",
+          "sector": "sector_dorsal",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [
+            0,
+            3,
+            -5
+          ],
+          "sizeM": [
+            60,
+            6,
+            14
+          ],
+          "armorValue": 32,
+          "hp": 700
+        },
+        {
+          "id": "dorsal_inner",
+          "sector": "sector_dorsal",
+          "layer": 1,
+          "shape": "box",
+          "offsetM": [
+            0,
+            2,
+            -4.5
+          ],
+          "sizeM": [
+            12,
+            4,
+            13
+          ],
+          "armorValue": 25,
+          "hp": 450
+        },
+        {
+          "id": "ventral_outer",
+          "sector": "sector_ventral",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [
+            0,
+            -3,
+            -5
+          ],
+          "sizeM": [
+            60,
+            6,
+            14
+          ],
+          "armorValue": 32,
+          "hp": 700
+        },
+        {
+          "id": "ventral_inner",
+          "sector": "sector_ventral",
+          "layer": 1,
+          "shape": "box",
+          "offsetM": [
+            0,
+            -2,
+            -4.5
+          ],
+          "sizeM": [
+            12,
+            4,
+            13
+          ],
+          "armorValue": 25,
+          "hp": 450
+        },
+        {
+          "id": "tail_outer",
+          "sector": "sector_tail",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [
+            0,
+            0,
+            7
+          ],
+          "sizeM": [
+            60,
+            12,
+            10
+          ],
+          "armorValue": 32,
+          "hp": 700
+        },
+        {
+          "id": "tail_inner",
+          "sector": "sector_tail",
+          "layer": 1,
+          "shape": "box",
+          "offsetM": [
+            0,
+            0,
+            4.5
+          ],
+          "sizeM": [
+            12,
+            8,
+            5
+          ],
+          "armorValue": 25,
+          "hp": 450
+        }
+      ],
+      "plateRegenDelaySec": 10,
+      "plateRegenSec": 6,
+      "core": {
+        "offsetM": [
+          0,
+          0,
+          2
+        ],
+        "diameterM": 4,
+        "hp": 1800,
+        "regenDelaySec": 4,
+        "regenPerSec": 60,
+        "regenCapRatio": 0.25,
+        "detection": "exposure"
+      },
+      "traits": {
+        "split": null,
+        "trueCore": null,
+        "disguise": null,
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "beam_fan_l",
+          "emitterOffsetM": [
+            0,
+            0,
+            -12
+          ],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "beam_track_m",
+          "emitterOffsetM": [
+            0,
+            6,
+            0
+          ],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "bolt_burst_s",
+          "emitterOffsetM": [
+            0,
+            -6,
+            0
+          ],
+          "weight": 1,
+          "enableWhenCoreHpBelow": 1
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 400,
+        "coreSalvage": 3
+      },
+      "visualId": "vis.enemy.neuroi_bomber_l"
+    },
+    {
+      "id": "neuroi_fortress_xl",
+      "displayName": "四象巢體",
+      "sizeClass": "fortress",
+      "threat": 60,
+      "behavior": "fortress",
+      "speedMps": 8,
+      "accelMps2": 2,
+      "turnRateDegPerSec": 4,
+      "preferredRangeM": 700,
+      "plates": [
+        {
+          "id": "q1_outer",
+          "sector": "sector_q1",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [
+            20,
+            20,
+            0
+          ],
+          "sizeM": [
+            40,
+            40,
+            80
+          ],
+          "armorValue": 36,
+          "hp": 1200
+        },
+        {
+          "id": "q1_inner",
+          "sector": "sector_q1",
+          "layer": 1,
+          "shape": "box",
+          "offsetM": [
+            8,
+            8,
+            0
+          ],
+          "sizeM": [
+            16,
+            16,
+            32
+          ],
+          "armorValue": 28,
+          "hp": 800
+        },
+        {
+          "id": "q2_outer",
+          "sector": "sector_q2",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [
+            -20,
+            20,
+            0
+          ],
+          "sizeM": [
+            40,
+            40,
+            80
+          ],
+          "armorValue": 36,
+          "hp": 1200
+        },
+        {
+          "id": "q2_inner",
+          "sector": "sector_q2",
+          "layer": 1,
+          "shape": "box",
+          "offsetM": [
+            -8,
+            8,
+            0
+          ],
+          "sizeM": [
+            16,
+            16,
+            32
+          ],
+          "armorValue": 28,
+          "hp": 800
+        },
+        {
+          "id": "q3_outer",
+          "sector": "sector_q3",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [
+            -20,
+            -20,
+            0
+          ],
+          "sizeM": [
+            40,
+            40,
+            80
+          ],
+          "armorValue": 36,
+          "hp": 1200
+        },
+        {
+          "id": "q3_inner",
+          "sector": "sector_q3",
+          "layer": 1,
+          "shape": "box",
+          "offsetM": [
+            -8,
+            -8,
+            0
+          ],
+          "sizeM": [
+            16,
+            16,
+            32
+          ],
+          "armorValue": 28,
+          "hp": 800
+        },
+        {
+          "id": "q4_outer",
+          "sector": "sector_q4",
+          "layer": 0,
+          "shape": "box",
+          "offsetM": [
+            20,
+            -20,
+            0
+          ],
+          "sizeM": [
+            40,
+            40,
+            80
+          ],
+          "armorValue": 36,
+          "hp": 1200
+        },
+        {
+          "id": "q4_inner",
+          "sector": "sector_q4",
+          "layer": 1,
+          "shape": "box",
+          "offsetM": [
+            8,
+            -8,
+            0
+          ],
+          "sizeM": [
+            16,
+            16,
+            32
+          ],
+          "armorValue": 28,
+          "hp": 800
+        }
+      ],
+      "plateRegenDelaySec": 22,
+      "plateRegenSec": 6,
+      "core": {
+        "offsetM": [
+          0,
+          0,
+          0
+        ],
+        "diameterM": 10,
+        "hp": 3000,
+        "regenDelaySec": 5,
+        "regenPerSec": 80,
+        "regenCapRatio": 0.15,
+        "detection": "exposure"
+      },
+      "traits": {
+        "split": null,
+        "trueCore": null,
+        "disguise": null,
+        "cloudShield": null
+      },
+      "attacks": [
+        {
+          "attackId": "beam_grid_xl",
+          "emitterOffsetM": [
+            0,
+            0,
+            -40
+          ],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "bolt_radial_xl",
+          "emitterOffsetM": [
+            0,
+            40,
+            0
+          ],
+          "weight": 2,
+          "enableWhenCoreHpBelow": 1
+        },
+        {
+          "attackId": "beam_focus_xl",
+          "emitterOffsetM": [
+            0,
+            0,
+            -40
+          ],
+          "weight": 3,
+          "enableWhenCoreHpBelow": 0.5
+        }
+      ],
+      "rewards": {
+        "supplyPoints": 1000,
+        "coreSalvage": 8
+      },
+      "visualId": "vis.enemy.neuroi_fortress_xl"
+    }
+  ]
+}

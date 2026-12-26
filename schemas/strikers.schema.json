@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sw/strikers.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "items"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "displayName",
+          "nationality",
+          "tier",
+          "massKg",
+          "thrustN",
+          "refPayloadKg",
+          "maxSpeedMps",
+          "turnRateDegPerSec",
+          "boostSpeedMul",
+          "boostMpPerSec",
+          "reqMpMax",
+          "reqMpRegenPerSec",
+          "prerequisiteStrikerIds",
+          "requiresMissionId",
+          "unlockCost",
+          "visualId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "nationality": {
+            "type": "string",
+            "enum": [
+              "fuso",
+              "karlsland",
+              "britannia",
+              "liberion",
+              "gallia",
+              "orussia",
+              "suomus",
+              "romagna"
+            ]
+          },
+          "tier": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "default": 1,
+            "description": "科技樹階層，不是稀有度"
+          },
+          "massKg": {
+            "type": "number",
+            "minimum": 15,
+            "maximum": 60,
+            "default": 26,
+            "description": "kg，一組（雙腳）"
+          },
+          "thrustN": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 6000,
+            "default": 2000,
+            "description": "N"
+          },
+          "refPayloadKg": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 60,
+            "default": 20,
+            "description": "kg，性能標定時的武器載重"
+          },
+          "maxSpeedMps": {
+            "type": "number",
+            "minimum": 40,
+            "maximum": 120,
+            "default": 65,
+            "description": "m/s，標定載重下的巡航極速"
+          },
+          "turnRateDegPerSec": {
+            "type": "number",
+            "minimum": 40,
+            "maximum": 180,
+            "default": 100,
+            "description": "deg/s"
+          },
+          "boostSpeedMul": {
+            "type": "number",
+            "minimum": 1.1,
+            "maximum": 2,
+            "default": 1.5
+          },
+          "boostMpPerSec": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 6,
+            "description": "MP/s"
+          },
+          "reqMpMax": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 300,
+            "default": 80,
+            "description": "MP，魔力上限門檻"
+          },
+          "reqMpRegenPerSec": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 20,
+            "default": 3.5,
+            "description": "MP/s，魔力回復率門檻"
+          },
+          "prerequisiteStrikerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{2,47}$"
+            },
+            "minItems": 0,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "requiresMissionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "unlockCost": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "supplyPoints",
+              "coreSalvage"
+            ],
+            "properties": {
+              "supplyPoints": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99999,
+                "default": 0
+              },
+              "coreSalvage": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999,
+                "default": 0
+              }
+            }
+          },
+          "visualId": {
+            "type": "string",
+            "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          }
+        }
+      }
+    }
+  }
+}

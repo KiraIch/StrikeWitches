@@ -1,0 +1,237 @@
+/** WorldState and the fixed step, in the order of 01 §1.5 (modules of later phases are absent). */
+import { createAbilities } from '../ability/ability';
+import { stepLock } from '../combat/lock';
+import { stepMelee } from '../combat/melee';
+import { createDamagePort } from '../combat/damage';
+import { createProjectilePool, stepProjectiles, type ProjectilePool, type Target } from '../combat/projectiles';
+import {
+  createTrigger,
+  createWeaponState,
+  stepWeapons,
+  type CombatContext,
+  type Trigger,
+  type WeaponSetup,
+} from '../combat/weapons';
+import type { EventBus } from '../core/eventBus';
+import type { Pool } from '../core/pool';
+import { quatIdentity, v3, type Quat, type Vec3 } from '../core/math';
+import type { MagicPort, ModifierPort } from '../core/ports';
+import { createRng, type RngState } from '../core/rng';
+import { emptyInput, type EnemyBolt, type EnemyState, type InputSnapshot, type Slot, type WitchState } from '../core/types';
+import type { Registry } from '../data/registry';
+import { stepEnemyAi } from '../enemy/ai';
+import { resolveEnemyHits } from '../enemy/attacks';
+import { createBoltPool, createEnemyPort, spawnEnemy, updateEnemyParts, type EnemyContext } from '../enemy/enemies';
+import { beginEvade, stepFlight } from '../flight/flight';
+import { updateLook, type LookState } from '../flight/look';
+import { createMagic } from '../magic/magic';
+import { deriveStats, upgradeMods } from '../stats/formulas';
+import type { Selection } from './loadout';
+import { ARENA_RADIUS_M, createTargets, RANDOM_SEED, SPAWN_POSITION } from './sandbox';
+
+export interface WorldState {
+  tick: number;
+  simTime: number;
+  rng: RngState;
+  player: WitchState;
+  look: LookState;
+  /** Previous step, for render interpolation. */
+  previous: { position: Vec3; orientation: Quat; look: Quat };
+  targets: Target[];
+  projectiles: ProjectilePool;
+  enemies: EnemyState[];
+  bolts: Pool<EnemyBolt>;
+  triggers: Record<Slot, Trigger>;
+  /** Time scale of this step, for effects drawn outside the simulation. */
+  timeScale: number;
+}
+
+export interface Spawn {
+  enemyId: string;
+  position: Vec3;
+}
+
+export interface SimulationOptions {
+  /** Replaces the magic module, for tests that isolate flight or weapons. */
+  magic?: MagicPort;
+  /** Test scene enemies. With enemies present the practice targets are removed. */
+  spawns?: readonly Spawn[];
+  /** Test scene: seconds until the spawns return after all are destroyed. */
+  respawnSec?: number;
+  seed?: number;
+}
+
+export interface Simulation {
+  world: WorldState;
+  step(input: InputSnapshot): void;
+}
+
+export function createSimulation(
+  registry: Registry,
+  selection: Selection,
+  bus: EventBus,
+  { magic: magicOverride, spawns = [], respawnSec, seed = RANDOM_SEED }: SimulationOptions = {},
+): Simulation {
+  const { tuning } = registry;
+  const { loadout } = selection;
+  const character = registry.character(selection.characterId);
+  const striker = registry.striker(loadout.strikerId);
+  const main = registry.weapon(loadout.mainWeaponId);
+  const secondary = loadout.secondaryWeaponId ? registry.weapon(loadout.secondaryWeaponId) : null;
+  const derived = deriveStats({
+    tuning,
+    character,
+    striker,
+    main,
+    dualWield: loadout.dualWield,
+    secondary,
+    upgrades: registry.upgrades,
+  });
+
+  const setup = (weapon: typeof main | null): WeaponSetup | null =>
+    weapon ? { data: weapon, mods: upgradeMods(registry.upgrades, {}, 'weapon', weapon.kind) } : null;
+  const setups = { main: setup(main), secondary: setup(secondary) };
+
+  const player: WitchState = {
+    actorId: 'player',
+    kind: 'witch',
+    faction: 'ally',
+    defId: character.id,
+    position: { ...SPAWN_POSITION },
+    orientation: quatIdentity(),
+    velocity: v3(),
+    hp: character.hpMax,
+    hpMax: character.hpMax,
+    flightState: 'CRUISE',
+    flightTimer: 0,
+    evadeCooldown: 0,
+    mp: character.mpMax,
+    regenDelay: 0,
+    exhausted: false,
+    shieldState: 'DOWN',
+    shieldTimer: 0,
+    shieldLock: 0,
+    abilityActiveTimer: 0,
+    abilityCooldown: 0,
+    recoilPitchDeg: 0,
+    recoilYawDeg: 0,
+    lockTargetId: null,
+    lunge: null,
+    weapons: {
+      main: createWeaponState(setups.main!, loadout.dualWield),
+      secondary: setups.secondary ? createWeaponState(setups.secondary, false) : null,
+    },
+    derived,
+  };
+
+  const world: WorldState = {
+    tick: 0,
+    simTime: 0,
+    rng: createRng(seed),
+    player,
+    look: { orientation: quatIdentity(), idleSec: 0 },
+    previous: { position: player.position, orientation: player.orientation, look: quatIdentity() },
+    targets: spawns.length > 0 ? [] : createTargets(),
+    projectiles: createProjectilePool(),
+    enemies: [],
+    bolts: createBoltPool(),
+    triggers: { main: createTrigger(), secondary: createTrigger() },
+    timeScale: 1,
+  };
+
+  // Ability modifiers feed magic, so magic reads them through a forwarder.
+  let abilities: ReturnType<typeof createAbilities> | null = null;
+  const modifiers: ModifierPort = {
+    shieldStrengthMul: () => abilities?.modifiers.shieldStrengthMul() ?? 1,
+    spreadMul: () => abilities?.modifiers.spreadMul() ?? 1,
+    apMul: () => abilities?.modifiers.apMul() ?? 1,
+    worldTimeScale: () => abilities?.modifiers.worldTimeScale() ?? 1,
+    weaponTimeScale: () => abilities?.modifiers.weaponTimeScale() ?? 1,
+  };
+  const ownMagic = createMagic(player, character, tuning, bus, modifiers);
+  const magic = magicOverride ?? ownMagic;
+  const damage = createDamagePort(player, magic, tuning, bus);
+  const enemyContext: EnemyContext = {
+    tuning,
+    bus,
+    rng: world.rng,
+    enemyData: registry.enemy,
+    attackData: registry.enemyAttack,
+    list: world.enemies,
+    bolts: world.bolts,
+    hpMul: 1,
+    damageMul: 1,
+    ids: { actor: 0, attack: 0 },
+  };
+  const enemyPort = createEnemyPort(enemyContext);
+  const spawnAll = () => {
+    for (const s of spawns) {
+      spawnEnemy(enemyContext, s.enemyId, s.position, { x: -s.position.x || 0, y: 0, z: -s.position.z || 1 });
+    }
+  };
+  spawnAll();
+  let respawnTimer = 0;
+
+  abilities = createAbilities({ character, mainWeapon: main, magic, damage, enemies: enemyPort, bus });
+
+  const combat: CombatContext = {
+    enemies: enemyPort,
+    magic,
+    modifiers,
+    ammo: registry.ammo,
+    tuning,
+    bus,
+    rng: world.rng,
+    projectiles: world.projectiles,
+    targets: world.targets,
+    setups,
+    triggers: world.triggers,
+    gripLimitKg: character.gripLimitKg,
+    strengthOffset: character.strengthOffset,
+  };
+  const boostMpPerSec = striker.boostMpPerSec * upgradeMods(registry.upgrades, {}, 'striker').mul('boostMpPerSec');
+  const flight = { tuning, magic, damage, bus, boostMpPerSec, arenaRadiusM: ARENA_RADIUS_M };
+  const dt = 1 / tuning.sim.fixedHz;
+
+  return {
+    world,
+    step(input) {
+      world.previous = { position: player.position, orientation: player.orientation, look: world.look.orientation };
+      world.tick += 1;
+      world.simTime = world.tick * dt;
+      bus.simTime = world.simTime;
+      updateLook(world.look, input.lookDelta, dt);
+      // Without control, every action counts as released (01 §1.5).
+      // The ability press stays, so a cast without control is refused out loud and costs nothing.
+      const acting =
+        player.exhausted || player.hp <= 0
+          ? { ...emptyInput(), lookDelta: input.lookDelta, abilityPressed: input.abilityPressed }
+          : input;
+      // Bullet time (02 §2.8): the world and the weapons run slower; view, MP and abilities do not.
+      world.timeScale = modifiers.worldTimeScale();
+      const worldDt = dt * world.timeScale;
+      const weaponDt = dt * modifiers.weaponTimeScale();
+      stepEnemyAi(enemyContext, player, worldDt);
+      beginEvade(player, world.look.orientation, acting, flight, worldDt);
+      abilities!.update(player, acting, dt);
+      if (!magicOverride) ownMagic.update(acting, dt);
+      stepFlight(player, world.look.orientation, acting, flight, dt, worldDt);
+      stepLock(player, world.look.orientation, acting, enemyPort, tuning);
+      stepWeapons(player, world.look.orientation, acting, combat, weaponDt);
+      if (secondary?.melee) stepMelee(player, acting, { tuning, bus, magic, enemies: enemyPort, weapon: secondary }, weaponDt);
+      stepProjectiles(world.projectiles, world.targets, tuning, bus, player.actorId, world.simTime, worldDt, enemyPort);
+      resolveEnemyHits(enemyContext, player, damage, character.shieldHalfAngleDeg, worldDt);
+      updateEnemyParts(enemyContext, worldDt);
+      abilities!.sync(player);
+      for (let i = world.enemies.length - 1; i >= 0; i--) if (!world.enemies[i]!.alive) world.enemies.splice(i, 1);
+      if (respawnSec !== undefined && spawns.length > 0 && world.enemies.length === 0) {
+        respawnTimer += worldDt;
+        if (respawnTimer >= respawnSec) {
+          respawnTimer = 0;
+          spawnAll();
+        }
+      }
+      bus.flush();
+    },
+  };
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "fixture_strength_dual",
+      "displayName": "測試用怪力角色",
+      "nationality": "karlsland",
+      "familiar": "測試",
+      "availability": "reserved",
+      "hpMax": 110,
+      "mpMax": 135,
+      "mpRegenPerSec": 6.0,
+      "shieldStrength": 1.0,
+      "shieldRadiusM": 2.5,
+      "shieldHalfAngleDeg": 70,
+      "gripLimitKg": 100,
+      "strengthOffset": 0.9,
+      "tags": [
+        "strength.superhuman"
+      ],
+      "ability": {
+        "type": "strength_burst",
+        "displayName": "怪力",
+        "mpCost": 30,
+        "durationSec": 8,
+        "cooldownSec": 20,
+        "params": {
+          "strengthOffsetBonus": 0.1,
+          "fireRateMul": 1.1
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "fw190d9",
+        "mainWeaponId": "mg42",
+        "dualWield": true,
+        "secondaryWeaponId": null
+      },
+      "visualId": "vis.character.fixture_strength_dual"
+    }
+  ]
+}

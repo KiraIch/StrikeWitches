@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "miyafuji_yoshika",
+      "displayName": "宮藤芳佳",
+      "nationality": "fuso",
+      "familiar": "豆柴",
+      "availability": "mvp",
+      "hpMax": 100,
+      "mpMax": 160,
+      "mpRegenPerSec": 8.0,
+      "shieldStrength": 1.6,
+      "shieldRadiusM": 4.0,
+      "shieldHalfAngleDeg": 90,
+      "gripLimitKg": 24,
+      "strengthOffset": 0,
+      "tags": [
+        "shield.reinforced"
+      ],
+      "ability": {
+        "type": "heal_aura",
+        "displayName": "治癒魔法",
+        "mpCost": 45,
+        "durationSec": 4,
+        "cooldownSec": 20,
+        "params": {
+          "healHpPerSec": 12,
+          "radiusM": 60,
+          "shieldStrengthMul": 1.25
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "a6m3a_zero22ko",
+        "mainWeaponId": "type99_2_2_kai",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "visualId": "vis.character.miyafuji_yoshika"
+    },
+    {
+      "id": "sakamoto_mio",
+      "displayName": "坂本美緒",
+      "nationality": "fuso",
+      "familiar": "杜賓犬",
+      "availability": "mvp",
+      "hpMax": 110,
+      "mpMax": 100,
+      "mpRegenPerSec": 4.5,
+      "shieldStrength": 0.4,
+      "shieldRadiusM": 1.8,
+      "shieldHalfAngleDeg": 55,
+      "gripLimitKg": 28,
+      "strengthOffset": 0,
+      "tags": [
+        "melee.swordsmanship",
+        "vision.core"
+      ],
+      "ability": {
+        "type": "core_mark",
+        "displayName": "魔眼",
+        "mpCost": 25,
+        "durationSec": 15,
+        "cooldownSec": 18,
+        "params": {
+          "rangeM": 1500,
+          "coreDamageMul": 1.2,
+          "revealHiddenCore": true
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "a6m3a_zero22ko",
+        "mainWeaponId": "type99_2_2_kai",
+        "dualWield": false,
+        "secondaryWeaponId": "fuso_gunto"
+      },
+      "visualId": "vis.character.sakamoto_mio"
+    },
+    {
+      "id": "lynette_bishop",
+      "displayName": "莉涅特・畢曉普",
+      "nationality": "britannia",
+      "familiar": "蘇格蘭摺耳貓",
+      "availability": "mvp",
+      "hpMax": 100,
+      "mpMax": 110,
+      "mpRegenPerSec": 5.0,
+      "shieldStrength": 0.9,
+      "shieldRadiusM": 2.5,
+      "shieldHalfAngleDeg": 70,
+      "gripLimitKg": 24,
+      "strengthOffset": 0,
+      "tags": [
+        "precision.ballistics"
+      ],
+      "ability": {
+        "type": "bullet_time",
+        "displayName": "彈道安定",
+        "mpCost": 35,
+        "durationSec": 4,
+        "cooldownSec": 16,
+        "params": {
+          "worldTimeScale": 0.35,
+          "weaponTimeScale": 0.7,
+          "spreadMul": 0.2,
+          "apMul": 1.2,
+          "requiredWeaponTag": "precision"
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "spitfire_mk9",
+        "mainWeaponId": "boys_at_rifle",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "visualId": "vis.character.lynette_bishop"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sw/version.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contentVersion"
+  ],
+  "properties": {
+    "contentVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    }
+  }
+}

@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sw/weapons.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "items"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "displayName",
+          "kind",
+          "slots",
+          "dualWieldable",
+          "requiredCharacterTag",
+          "tags",
+          "massKg",
+          "ranged",
+          "melee",
+          "unlockCost",
+          "visualId",
+          "sfxId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "machine_gun",
+              "autocannon",
+              "anti_tank_rifle",
+              "melee_magic"
+            ]
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "main",
+                "secondary"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true
+          },
+          "dualWieldable": {
+            "type": "boolean",
+            "default": false
+          },
+          "requiredCharacterTag": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "shield.reinforced",
+              "melee.swordsmanship",
+              "vision.core",
+              "precision.ballistics",
+              "strength.superhuman",
+              "radar.night",
+              "storm.area",
+              null
+            ],
+            "default": null
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "precision"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 1,
+            "uniqueItems": true
+          },
+          "massKg": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 80,
+            "default": 20,
+            "description": "kg，單把，含滿載彈藥；飛行中不隨彈藥消耗變動"
+          },
+          "ranged": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/ranged"
+              }
+            ]
+          },
+          "melee": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/melee"
+              }
+            ]
+          },
+          "unlockCost": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "supplyPoints",
+              "coreSalvage"
+            ],
+            "properties": {
+              "supplyPoints": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99999,
+                "default": 0
+              },
+              "coreSalvage": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999,
+                "default": 0
+              }
+            }
+          },
+          "visualId": {
+            "type": "string",
+            "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          },
+          "sfxId": {
+            "type": "string",
+            "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "melee_magic"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ranged": {
+                  "type": "null"
+                },
+                "melee": {
+                  "type": "object"
+                },
+                "slots": {
+                  "const": [
+                    "secondary"
+                  ]
+                },
+                "dualWieldable": {
+                  "const": false
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "ranged": {
+                  "type": "object"
+                },
+                "melee": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "ranged": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "damage",
+        "ap",
+        "coreMul",
+        "fireRateRpm",
+        "fireMode",
+        "magSize",
+        "reserveMags",
+        "reloadSec",
+        "heatPerShot",
+        "coolPerSec",
+        "dispersionDeg",
+        "recoilDeg",
+        "muzzleVelocityMps",
+        "effectiveRangeM",
+        "maxRangeM",
+        "magicMpPerShot",
+        "supplyCostPerMag",
+        "ammoTypes"
+      ],
+      "properties": {
+        "damage": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 20,
+          "description": "HP／發，普通彈"
+        },
+        "ap": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 20,
+          "description": "穿甲力，單位 AV"
+        },
+        "coreMul": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3,
+          "default": 1,
+          "description": "武器核心係數"
+        },
+        "fireRateRpm": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 1500,
+          "default": 600,
+          "description": "發／分，單槍"
+        },
+        "fireMode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "semi"
+          ],
+          "default": "auto"
+        },
+        "magSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "default": 100,
+          "description": "發"
+        },
+        "reserveMags": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20,
+          "default": 5,
+          "description": "備用彈匣數，雙持時為每槍"
+        },
+        "reloadSec": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 10,
+          "default": 3,
+          "description": "s，換整匣"
+        },
+        "heatPerShot": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "default": 2,
+          "description": "熱量／發，上限 100"
+        },
+        "coolPerSec": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 12,
+          "description": "熱量／s"
+        },
+        "dispersionDeg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "default": 0.5,
+          "description": "deg，散佈錐半角"
+        },
+        "recoilDeg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 15,
+          "default": 0.4,
+          "description": "deg／發，m_tot=100 kg 時"
+        },
+        "muzzleVelocityMps": {
+          "type": "number",
+          "minimum": 200,
+          "maximum": 2000,
+          "default": 800,
+          "description": "m/s"
+        },
+        "effectiveRangeM": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 2500,
+          "default": 500,
+          "description": "m"
+        },
+        "maxRangeM": {
+          "type": "number",
+          "minimum": 100,
+          "maximum": 4000,
+          "default": 1200,
+          "description": "m，須大於 effectiveRangeM"
+        },
+        "magicMpPerShot": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "default": 0.5,
+          "description": "MP／發，僅 magic 彈種"
+        },
+        "supplyCostPerMag": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 200,
+          "default": 8,
+          "description": "補給點數／匣，普通彈"
+        },
+        "ammoTypes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ball",
+              "api",
+              "magic"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      }
+    },
+    "melee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "damage",
+        "ap",
+        "coreMul",
+        "swingSec",
+        "rangeM",
+        "arcDeg",
+        "lungeM",
+        "mpPerSwing",
+        "clearsBolts",
+        "clearRadiusM",
+        "beamCutSec"
+      ],
+      "properties": {
+        "damage": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 100,
+          "description": "HP／次"
+        },
+        "ap": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 60,
+          "description": "AV"
+        },
+        "coreMul": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3,
+          "default": 1.5
+        },
+        "swingSec": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 2,
+          "default": 0.5,
+          "description": "s／次"
+        },
+        "rangeM": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30,
+          "default": 8,
+          "description": "m"
+        },
+        "arcDeg": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 360,
+          "default": 120,
+          "description": "deg"
+        },
+        "lungeM": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 40,
+          "description": "m，出招時的最大突進距離"
+        },
+        "mpPerSwing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "default": 0,
+          "description": "MP／次"
+        },
+        "clearsBolts": {
+          "type": "boolean",
+          "default": false
+        },
+        "clearRadiusM": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "default": 0,
+          "description": "m"
+        },
+        "beamCutSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "default": 0,
+          "description": "s，截斷光束的時間"
+        }
+      }
+    }
+  }
+}

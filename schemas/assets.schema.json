@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sw/assets.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "items"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "placeholder",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mesh",
+              "sprite",
+              "magic_circle",
+              "particle",
+              "beam",
+              "sound",
+              "music"
+            ]
+          },
+          "placeholder": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "primitive",
+              "color",
+              "sizeM"
+            ],
+            "properties": {
+              "primitive": {
+                "type": "string",
+                "enum": [
+                  "capsule",
+                  "cone",
+                  "box",
+                  "sphere",
+                  "icosahedron",
+                  "plane",
+                  "line",
+                  "hex_ring",
+                  "points",
+                  "synth_tone",
+                  "silence"
+                ]
+              },
+              "color": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "sizeM": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0.01,
+                      "maximum": 500
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  }
+                ]
+              }
+            }
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "url",
+                  "format",
+                  "scale",
+                  "rotationDeg",
+                  "anchors"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_./-]+$",
+                    "description": "相對於 public/assets/"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "glb",
+                      "png",
+                      "webp",
+                      "ktx2",
+                      "ogg",
+                      "mp3"
+                    ]
+                  },
+                  "scale": {
+                    "type": "number",
+                    "minimum": 0.001,
+                    "maximum": 1000,
+                    "default": 1
+                  },
+                  "rotationDeg": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -5000,
+                      "maximum": 5000
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "anchors": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -5000,
+                        "maximum": 5000
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  }
+                }
+              }
+            ],
+            "default": null
+          }
+        }
+      }
+    }
+  }
+}

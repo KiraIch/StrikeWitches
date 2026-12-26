@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sw/characters.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "items"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "displayName",
+          "nationality",
+          "familiar",
+          "availability",
+          "hpMax",
+          "mpMax",
+          "mpRegenPerSec",
+          "shieldStrength",
+          "shieldRadiusM",
+          "shieldHalfAngleDeg",
+          "gripLimitKg",
+          "strengthOffset",
+          "tags",
+          "ability",
+          "defaultLoadout",
+          "visualId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,47}$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "nationality": {
+            "type": "string",
+            "enum": [
+              "fuso",
+              "karlsland",
+              "britannia",
+              "liberion",
+              "gallia",
+              "orussia",
+              "suomus",
+              "romagna"
+            ]
+          },
+          "familiar": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24,
+            "description": "使魔，僅供圖鑑與耳尾外觀"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "mvp",
+              "reserved"
+            ],
+            "default": "reserved",
+            "description": "reserved 只驗證、不出現在選單"
+          },
+          "hpMax": {
+            "type": "number",
+            "minimum": 50,
+            "maximum": 200,
+            "default": 100,
+            "description": "HP"
+          },
+          "mpMax": {
+            "type": "number",
+            "minimum": 40,
+            "maximum": 300,
+            "default": 100,
+            "description": "MP"
+          },
+          "mpRegenPerSec": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 5,
+            "description": "MP/s"
+          },
+          "shieldStrength": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 2,
+            "default": 1,
+            "description": "S_char"
+          },
+          "shieldRadiusM": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 6,
+            "default": 2.5,
+            "description": "m"
+          },
+          "shieldHalfAngleDeg": {
+            "type": "number",
+            "minimum": 30,
+            "maximum": 120,
+            "default": 70,
+            "description": "deg"
+          },
+          "gripLimitKg": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 150,
+            "default": 24,
+            "description": "kg，可無懲罰握持的主武器總重"
+          },
+          "strengthOffset": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0,
+            "description": "σ，怪力抵銷係數；>0 時 tags 必含 strength.superhuman"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "shield.reinforced",
+                "melee.swordsmanship",
+                "vision.core",
+                "precision.ballistics",
+                "strength.superhuman",
+                "radar.night",
+                "storm.area"
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "ability": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "displayName",
+              "mpCost",
+              "durationSec",
+              "cooldownSec",
+              "params"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "heal_aura",
+                  "core_mark",
+                  "bullet_time",
+                  "strength_burst",
+                  "night_radar",
+                  "storm_aoe"
+                ]
+              },
+              "displayName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "mpCost": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200,
+                "default": 30,
+                "description": "MP，施放瞬間扣除"
+              },
+              "durationSec": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 60,
+                "default": 5,
+                "description": "s"
+              },
+              "cooldownSec": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 120,
+                "default": 20,
+                "description": "s，自效果結束起算"
+              },
+              "params": {
+                "type": "object"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "heal_aura"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "healHpPerSec",
+                        "radiusM",
+                        "shieldStrengthMul"
+                      ],
+                      "properties": {
+                        "healHpPerSec": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 50,
+                          "default": 12,
+                          "description": "HP/s"
+                        },
+                        "radiusM": {
+                          "type": "number",
+                          "minimum": 5,
+                          "maximum": 300,
+                          "default": 60,
+                          "description": "m"
+                        },
+                        "shieldStrengthMul": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 2,
+                          "default": 1.25,
+                          "description": "持續期間 S_char 倍率"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "core_mark"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "rangeM",
+                        "coreDamageMul",
+                        "revealHiddenCore"
+                      ],
+                      "properties": {
+                        "rangeM": {
+                          "type": "number",
+                          "minimum": 100,
+                          "maximum": 4000,
+                          "default": 1500,
+                          "description": "m"
+                        },
+                        "coreDamageMul": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 2,
+                          "default": 1.2,
+                          "description": "k_mark：標記核心受到的核心傷害倍率"
+                        },
+                        "revealHiddenCore": {
+                          "type": "boolean",
+                          "default": true
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "bullet_time"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "worldTimeScale",
+                        "weaponTimeScale",
+                        "spreadMul",
+                        "apMul",
+                        "requiredWeaponTag"
+                      ],
+                      "properties": {
+                        "worldTimeScale": {
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 1,
+                          "default": 0.35
+                        },
+                        "weaponTimeScale": {
+                          "type": "number",
+                          "minimum": 0.1,
+                          "maximum": 1,
+                          "default": 0.7
+                        },
+                        "spreadMul": {
+                          "type": "number",
+                          "minimum": 0.05,
+                          "maximum": 1,
+                          "default": 0.2
+                        },
+                        "apMul": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 2,
+                          "default": 1.2
+                        },
+                        "requiredWeaponTag": {
+                          "type": "string",
+                          "enum": [
+                            "precision"
+                          ],
+                          "default": "precision"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "strength_burst"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "strengthOffsetBonus",
+                        "fireRateMul"
+                      ],
+                      "properties": {
+                        "strengthOffsetBonus": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "default": 0.1
+                        },
+                        "fireRateMul": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 1.5,
+                          "default": 1.1
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "night_radar"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "rangeM",
+                        "revealHiddenCore",
+                        "lockCount",
+                        "ignoreCloudAndNight"
+                      ],
+                      "properties": {
+                        "rangeM": {
+                          "type": "number",
+                          "minimum": 100,
+                          "maximum": 6000,
+                          "default": 3000,
+                          "description": "m"
+                        },
+                        "revealHiddenCore": {
+                          "type": "boolean",
+                          "default": false
+                        },
+                        "lockCount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9,
+                          "default": 6
+                        },
+                        "ignoreCloudAndNight": {
+                          "type": "boolean",
+                          "default": true
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "storm_aoe"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "params": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "radiusM",
+                        "damagePerSec",
+                        "ap",
+                        "clearsBolts",
+                        "speedMul"
+                      ],
+                      "properties": {
+                        "radiusM": {
+                          "type": "number",
+                          "minimum": 5,
+                          "maximum": 150,
+                          "default": 40,
+                          "description": "m"
+                        },
+                        "damagePerSec": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1000,
+                          "default": 180,
+                          "description": "HP/s"
+                        },
+                        "ap": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 300,
+                          "default": 30
+                        },
+                        "clearsBolts": {
+                          "type": "boolean",
+                          "default": true
+                        },
+                        "speedMul": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 2,
+                          "default": 1.2
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "defaultLoadout": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "strikerId",
+              "mainWeaponId",
+              "dualWield",
+              "secondaryWeaponId"
+            ],
+            "properties": {
+              "strikerId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{2,47}$"
+              },
+              "mainWeaponId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{2,47}$"
+              },
+              "dualWield": {
+                "type": "boolean",
+                "default": false
+              },
+              "secondaryWeaponId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null
+              }
+            }
+          },
+          "visualId": {
+            "type": "string",
+            "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          }
+        }
+      }
+    }
+  }
+}

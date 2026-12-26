@@ -1,0 +1,32 @@
+{
+  "name": "sw-phase1",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src scripts tests",
+    "validate-data": "vite-node scripts/validate-data.ts",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "check": "npm run typecheck && npm run lint && npm run validate-data && npm run test:unit && npm run test:integration && npm run build"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.170.0",
+    "eslint": "^9.39.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^6.4.6",
+    "vite-node": "^2.1.9",
+    "vitest": "^2.1.9"
+  }
+}

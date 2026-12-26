@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "engine_tuning",
+      "displayName": "引擎調校",
+      "target": "striker",
+      "appliesToKinds": [],
+      "maxLevel": 5,
+      "effects": [
+        {
+          "stat": "thrustN",
+          "op": "mul",
+          "valueByLevel": [
+            1.03,
+            1.06,
+            1.09,
+            1.12,
+            1.15
+          ]
+        },
+        {
+          "stat": "boostMpPerSec",
+          "op": "mul",
+          "valueByLevel": [
+            1.02,
+            1.04,
+            1.06,
+            1.08,
+            1.1
+          ]
+        },
+        {
+          "stat": "massKg",
+          "op": "add",
+          "valueByLevel": [
+            0.3,
+            0.6,
+            0.9,
+            1.2,
+            1.5
+          ]
+        }
+      ],
+      "unlockAmmoByLevel": [],
+      "costByLevel": [
+        {
+          "supplyPoints": 300,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 600,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 1000,
+          "coreSalvage": 1
+        },
+        {
+          "supplyPoints": 1600,
+          "coreSalvage": 2
+        },
+        {
+          "supplyPoints": 2400,
+          "coreSalvage": 4
+        }
+      ]
+    },
+    {
+      "id": "wing_reinforcement",
+      "displayName": "翼面強化",
+      "target": "striker",
+      "appliesToKinds": [],
+      "maxLevel": 5,
+      "effects": [
+        {
+          "stat": "turnRateDegPerSec",
+          "op": "mul",
+          "valueByLevel": [
+            1.025,
+            1.05,
+            1.075,
+            1.1,
+            1.12
+          ]
+        },
+        {
+          "stat": "maxSpeedMps",
+          "op": "mul",
+          "valueByLevel": [
+            0.995,
+            0.99,
+            0.985,
+            0.98,
+            0.975
+          ]
+        },
+        {
+          "stat": "massKg",
+          "op": "add",
+          "valueByLevel": [
+            0.4,
+            0.8,
+            1.2,
+            1.6,
+            2
+          ]
+        }
+      ],
+      "unlockAmmoByLevel": [],
+      "costByLevel": [
+        {
+          "supplyPoints": 300,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 600,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 1000,
+          "coreSalvage": 1
+        },
+        {
+          "supplyPoints": 1600,
+          "coreSalvage": 2
+        },
+        {
+          "supplyPoints": 2400,
+          "coreSalvage": 4
+        }
+      ]
+    },
+    {
+      "id": "magic_circuit",
+      "displayName": "魔力迴路",
+      "target": "striker",
+      "appliesToKinds": [],
+      "maxLevel": 5,
+      "effects": [
+        {
+          "stat": "reqMagic",
+          "op": "mul",
+          "valueByLevel": [
+            0.97,
+            0.94,
+            0.91,
+            0.88,
+            0.85
+          ]
+        },
+        {
+          "stat": "mpRegenPerSec",
+          "op": "mul",
+          "valueByLevel": [
+            1.02,
+            1.04,
+            1.06,
+            1.08,
+            1.1
+          ]
+        },
+        {
+          "stat": "thrustN",
+          "op": "mul",
+          "valueByLevel": [
+            0.99,
+            0.98,
+            0.97,
+            0.96,
+            0.95
+          ]
+        }
+      ],
+      "unlockAmmoByLevel": [],
+      "costByLevel": [
+        {
+          "supplyPoints": 300,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 600,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 1000,
+          "coreSalvage": 1
+        },
+        {
+          "supplyPoints": 1600,
+          "coreSalvage": 2
+        },
+        {
+          "supplyPoints": 2400,
+          "coreSalvage": 4
+        }
+      ]
+    },
+    {
+      "id": "output_amplifier",
+      "displayName": "出力擴大器",
+      "target": "striker",
+      "appliesToKinds": [],
+      "maxLevel": 5,
+      "effects": [
+        {
+          "stat": "shieldStrength",
+          "op": "mul",
+          "valueByLevel": [
+            1.05,
+            1.1,
+            1.15,
+            1.2,
+            1.25
+          ]
+        },
+        {
+          "stat": "maxSpeedMps",
+          "op": "mul",
+          "valueByLevel": [
+            1.012,
+            1.024,
+            1.036,
+            1.048,
+            1.06
+          ]
+        },
+        {
+          "stat": "reqMagic",
+          "op": "mul",
+          "valueByLevel": [
+            1.03,
+            1.06,
+            1.09,
+            1.12,
+            1.15
+          ]
+        }
+      ],
+      "unlockAmmoByLevel": [],
+      "costByLevel": [
+        {
+          "supplyPoints": 300,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 600,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 1000,
+          "coreSalvage": 1
+        },
+        {
+          "supplyPoints": 1600,
+          "coreSalvage": 2
+        },
+        {
+          "supplyPoints": 2400,
+          "coreSalvage": 4
+        }
+      ]
+    },
+    {
+      "id": "ammo_conversion",
+      "displayName": "彈種切換",
+      "target": "weapon",
+      "appliesToKinds": [
+        "machine_gun",
+        "autocannon",
+        "anti_tank_rifle"
+      ],
+      "maxLevel": 2,
+      "effects": [
+        {
+          "stat": "massKg",
+          "op": "mul",
+          "valueByLevel": [
+            1.01,
+            1.02
+          ]
+        }
+      ],
+      "unlockAmmoByLevel": [
+        "api",
+        "magic"
+      ],
+      "costByLevel": [
+        {
+          "supplyPoints": 500,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 1500,
+          "coreSalvage": 2
+        }
+      ]
+    },
+    {
+      "id": "feed_system",
+      "displayName": "供彈系統",
+      "target": "weapon",
+      "appliesToKinds": [
+        "machine_gun",
+        "autocannon",
+        "anti_tank_rifle"
+      ],
+      "maxLevel": 5,
+      "effects": [
+        {
+          "stat": "magSize",
+          "op": "mul",
+          "valueByLevel": [
+            1.1,
+            1.2,
+            1.3,
+            1.4,
+            1.5
+          ]
+        },
+        {
+          "stat": "reloadSec",
+          "op": "mul",
+          "valueByLevel": [
+            0.96,
+            0.92,
+            0.88,
+            0.84,
+            0.8
+          ]
+        },
+        {
+          "stat": "massKg",
+          "op": "mul",
+          "valueByLevel": [
+            1.03,
+            1.06,
+            1.09,
+            1.12,
+            1.15
+          ]
+        }
+      ],
+      "unlockAmmoByLevel": [],
+      "costByLevel": [
+        {
+          "supplyPoints": 200,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 400,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 700,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 1100,
+          "coreSalvage": 1
+        },
+        {
+          "supplyPoints": 1600,
+          "coreSalvage": 2
+        }
+      ]
+    },
+    {
+      "id": "barrel_cooling",
+      "displayName": "槍管冷卻",
+      "target": "weapon",
+      "appliesToKinds": [
+        "machine_gun",
+        "autocannon",
+        "anti_tank_rifle"
+      ],
+      "maxLevel": 5,
+      "effects": [
+        {
+          "stat": "coolPerSec",
+          "op": "mul",
+          "valueByLevel": [
+            1.1,
+            1.2,
+            1.3,
+            1.4,
+            1.5
+          ]
+        },
+        {
+          "stat": "heatPerShot",
+          "op": "mul",
+          "valueByLevel": [
+            0.98,
+            0.96,
+            0.94,
+            0.92,
+            0.9
+          ]
+        },
+        {
+          "stat": "massKg",
+          "op": "mul",
+          "valueByLevel": [
+            1.02,
+            1.04,
+            1.06,
+            1.08,
+            1.1
+          ]
+        }
+      ],
+      "unlockAmmoByLevel": [],
+      "costByLevel": [
+        {
+          "supplyPoints": 200,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 400,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 700,
+          "coreSalvage": 0
+        },
+        {
+          "supplyPoints": 1100,
+          "coreSalvage": 1
+        },
+        {
+          "supplyPoints": 1600,
+          "coreSalvage": 2
+        }
+      ]
+    }
+  ]
+}
