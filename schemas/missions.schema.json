@@ -122,7 +122,8 @@
                   "destroy_all",
                   "protect_convoy",
                   "destroy_core",
-                  "survive"
+                  "survive",
+                  "endless"
                 ]
               },
               "targetEnemyId": {

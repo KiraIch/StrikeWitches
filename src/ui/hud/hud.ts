@@ -17,7 +17,7 @@ import { COLOR, corners, icon, panel, segmentBar, shieldCells, slantBar } from '
 
 const HELP = [
   'WASD 移動  Space / C 升降  滑鼠 視角  左 Shift Boost  X 急停  F 閃避',
-  '左鍵 主武器  右鍵 瞄準  Q 副武器/近戰  R 換彈  E 護盾  Esc 暫停',
+  '左鍵 / J 主武器  右鍵 瞄準  Q 副武器/近戰  R 換彈  E 護盾  Esc 暫停',
   'V 固有魔法  T 鎖定/切換目標  1 / 2 / 3 彈種',
   '手把：左右搖桿  A / L3 升降  LB Boost  十字下 急停  B 閃避  RT / LT 射擊/瞄準',
   'Y 副武器  X 換彈  RB 護盾  十字上 固有魔法  R3 鎖定  十字左右 彈種  Start 繼續',
@@ -160,6 +160,8 @@ export class Hud {
     this.drawMarkers(world, markers);
     this.drawFeedback(world, w, h, !!touch, markers.lock);
     this.drawMission(world, w, h, touch, markers.zone ?? null);
+    this.drawSniperScope(world, w, h);
+    this.drawJetGauge(world, w, h, !!touch);
     if (performance.now() < this.notice.until) this.text(this.notice.text, w / 2, h / 2 + 78, 16, COLOR.warn, 'center', w - 24);
 
     if (touch) {
@@ -204,10 +206,11 @@ export class Hud {
     const width = touch ? w / 2 - x - 32 : w / 2 - x;
     const alive = world.enemies.length;
     const ships = mission.convoy ? `  船 ${world.convoy.filter((s) => s.alive).length}/${mission.convoy.count}` : '';
-    this.text(
-      `${clock(state.timeSec)}/${clock(mission.timeLimitSec)}  波 ${state.nextWave}/${mission.waves.length}  敵 ${alive}${ships}${mission.objective.surviveSec ? `  撐過 ${clock(Math.max(0, mission.objective.surviveSec - state.timeSec))}` : ''}`,
-      x, y, 12, COLOR.text, 'left', width,
-    );
+    const line =
+      mission.objective.type === 'endless'
+        ? `無限模式  第 ${Math.max(1, state.nextWave)} 波  分數 ${world.score?.points ?? 0}  敵 ${alive}`
+        : `${clock(state.timeSec)}/${clock(mission.timeLimitSec)}  波 ${state.nextWave}/${mission.waves.length}  敵 ${alive}${ships}${mission.objective.surviveSec ? `  撐過 ${clock(Math.max(0, mission.objective.surviveSec - state.timeSec))}` : ''}`;
+    this.text(line, x, y, 12, COLOR.text, 'left', width);
     const [zx, zy, zz] = mission.resupplyZone.centerM;
     const range = Math.round(Math.hypot(p.position.x - zx, p.position.y - zy, p.position.z - zz));
     const supply =
@@ -290,6 +293,86 @@ export class Hud {
       c.arc(lead.x, lead.y, 6, 0, Math.PI * 2);
       c.stroke();
     }
+  }
+
+  private drawSniperScope(world: WorldState, w: number, h: number): void {
+    const p = world.player;
+    if (!p.sniperMode) return;
+    const c = this.ctx;
+    const cx = w / 2;
+    const cy = h / 2;
+    const radius = Math.min(w, h) * 0.4;
+    c.save();
+    // Circular optical scope vignette
+    c.fillStyle = 'rgba(4, 10, 16, 0.72)';
+    c.beginPath();
+    c.rect(0, 0, w, h);
+    c.arc(cx, cy, radius, 0, Math.PI * 2, true);
+    c.fill();
+    // Outer lens ring
+    c.strokeStyle = p.abilityActiveTimer > 0 ? '#72e6d8' : 'rgba(210, 235, 250, 0.75)';
+    c.lineWidth = p.abilityActiveTimer > 0 ? 3 : 2;
+    c.beginPath();
+    c.arc(cx, cy, radius, 0, Math.PI * 2);
+    c.stroke();
+    // Ballistic stabilization ring when Bullet Time / ability runs
+    if (p.abilityActiveTimer > 0) {
+      c.strokeStyle = 'rgba(114, 230, 216, 0.65)';
+      c.lineWidth = 1.5;
+      c.setLineDash([8, 6]);
+      c.beginPath();
+      c.arc(cx, cy, radius * 0.72, 0, Math.PI * 2);
+      c.stroke();
+      c.setLineDash([]);
+    }
+    // Mil-dot crosshairs
+    c.strokeStyle = 'rgba(220, 245, 255, 0.65)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(cx - radius, cy);
+    c.lineTo(cx + radius, cy);
+    c.moveTo(cx, cy - radius);
+    c.lineTo(cx, cy + radius);
+    for (let i = -3; i <= 3; i++) {
+      if (i === 0) continue;
+      const d = i * (radius * 0.14);
+      c.moveTo(cx + d, cy - 5);
+      c.lineTo(cx + d, cy + 5);
+      c.moveTo(cx - 5, cy + d);
+      c.lineTo(cx + 5, cy + d);
+    }
+    c.stroke();
+    c.restore();
+    // Zoom & rangefinder labels
+    const target = world.enemies.find((e) => e.actorId === p.lockTargetId);
+    const dist = target ? `${Math.round(length(sub(target.position, p.position)))} m` : '--- m';
+    this.text('狙擊 3.2×', cx - radius + 12, cy - radius + 24, 12, COLOR.ally);
+    this.text(`測距 ${dist}`, cx + radius - 12, cy - radius + 24, 12, p.aimAssistActive ? COLOR.ok : COLOR.text, 'right');
+    if (p.abilityActiveTimer > 0) {
+      this.text(`彈道安定 ${p.abilityActiveTimer.toFixed(1)} s`, cx, cy + radius - 18, 13, '#72e6d8', 'center');
+    }
+  }
+
+  private drawJetGauge(world: WorldState, w: number, h: number, touch: boolean): void {
+    const p = world.player;
+    if (p.jetHeat <= 0 && p.jetFaultSec <= 0) return;
+    const c = this.ctx;
+    const gw = 160;
+    const gx = w / 2 - gw / 2;
+    const gy = touch ? 104 : h - 42;
+    c.fillStyle = 'rgba(10, 20, 29, 0.72)';
+    c.fillRect(gx - 4, gy - 16, gw + 8, 28);
+    const ratio = Math.min(1, Math.max(0, p.jetHeat / 100));
+    const color = p.jetFaultSec > 0 ? COLOR.danger : p.jetHeat >= 75 ? COLOR.warn : COLOR.ally;
+    c.fillStyle = color;
+    c.fillRect(gx, gy, gw * ratio, 7);
+    const label =
+      p.jetFaultSec > 0
+        ? `✖ 引擎故障 降速 ${p.jetFaultSec.toFixed(1)}s`
+        : p.jetHeat >= 75
+          ? `⚠ 過熱危險 ${Math.round(p.jetHeat)}%`
+          : `噴射溫度 ${Math.round(p.jetHeat)}%`;
+    this.text(label, w / 2, gy - 4, 11, color, 'center');
   }
 
   /** Name, then what stops a cast right now or how long it still runs. */

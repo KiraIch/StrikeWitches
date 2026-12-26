@@ -111,13 +111,13 @@ describe('state machine transitions (02 §2.3)', () => {
 });
 
 describe('handling figures (02 §2.3, TC-A)', () => {
-  it('accelerates to 529 km/h in about 3.25 s and boosts to about 767 km/h', () => {
+  it('accelerates to 529 km/h in about 3.25 s and boosts to about 624 km/h', () => {
     const s = sim();
     const vmax = s.world.player.derived.maxSpeedMps;
     expect(until(s, { move: forward }, () => speed(s) >= vmax - 1e-6) / 60).toBeCloseTo(3.25, 1);
     expect(Math.round(speed(s) * 9)).toBe(529);
     run(s, 300, { move: forward, boost: true });
-    expect(Math.round(speed(s) * 9)).toBe(767);
+    expect(Math.round(speed(s) * 9)).toBe(624);
   });
 
   it('brakes in about 1.48 s over 43 m, coasts for about 9.3 s over 273 m', () => {

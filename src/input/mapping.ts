@@ -67,7 +67,7 @@ export function buildSnapshot(raw: RawInput, tuning: Tuning, sensitivity: number
     boost: down('ShiftLeft') || held(PAD.LB) || finger('boost'),
     brake: down('KeyX') || held(PAD.DOWN) || finger('brake'),
     evadePressed: pressed.has('KeyF') || edge(PAD.B) || tap('evade'),
-    firePrimary: down('Mouse0') || held(PAD.RT) || finger('fire'),
+    firePrimary: down('Mouse0') || down('KeyJ') || held(PAD.RT) || finger('fire'),
     fireSecondary: down('KeyQ') || held(PAD.Y) || finger('secondary'),
     aim: down('Mouse2') || held(PAD.LT) || touch?.held.has('aim') === true,
     shield: down('KeyE') || held(PAD.RB) || touch?.held.has('shield') === true,

@@ -1,14 +1,43 @@
 /** Hangar DOM screen (05 §5.7). Text and plain controls only; every data string goes through textContent. */
-import type { AmmoType, Cost, Levels, SaveData, SavedLoadout, Selection, WeaponData } from '../../core/types';
+import type { AmmoType, CharacterData, Cost, Levels, SaveData, SavedLoadout, Selection, StrikerData, UpgradeData, WeaponData } from '../../core/types';
 import type { Registry } from '../../data/registry';
 import { patchLoadout, type Hangar } from '../../hangar/hangar';
 import { panelOf, type Panel } from '../../hangar/panel';
-import { isOwned, loadoutErrors, selectionOf, unlockedAmmo } from '../../hangar/rules';
+import { loadoutErrors, selectionOf, unlockedAmmo } from '../../hangar/rules';
 import { missingRequirements, unlock, upgrade, type TransactionResult } from '../../hangar/transactions';
 import { PadNavigator, readPad, type NavAction } from '../../input/padNav';
 import type { Loaded } from '../../save/save';
 import { el, isGhostClick, neighbour, type Direction } from './dom';
-import { clock, debriefLines, effectLines, ERROR_TEXT, LOAD_TEXT, NATION, objectiveText, REJECT_TEXT, TWR_TEXT } from './labels';
+import { roman, treeView } from './treeView';
+import {
+  affordable,
+  moduleId,
+  moduleTree,
+  researchStatus,
+  NO_WEAPON,
+  loadoutPageOf,
+  optionTree,
+  researchPage,
+  strikerForest,
+  strikerTree,
+  treeStep,
+  weaponTree,
+  type NodeStatus,
+  type TreeLayout,
+} from '../../hangar/tree';
+import {
+  clock,
+  debriefLines,
+  effectLines,
+  ERROR_TEXT,
+  KIND,
+  LOAD_TEXT,
+  NATION,
+  objectiveText,
+  REJECT_TEXT,
+  STATUS,
+  TWR_TEXT,
+} from './labels';
 import { missionUnlocked, nextMission } from '../../hangar/settlement';
 import type { MissionResult, Settings } from '../../core/types';
 
@@ -20,6 +49,7 @@ export interface HangarActions {
 
 const TABS = [
   ['mission', '任務'],
+  ['roster', '角色'],
   ['loadout', '配裝'],
   ['upgrade', '改裝'],
   ['research', '研發'],
@@ -42,6 +72,16 @@ export class HangarScreen {
   private tab: Tab = 'loadout';
   /** Mission picked for the next sortie; null follows the campaign. */
   private missionId: string | null = null;
+  private researchNation: string | null = null;
+  private loadoutPage: 'striker' | 'main' | 'secondary' | 'options' = 'striker';
+  /** Gear whose modules are shown. */
+  private refitItem: string | null = null;
+  /** Character described in the side panel; null is the active one. */
+  private inspected: string | null = null;
+  /** Layout of the tree on screen, for focus steps. */
+  private tree: TreeLayout | null = null;
+  private treeKey = '';
+  private readonly treeScroll = new Map<string, [number, number]>();
   private dialog: Dialog | null = null;
   /** Panel of the hovered or focused choice; null shows the last applied change. */
   private preview: Panel | null = null;
@@ -56,6 +96,10 @@ export class HangarScreen {
   private readonly nav = new PadNavigator();
   private readonly content = el('section', { class: 'hg-content' });
   private readonly panelBox = el('aside', { class: 'hg-panel' });
+  /** Redrawn by every preview. */
+  private readonly panelInfo = el('div');
+  /** Redrawn only by render(), so a preview never replaces a button under the pointer. */
+  private readonly quickBox = el('div', { class: 'hg-quick-up' });
   private readonly header = el('header', { class: 'hg-header' });
   private readonly dialogBox = el('div', { class: 'hg-dialog' });
 
@@ -66,6 +110,7 @@ export class HangarScreen {
     private readonly actions: HangarActions,
   ) {
     const main = el('div', { class: 'hg-main' }, this.content, this.panelBox);
+    this.panelBox.append(this.panelInfo, this.quickBox);
     this.dialogBox.hidden = true;
     root.append(this.header, main, this.dialogBox);
     // Capture phase, so no button sees the click that belongs to the previous screen.
@@ -143,7 +188,10 @@ export class HangarScreen {
   private move(direction: Direction): void {
     const items = this.focusables();
     const current = document.activeElement as HTMLElement;
-    const next = items.includes(current) ? neighbour(items, current, direction) : items[0];
+    const from = current.dataset.node;
+    const step = !this.dialog && this.tree && from ? treeStep(this.tree, from, direction) : null;
+    const linked = step ? items.find((e) => e.dataset.node === step) : undefined;
+    const next = linked ?? (items.includes(current) ? neighbour(items, current, direction) : items[0]);
     next?.focus();
     next?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
@@ -198,6 +246,7 @@ export class HangarScreen {
   private setTab(tab: Tab): void {
     this.tab = tab;
     this.preview = null;
+    this.inspected = null;
     this.content.scrollTop = 0;
     this.render();
   }
@@ -298,9 +347,11 @@ export class HangarScreen {
           const before = m.prerequisiteMissionId;
           const note = !open
             ? `🔒 需先完成「${this.registry.mission(before!).displayName}」`
-            : record?.clearCount
-              ? `已完成 ${record.clearCount} 次・最佳 ${record.bestRank} ${clock(record.bestTimeSec ?? 0)}`
-              : '尚未完成';
+            : m.objective.type === 'endless'
+              ? `紀錄：最高分 ${save.endlessRecord?.highScore ?? 0}・最高第 ${save.endlessRecord?.bestWave ?? 0} 波`
+              : record?.clearCount
+                ? `已完成 ${record.clearCount} 次・最佳 ${record.bestRank} ${clock(record.bestTimeSec ?? 0)}`
+                : '尚未完成';
           const button = this.option(
             `mission:${m.id}`,
             `${m.order}. ${m.displayName}`,
@@ -364,9 +415,12 @@ export class HangarScreen {
     this.renderHeader();
     this.renderContent();
     this.renderPanel();
+    this.renderQuick();
     this.renderDialog();
     this.content.scrollTop = scroll;
-    if (focused && !this.dialog) this.root.querySelector<HTMLElement>(`[data-key="${CSS.escape(focused)}"]`)?.focus();
+    if (focused && !this.dialog) {
+      this.root.querySelector<HTMLElement>(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+    }
   }
 
   private renderHeader(): void {
@@ -430,7 +484,7 @@ export class HangarScreen {
     const when = open
       ? `每次出擊 ${ultimate.usesPerSortie} 次`
       : `🔒 通關「${this.registry.mission(ultimate.requiresMissionId).displayName}」解鎖`;
-    return `・${ultimate.displayName}：${when}`;
+    return `${ultimate.displayName}：${when}`;
   }
 
   private group(title: string, ...children: (Node | null)[]): HTMLElement {
@@ -438,139 +492,138 @@ export class HangarScreen {
   }
 
   private renderContent(): void {
+    const old = this.content.querySelector('.tt-scroll');
+    if (old) this.treeScroll.set(this.treeKey, [old.scrollLeft, old.scrollTop]);
+    this.tree = null;
     const view = {
       loadout: () => this.loadoutTab(),
+      roster: () => this.rosterTab(),
       upgrade: () => this.upgradeTab(),
       research: () => this.researchTab(),
       mission: () => this.missionTab(),
       settings: () => this.settingsTab(),
     }[this.tab];
     this.content.replaceChildren(...view());
+    this.content.classList.toggle('hg-tree-view', this.tree !== null);
+    const scroll = this.content.querySelector('.tt-scroll');
+    if (!scroll) return;
+    // The chip bar scrolls sideways on narrow screens.
+    this.content.querySelector('.hg-nation-bar [aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // Module trees grow upwards, so they open at level I.
+    const [left, top] = this.treeScroll.get(this.treeKey) ?? [0, this.tab === 'upgrade' ? scroll.scrollHeight : 0];
+    scroll.scrollLeft = left;
+    scroll.scrollTop = top;
   }
 
   private loadoutTab(): Node[] {
     const { registry, hangar } = this;
-    const { save, loadout } = hangar;
-    const character = registry.character(hangar.characterId);
-    const owned = save.unlocked;
-    const preview = (patch: Partial<SavedLoadout>) => () => this.panelFor(hangar.save, patch);
-
-    const characters = registry.characters
-      .filter((c) => c.availability === 'mvp')
-      .map((c) =>
-        !owned.characterIds.includes(c.id)
-          ? this.option(
-              `char:${c.id}`,
-              c.displayName,
-              `🔒 通關「${registry.mission(c.requiresMissionId!).displayName}」後加入`,
-              false,
-              null,
-              () => {},
-              true,
-            )
-          : this.option(
-          `char:${c.id}`,
-          c.displayName,
-          (c.shieldMpMul ?? 1) < 1
-            ? `${NATION[c.nationality]}・特長：巨大護盾（耗魔 ×${c.shieldMpMul}${c.shieldCoverM ? '、掩護護衛船' : ''}）`
-            : NATION[c.nationality],
-          c.id === hangar.characterId,
-          () => panelOf(registry, selectionOf(registry, hangar.save, c.id, hangar.save.loadouts[c.id]!)),
-          () => {
-            this.before = hangar.panel();
-            this.preview = null;
-            hangar.selectCharacter(c.id);
-            this.render();
-          },
-        ),
-      );
-
-    /** Locked gear is previewed and offered for research instead of being equipped. */
-    const strikers = registry.strikers.map((s) => {
-      const has = isOwned(registry, hangar.save, hangar.characterId, 'striker', s.id);
-      return this.option(
-        `striker:${s.id}`,
-        s.displayName,
-        has ? NATION[s.nationality] : `🔒 未研發`,
-        s.id === loadout.strikerId,
-        preview({ strikerId: s.id }),
-        () => (has ? this.apply({ strikerId: s.id }) : this.askUnlock('striker', s.id, { strikerId: s.id })),
-      );
-    });
-    const gear = (w: WeaponData, patch: Partial<SavedLoadout>, key: string, selected: boolean) => {
-      const has = isOwned(registry, hangar.save, hangar.characterId, 'weapon', w.id);
-      const usable = !w.requiredCharacterTag || character.tags.includes(w.requiredCharacterTag);
-      return this.option(
-        key,
-        w.displayName,
-        !usable ? '此角色無法使用' : `${has ? `${w.massKg} kg` : '🔒 未研發'}${this.ultimateNote(w)}`,
-        selected,
-        preview(patch),
-        () => (has ? this.apply(patch) : this.askUnlock('weapon', w.id, patch)),
-        !usable,
-      );
-    };
-    const mains = registry.weapons
-      .filter((w) => w.slots.includes('main'))
-      .map((w) => gear(w, { mainWeaponId: w.id }, `main:${w.id}`, w.id === loadout.mainWeaponId));
-    const main = registry.weapon(loadout.mainWeaponId);
-    const dual = this.option(
-      'dual',
-      '雙持',
-      main.dualWieldable ? '同型兩挺' : '此武器不可雙持',
-      loadout.dualWield,
-      preview({ dualWield: !loadout.dualWield }),
-      () => this.apply({ dualWield: !loadout.dualWield }),
-      !main.dualWieldable,
+    const { loadout } = hangar;
+    const page = this.loadoutPage;
+    this.treeKey = `loadout:${page}`;
+    const pages = [
+      ['striker', '飛行腳'],
+      ['main', '主武器'],
+      ['secondary', '副武器'],
+      ['options', '彈種・雙持'],
+    ] as const;
+    const chips = this.chips(
+      pages.map(([id, label]) => [
+        `part:${id}`,
+        label,
+        id === page,
+        () => {
+          this.loadoutPage = id;
+          this.render();
+        },
+      ]),
     );
-    // A pressed toggle still previews switching it off.
-    if (loadout.dualWield) {
-      dual.addEventListener('focus', () => this.setPreview(this.panelFor(hangar.save, { dualWield: false })));
-      dual.addEventListener('blur', () => this.setPreview(null));
-    }
-
-    const ammoButtons = (slot: 'main' | 'secondary', weapon: WeaponData, current: AmmoType | null) => {
-      const open = unlockedAmmo(registry, weapon, hangar.save.upgradeLevels.weapons[weapon.id]);
-      return weapon.ranged!.ammoTypes.map((a) => {
-        const patch = slot === 'main' ? { mainAmmoType: a } : { secondaryAmmoType: a };
-        const locked = !open.includes(a);
-        return this.option(
-          `${slot}ammo:${a}`,
-          registry.ammo(a).displayName,
-          locked ? '🔒 需彈種切換改裝' : '',
-          current === a,
-          locked ? null : preview(patch),
-          () => this.apply(patch),
-          locked,
-        );
-      });
-    };
-
-    const secondaries = [
-      this.option(
+    this.tree =
+      page === 'striker' ? strikerForest(registry) : page === 'options' ? optionTree(registry, loadout) : weaponTree(registry, page);
+    const node = (id: string): HTMLButtonElement => {
+      if (page === 'striker') {
+        return this.gearCard('striker', id, `striker:${id}`, { strikerId: id }, id === loadout.strikerId);
+      }
+      if (page === 'main') {
+        return this.gearCard('weapon', id, `main:${id}`, { mainWeaponId: id }, id === loadout.mainWeaponId);
+      }
+      if (page === 'options') return this.optionCard(id);
+      if (id !== NO_WEAPON) {
+        return this.gearCard('weapon', id, `secondary:${id}`, { secondaryWeaponId: id }, id === loadout.secondaryWeaponId);
+      }
+      const empty = loadout.secondaryWeaponId === null;
+      return this.card(
         'secondary:none',
-        '無',
-        '',
-        loadout.secondaryWeaponId === null,
-        preview({ secondaryWeaponId: null }),
+        ['無', '不帶副武器', empty ? STATUS.equipped : STATUS.owned],
+        empty ? 'equipped' : 'owned',
+        empty ? null : () => this.panelFor(hangar.save, { secondaryWeaponId: null }),
         () => this.apply({ secondaryWeaponId: null }),
-      ),
-      ...registry.weapons
-        .filter((w) => w.slots.includes('secondary'))
-        .map((w) => gear(w, { secondaryWeaponId: w.id }, `secondary:${w.id}`, w.id === loadout.secondaryWeaponId)),
-    ];
-    const secondary = loadout.secondaryWeaponId ? registry.weapon(loadout.secondaryWeaponId) : null;
-
+      );
+    };
     return [
-      this.group('角色', ...characters),
-      this.group('飛行腳', ...strikers),
-      this.group('主武器', ...mains, dual),
-      this.group('主武器彈種', ...ammoButtons('main', main, loadout.mainAmmoType)),
-      this.group('副武器', ...secondaries),
-      ...(secondary?.ranged
-        ? [this.group('副武器彈種', ...ammoButtons('secondary', secondary, loadout.secondaryAmmoType))]
-        : []),
+      chips,
+      treeView({
+        layout: this.tree,
+        cell: { width: 156, height: page === 'secondary' ? 96 : 70 },
+        columnLabel: (key) =>
+          page === 'striker'
+            ? NATION[key as CharacterData['nationality']]
+            : key === NO_WEAPON
+              ? '無'
+              : KIND[key as WeaponData['kind']],
+        tierLabel: page === 'options' ? (tier) => (tier === 1 ? '武器' : '掛載') : roman,
+        node,
+      }),
     ];
+  }
+
+  /** A node of the option tree: an equipped weapon, one of its ammunition types, or dual wield. */
+  private optionCard(id: string): HTMLButtonElement {
+    const { registry, hangar } = this;
+    const { loadout, save } = hangar;
+    const slot = id.startsWith('secondary') ? 'secondary' : 'main';
+    const weapon = registry.weapon(slot === 'main' ? loadout.mainWeaponId : loadout.secondaryWeaponId!);
+    if (id === slot) {
+      return this.card(
+        `equip:${slot}`,
+        [weapon.displayName, slot === 'main' ? '主武器' : '副武器', '● 點擊更換'],
+        'owned',
+        null,
+        () => {
+          this.loadoutPage = slot;
+          this.render();
+        },
+      );
+    }
+    const choice = (
+      title: string,
+      note: string,
+      on: boolean,
+      locked: string | null,
+      patch: Partial<SavedLoadout>,
+      offText: string,
+    ) =>
+      this.card(
+        id === 'dual' ? 'dual' : id,
+        [title, note, locked ? `🔒 ${locked}` : on ? STATUS.equipped : offText],
+        locked ? 'prereq' : on ? 'equipped' : 'owned',
+        locked ? null : () => this.panelFor(save, patch),
+        () => (locked ? this.open({ title, lines: [locked], confirm: null }) : this.apply(patch)),
+      );
+    if (id === 'dual') {
+      const locked = weapon.dualWieldable ? null : '此武器不可雙持';
+      return choice('雙持', '同型兩挺', loadout.dualWield, locked, { dualWield: !loadout.dualWield }, '○ 點擊啟用');
+    }
+    const ammo = id.slice(id.indexOf(':') + 1) as AmmoType;
+    const open = unlockedAmmo(registry, weapon, save.upgradeLevels.weapons[weapon.id]).includes(ammo);
+    const current = slot === 'main' ? loadout.mainAmmoType : loadout.secondaryAmmoType;
+    return choice(
+      registry.ammo(ammo).displayName,
+      weapon.displayName,
+      current === ammo,
+      open ? null : '需彈種切換改裝',
+      slot === 'main' ? { mainAmmoType: ammo } : { secondaryAmmoType: ammo },
+      '● 可選用',
+    );
   }
 
   /** `patch` is the loadout change the caller would make, so the comparison uses the same slot. */
@@ -582,7 +635,7 @@ export class HangarScreen {
     if (kind === 'striker') {
       const missing = missingRequirements(registry, hangar.save, id);
       for (const pre of missing.strikerIds) lines.push(`缺少前置機型：${registry.striker(pre).displayName}`);
-      if (missing.missionId) lines.push(`需先完成任務：${missing.missionId}`);
+      if (missing.missionId) lines.push(`需先完成任務：${registry.mission(missing.missionId).displayName}`);
     }
     this.transaction(`研發 ${item.displayName}`, item.unlockCost, result, lines, () => hangar.unlock(kind, id));
     // The panel comparison shows the new gear equipped.
@@ -594,108 +647,281 @@ export class HangarScreen {
     }
   }
 
+  /** A card of a tree. Locked cards stay focusable so their condition can be read. */
+  private card(
+    key: string,
+    lines: [string, ...string[]],
+    status: NodeStatus | null,
+    preview: (() => Panel) | null,
+    onClick: () => void,
+  ): HTMLButtonElement {
+    const [title, ...info] = lines;
+    const button = el(
+      'button',
+      { key, pressed: status === 'equipped', onClick },
+      el('span', { class: 'tt-title', text: title }),
+      ...info.map((text) => el('span', { class: 'tt-info', text })),
+    );
+    if (status) button.dataset.status = status;
+    button.title = lines.join('\n');
+    if (preview) {
+      const on = () => this.setPreview(preview());
+      button.addEventListener('focus', on);
+      button.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && on());
+      button.addEventListener('blur', () => this.setPreview(null));
+      button.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && this.setPreview(null));
+    }
+    return button;
+  }
+
+  private chips(items: [key: string, label: string, pressed: boolean, run: () => void][]): HTMLElement {
+    return el(
+      'div',
+      { class: 'hg-nation-bar' },
+      ...items.map(([key, text, pressed, onClick]) => el('button', { key, text, pressed, onClick })),
+    );
+  }
+
+  private joinText(c: CharacterData): string {
+    if (this.hangar.save.unlocked.characterIds.includes(c.id)) return '已加入';
+    return `🔒 通關「${this.registry.mission(c.requiresMissionId!).displayName}」後加入`;
+  }
+
+  private characterLines(c: CharacterData): string[] {
+    const { registry } = this;
+    const { strikerId, mainWeaponId, dualWield, secondaryWeaponId } = c.defaultLoadout;
+    const main = `${registry.weapon(mainWeaponId).displayName}${dualWield ? '（雙持）' : ''}`;
+    const secondary = secondaryWeaponId ? `、${registry.weapon(secondaryWeaponId).displayName}` : '';
+    return [
+      `${NATION[c.nationality]}・第${c.unit ?? '501'}統合戰鬥航空團・使魔：${c.familiar}`,
+      this.joinText(c),
+      `固有魔法：${c.ability.displayName}`,
+      ...((c.shieldMpMul ?? 1) < 1 ? [`特長：巨大護盾（耗魔 ×${c.shieldMpMul}${c.shieldCoverM ? '、掩護護衛船' : ''}）`] : []),
+      `HP ${c.hpMax}・魔力 ${c.mpMax}・回魔 ${c.mpRegenPerSec}/s・護盾 ×${c.shieldStrength}`,
+      ...(c.drawbackSummary ? [`特性：${c.drawbackSummary}`] : []),
+      `預設裝備：${registry.striker(strikerId).displayName}、${main}${secondary}`,
+    ];
+  }
+
+  private rosterTab(): Node[] {
+    const { registry, hangar } = this;
+    const playable = registry.characters.filter((c) => c.availability === 'mvp');
+    const card = (c: CharacterData) => {
+      const { id } = c;
+      const joined = hangar.save.unlocked.characterIds.includes(id);
+      const button = this.card(
+        `char:${id}`,
+        [
+          c.displayName,
+          `魔法：${c.ability.displayName}`,
+          id === hangar.characterId ? '✔ 出戰中' : joined ? '● 已加入' : this.joinText(c),
+        ],
+        id === hangar.characterId ? 'equipped' : joined ? 'owned' : 'mission',
+        joined && id !== hangar.characterId
+          ? () => panelOf(registry, selectionOf(registry, hangar.save, id, hangar.save.loadouts[id]!))
+          : null,
+        () => {
+          if (!joined) return this.open({ title: c.displayName, lines: this.characterLines(c), confirm: null });
+          this.before = hangar.panel();
+          this.preview = null;
+          this.inspected = null;
+          hangar.selectCharacter(id);
+          this.render();
+        },
+      );
+      const inspect = () => {
+        this.inspected = id;
+        this.renderPanel();
+      };
+      button.addEventListener('focus', inspect);
+      button.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && inspect());
+      button.classList.add('hg-card');
+      return button;
+    };
+    return [...new Set(playable.map((c) => c.nationality))].map((nation) =>
+      this.group(NATION[nation], ...playable.filter((c) => c.nationality === nation).map(card)),
+    );
+  }
+
   private upgradeTab(): Node[] {
     const { registry, hangar } = this;
     const { loadout, save } = hangar;
-    const targets: ['striker' | 'weapon', string, string][] = [
-      ['striker', loadout.strikerId, registry.striker(loadout.strikerId).displayName],
-    ];
+    const gear: ['striker' | 'weapon', string][] = [['striker', loadout.strikerId]];
     for (const id of new Set([loadout.mainWeaponId, loadout.secondaryWeaponId])) {
-      if (id && registry.weapon(id).ranged) targets.push(['weapon', id, registry.weapon(id).displayName]);
+      if (id && registry.weapon(id).ranged) gear.push(['weapon', id]);
     }
-    return targets.map(([target, itemId, name]) => {
-      const records: Levels = (target === 'striker' ? save.upgradeLevels.strikers : save.upgradeLevels.weapons)[itemId] ?? {};
-      const kind = target === 'weapon' ? registry.weapon(itemId).kind : null;
-      const rows = registry.upgrades
-        .filter((u) => u.target === target && (!kind || u.appliesToKinds.includes(kind)))
-        .map((u) => {
-          const level = records[u.id] ?? 0;
-          const max = level >= u.maxLevel;
-          const cost = max ? null : u.costByLevel[level]!;
-          const next = max
-            ? []
-            : [
-                `下一級：${effectLines(u, level + 1).join('、')}`,
-                ...(u.unlockAmmoByLevel[level] ? [`解鎖 ${registry.ammo(u.unlockAmmoByLevel[level]!).displayName}`] : []),
-              ];
-          const title = `${u.displayName}  Lv ${level}/${u.maxLevel}`;
-          const result = () => upgrade(registry, hangar.save, target, itemId, u.id);
-          const button = this.option(
-            `up:${itemId}:${u.id}`,
-            title,
-            [`目前：${effectLines(u, level).join('、')}`, ...next, cost ? costText(cost) : '已達最高等級'].join('\n'),
-            false,
-            max
+    const [target, itemId] = gear.find(([, id]) => id === this.refitItem) ?? gear[0]!;
+    const item = (kind: 'striker' | 'weapon', id: string): StrikerData | WeaponData =>
+      kind === 'striker' ? registry.striker(id) : registry.weapon(id);
+    const name = item(target, itemId).displayName;
+    const kind = target === 'weapon' ? registry.weapon(itemId).kind : null;
+    const upgrades = registry.upgrades.filter((u) => u.target === target && (!kind || u.appliesToKinds.includes(kind)));
+    const records: Levels = (target === 'striker' ? save.upgradeLevels.strikers : save.upgradeLevels.weapons)[itemId] ?? {};
+    this.tree = moduleTree(upgrades);
+    this.treeKey = `refit:${itemId}`;
+    const modules = new Map<string, [UpgradeData, number]>(
+      upgrades.flatMap((u) => u.costByLevel.slice(0, u.maxLevel).map((_, i) => [moduleId(u.id, i + 1), [u, i + 1]])),
+    );
+    return [
+      this.chips(
+        gear.map(([t, id]) => [
+          `gear:${id}`,
+          item(t, id).displayName,
+          id === itemId,
+          () => {
+            this.refitItem = id;
+            this.render();
+          },
+        ]),
+      ),
+      treeView({
+        layout: this.tree,
+        cell: { width: 138, height: 58 },
+        columnLabel: (key) => registry.upgrades.find((u) => u.id === key)!.displayName,
+        tierLabel: roman,
+        node: (id) => {
+          const [u, level] = modules.get(id)!;
+          const current = records[u.id] ?? 0;
+          const cost = u.costByLevel[level - 1]!;
+          const next = level === current + 1;
+          const status: NodeStatus =
+            level <= current ? 'equipped' : !next ? 'prereq' : affordable(save, cost) ? 'researchable' : 'poor';
+          const lines = [
+            ...effectLines(u, level),
+            ...(u.unlockAmmoByLevel[level - 1] ? [`解鎖 ${registry.ammo(u.unlockAmmoByLevel[level - 1]!).displayName}`] : []),
+          ];
+          const state = level <= current ? '✔ 已安裝' : next ? costText(cost) : `🔒 需先裝 ${roman(level - 1)}`;
+          return this.card(
+            `up:${itemId}:${id}`,
+            [`${u.displayName} ${roman(level)}`, lines.join('、'), state],
+            status,
+            level <= current
               ? null
               : () => {
-                  // Shows the effect even when it cannot be paid for yet.
+                  // Shows the effect even when it cannot be installed yet.
                   const draft = structuredClone(hangar.save);
                   const bucket = target === 'striker' ? draft.upgradeLevels.strikers : draft.upgradeLevels.weapons;
-                  bucket[itemId] = { ...bucket[itemId], [u.id]: level + 1 };
+                  bucket[itemId] = { ...bucket[itemId], [u.id]: level };
                   return this.panelFor(draft);
                 },
-            () =>
-              this.transaction(`升級 ${name}・${u.displayName}`, cost!, result(), next, () =>
-                hangar.upgrade(target, itemId, u.id),
-              ),
-            max,
+            () => {
+              if (next) {
+                this.transaction(`升級 ${name}・${u.displayName}`, cost, upgrade(registry, hangar.save, target, itemId, u.id), lines, () =>
+                  hangar.upgrade(target, itemId, u.id),
+                );
+              } else {
+                this.open({
+                  title: `${name}・${u.displayName} ${roman(level)}`,
+                  lines: [...lines, `費用：${costText(cost)}`, state],
+                  confirm: null,
+                });
+              }
+            },
           );
-          button.classList.add('hg-wide');
-          return button;
-        });
-      return this.group(name, ...rows);
+        },
+      }),
+    ];
+  }
+
+  /**
+   * A striker or weapon card: equips what is owned and offers research for the rest.
+   * A loadout tree passes the slot it fills, so only that slot counts as equipped.
+   */
+  private gearCard(
+    kind: 'striker' | 'weapon',
+    id: string,
+    key: string,
+    patch: Partial<SavedLoadout>,
+    selected?: boolean,
+  ): HTMLButtonElement {
+    const { registry, hangar } = this;
+    const character = registry.character(hangar.characterId);
+    const striker = kind === 'striker' ? registry.striker(id) : null;
+    const weapon = kind === 'weapon' ? registry.weapon(id) : null;
+    const item = (striker ?? weapon)!;
+    const tag = item.requiredCharacterTag;
+    const usable = !tag || character.tags.includes(tag);
+    const raw = researchStatus(registry, hangar.save, kind, id);
+    const has = raw === 'equipped' || raw === 'owned';
+    const status: NodeStatus = selected === undefined ? raw : selected ? 'equipped' : raw === 'equipped' ? 'owned' : raw;
+    const figures = striker
+      ? `推 ${striker.thrustN}・${striker.massKg}kg・${striker.maxSpeedMps}m/s`
+      : weapon!.ranged
+        ? `傷 ${weapon!.ranged.damage}・${weapon!.ranged.fireRateRpm}rpm・${weapon!.massKg}kg`
+        : `近戰・${weapon!.massKg}kg`;
+    const note = weapon ? this.ultimateNote(weapon) : '';
+    // The research page (no slot) only informs about owned gear; equipping happens in the loadout tab.
+    const inspectOnly = has && selected === undefined;
+    const button = this.card(
+      key,
+      [
+        `${striker?.jetEngine ? '⚡ ' : ''}${item.displayName}`,
+        figures,
+        ...(note ? [note] : []),
+        usable ? STATUS[status] : '此角色無法使用',
+        ...(has ? [] : [costText(item.unlockCost)]),
+      ],
+      status,
+      usable && status !== 'equipped' && !inspectOnly ? () => this.panelFor(hangar.save, patch) : null,
+      () => {
+        if (!has) this.askUnlock(kind, id, patch);
+        else if (inspectOnly) this.showOwned(kind, id, [figures, ...(note ? [note] : []), usable ? STATUS[status] : '此角色無法使用']);
+        else if (usable) this.apply(patch);
+        else this.open({ title: item.displayName, lines: ['此角色無法使用這項裝備'], confirm: null });
+      },
+    );
+    if (note) button.children[2]!.classList.add('tt-wrap');
+    return button;
+  }
+
+  private showOwned(kind: 'striker' | 'weapon', id: string, lines: string[]): void {
+    const { registry, hangar } = this;
+    this.open({
+      title: (kind === 'striker' ? registry.striker(id) : registry.weapon(id)).displayName,
+      lines,
+      confirm: {
+        label: '前往配裝',
+        run: () => {
+          this.loadoutPage = loadoutPageOf(registry, hangar.loadout, kind, id);
+          this.setTab('loadout');
+        },
+      },
     });
   }
 
   private researchTab(): Node[] {
     const { registry, hangar } = this;
-    const nations = [...new Set(registry.strikers.map((s) => s.nationality))];
-    const trees = nations.map((nation) =>
-      this.group(
-        `${NATION[nation]} 科技樹`,
-        ...registry.strikers
-          .filter((s) => s.nationality === nation)
-          .sort((a, b) => a.tier - b.tier)
-          .map((s) => {
-            const has = isOwned(registry, hangar.save, hangar.characterId, 'striker', s.id);
-            const from = s.prerequisiteStrikerIds.map((id) => registry.striker(id).displayName).join('、');
-            const note = [
-              `階層 ${s.tier}${from ? `・前置 ${from}` : ''}${s.requiresMissionId ? `・任務 ${s.requiresMissionId}` : ''}`,
-              has ? '✔ 已研發' : costText(s.unlockCost),
-            ].join('\n');
-            const button = this.option(
-              `tree:${s.id}`,
-              s.displayName,
-              note,
-              false,
-              () => this.panelFor(hangar.save, { strikerId: s.id }),
-              () => this.askUnlock('striker', s.id, { strikerId: s.id }),
-              has,
-            );
-            button.classList.add('hg-wide');
-            return button;
-          }),
+    const nations: string[] = [...new Set(registry.strikers.map((s) => s.nationality))];
+    const pages = [...nations, 'weapons'];
+    const page = researchPage(pages, this.researchNation, registry.character(hangar.characterId).nationality);
+    const weapons = page === 'weapons';
+    this.tree = weapons ? weaponTree(registry) : strikerTree(registry, page);
+    this.treeKey = `research:${page}`;
+    const label = (key: string) => (key === 'weapons' ? '武器' : NATION[key as CharacterData['nationality']]);
+    return [
+      this.chips(
+        pages.map((n) => [
+          `nation:${n}`,
+          label(n),
+          n === page,
+          () => {
+            this.researchNation = n;
+            this.render();
+          },
+        ]),
       ),
-    );
-    const weapons = this.group(
-      '武器',
-      ...registry.weapons.map((w) => {
-        const has = isOwned(registry, hangar.save, hangar.characterId, 'weapon', w.id);
-        const button = this.option(
-          `arm:${w.id}`,
-          w.displayName,
-          `${w.massKg} kg・${has ? '✔ 已擁有' : costText(w.unlockCost)}`,
-          false,
-          null,
-          // The research list has no slot of its own: the main slot when the weapon fits it.
-          () => this.askUnlock('weapon', w.id, w.slots.includes('main') ? { mainWeaponId: w.id } : { secondaryWeaponId: w.id }),
-          has,
-        );
-        button.classList.add('hg-wide');
-        return button;
+      treeView({
+        layout: this.tree,
+        cell: { width: 156, height: weapons ? 96 : 70 },
+        columnLabel: (key) => KIND[key as WeaponData['kind']],
+        tierLabel: roman,
+        node: (id) => {
+          if (!weapons) return this.gearCard('striker', id, `tree:${id}`, { strikerId: id });
+          const patch = registry.weapon(id).slots.includes('main') ? { mainWeaponId: id } : { secondaryWeaponId: id };
+          return this.gearCard('weapon', id, `arm:${id}`, patch);
+        },
       }),
-    );
-    return [...trees, weapons];
+    ];
   }
 
   private settingsTab(): Node[] {
@@ -709,7 +935,7 @@ export class HangarScreen {
     };
     range.addEventListener('input', change);
     range.addEventListener('change', change);
-    const toggle = (key: 'invertY' | 'holdToShield' | 'reduceFlashes' | 'showTips', label: string, on: string, off: string) =>
+    const toggle = (key: 'invertY' | 'holdToShield' | 'holdToAim' | 'reduceFlashes' | 'showTips', label: string, on: string, off: string) =>
       this.option(`set:${key}`, label, settings[key] ? on : off, false, null, () => {
         this.changeSettings({ [key]: !this.hangar.save.settings[key] });
         this.render();
@@ -744,6 +970,7 @@ export class HangarScreen {
         '操作',
         toggle('invertY', '垂直視角', '反轉', '正常'),
         toggle('holdToShield', '護盾按法', '按住展開', '按一下切換'),
+        toggle('holdToAim', '瞄準按法', '按住', '切換'),
       ),
       volume('masterVolume', '主音量'),
       volume('sfxVolume', '音效'),
@@ -770,12 +997,54 @@ export class HangarScreen {
       `Boost 耗魔 ${to.boostMpPerSec.toFixed(1)}/s・後座 ${s.recoilPeakDeg.toFixed(1)}°・散佈 ${s.spreadDeg.toFixed(2)}°`,
       ...(to.melee ? [`近戰每次：裝甲 ${to.melee.armor.toFixed(0)}・核心 ${to.melee.core.toFixed(0)}`] : []),
     ];
-    this.panelBox.replaceChildren(
+    this.panelInfo.replaceChildren(
       el('div', { class: 'hg-heading', text: heading }),
       ...this.metrics(from, to),
       ...(this.message ? [el('div', { class: 'hg-message', text: this.message })] : []),
       ...errors.map((code) => el('div', { class: 'hg-error', text: `✖ ${ERROR_TEXT[code]}` })),
       ...extra.map((text) => el('div', { class: 'hg-extra', text })),
+      ...(this.tab === 'roster' ? [this.detail()] : []),
+    );
+  }
+
+  private renderQuick(): void {
+    const quickUpgrades: Node[] = [];
+    const { loadout, save } = this.hangar;
+    for (const [target, itemId, label] of [
+      ['striker', loadout.strikerId, '機體'],
+      ['weapon', loadout.mainWeaponId, '主武'],
+    ] as const) {
+      if (target === 'weapon' && !this.registry.weapon(itemId).ranged) continue;
+      const records: Levels = (target === 'striker' ? save.upgradeLevels.strikers : save.upgradeLevels.weapons)[itemId] ?? {};
+      const kind = target === 'weapon' ? this.registry.weapon(itemId).kind : null;
+      for (const u of this.registry.upgrades.filter((x) => x.target === target && (!kind || x.appliesToKinds.includes(kind)))) {
+        const lv = records[u.id] ?? 0;
+        if (lv >= u.maxLevel) continue;
+        const cost = u.costByLevel[lv]!;
+        const button = el('button', {
+          key: `qup:${itemId}:${u.id}`,
+          text: `${label}${u.displayName}→Lv${lv + 1}`,
+          onClick: () =>
+            this.transaction(`升級 ${label}・${u.displayName}`, cost, upgrade(this.registry, save, target, itemId, u.id), effectLines(u, lv + 1), () =>
+              this.hangar.upgrade(target, itemId, u.id),
+            ),
+        });
+        // Keeps focus where it is: blurring a previewing card would move this button mid-click.
+        button.addEventListener('mousedown', (e) => e.preventDefault());
+        quickUpgrades.push(button);
+      }
+    }
+    this.quickBox.hidden = quickUpgrades.length === 0;
+    this.quickBox.replaceChildren(...quickUpgrades);
+  }
+
+  private detail(): HTMLElement {
+    const c = this.registry.character(this.inspected ?? this.hangar.characterId);
+    return el(
+      'div',
+      { class: 'hg-detail' },
+      el('h2', { text: c.displayName }),
+      ...this.characterLines(c).map((text) => el('p', { text })),
     );
   }
 

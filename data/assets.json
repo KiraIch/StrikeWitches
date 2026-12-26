@@ -990,6 +990,156 @@
         "sizeM": [80, 80, 80]
       },
       "source": null
+    },
+    {
+      "id": "vis.weapon.s18_at_rifle",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [0.1, 0.16, 1.75]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.s18_at_rifle",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.weapon.dp28",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#303438",
+        "sizeM": [0.14, 0.16, 1.27]
+      },
+      "source": null
+    },
+    {
+      "id": "sfx.weapon.dp28",
+      "kind": "sound",
+      "placeholder": {
+        "primitive": "synth_tone",
+        "color": null,
+        "sizeM": null
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.karibuchi_hikari",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#55443a",
+        "sizeM": [0.5, 1.5, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.kanno_naoe",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#7b4b38",
+        "sizeM": [0.5, 1.5, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.nikka_katajainen",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#89b7d6",
+        "sizeM": [0.5, 1.5, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.waltrud_krupinski",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#5e6a73",
+        "sizeM": [0.5, 1.7, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.aleksandra_pokryshkin",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#4f6457",
+        "sizeM": [0.5, 1.65, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.georgette_lemare",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#4c5a8a",
+        "sizeM": [0.5, 1.55, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.shimohara_sadako",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#2f3e5e",
+        "sizeM": [0.5, 1.55, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.edytha_rossmann",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#5c6670",
+        "sizeM": [0.5, 1.5, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.gundula_rall",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#3d4652",
+        "sizeM": [0.5, 1.68, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.character.karibuchi_takami",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "capsule",
+        "color": "#e2dfd8",
+        "sizeM": [0.5, 1.62, 0.5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.p80_jet",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#cfd6dc",
+        "sizeM": [0.32, 1.2, 0.32]
+      },
+      "source": null
     }
   ]
 }

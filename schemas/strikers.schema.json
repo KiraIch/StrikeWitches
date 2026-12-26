@@ -170,6 +170,37 @@
           "visualId": {
             "type": "string",
             "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"
+          },
+          "requiredCharacterTag": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "jetEngine": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "heatPerSec",
+              "superAccelHeatPerSec",
+              "coolPerSec",
+              "overheatThreshold",
+              "faultChancePerSec",
+              "faultDurationSec",
+              "faultSpeedMul",
+              "superAccelBonusMul"
+            ],
+            "properties": {
+              "heatPerSec": { "type": "number", "minimum": 1, "maximum": 100 },
+              "superAccelHeatPerSec": { "type": "number", "minimum": 1, "maximum": 100 },
+              "coolPerSec": { "type": "number", "minimum": 1, "maximum": 100 },
+              "overheatThreshold": { "type": "number", "minimum": 30, "maximum": 100 },
+              "faultChancePerSec": { "type": "number", "minimum": 0, "maximum": 2 },
+              "faultDurationSec": { "type": "number", "minimum": 1, "maximum": 30 },
+              "faultSpeedMul": { "type": "number", "minimum": 0.2, "maximum": 0.9 },
+              "superAccelBonusMul": { "type": "number", "minimum": 1, "maximum": 2 }
+            }
           }
         }
       }

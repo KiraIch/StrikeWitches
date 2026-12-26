@@ -177,6 +177,10 @@ export function createSimulation(
       selection.ultimate && secondary?.ultimate
         ? { usesLeft: secondary.ultimate.usesPerSortie, chargeSec: 0, cooldownSec: 0 }
         : null,
+    sniperMode: false,
+    jetHeat: 0,
+    jetFaultSec: 0,
+    aimAssistActive: false,
     weapons: {
       main: createWeaponState(setups.main!, loadout.dualWield, ammo?.main),
       secondary: setups.secondary ? createWeaponState(setups.secondary, false, ammo?.secondary ?? 'ball') : null,
@@ -215,6 +219,7 @@ export function createSimulation(
     speedMul: () => abilities?.modifiers.speedMul() ?? 1,
     accelMul: () => abilities?.modifiers.accelMul() ?? 1,
     damageTakenMul: () => abilities?.modifiers.damageTakenMul() ?? 1,
+    aimAssistMul: () => abilities?.modifiers.aimAssistMul() ?? 1,
   };
   const ownMagic = createMagic(player, character, tuning, bus, modifiers);
   const magic = magicOverride ?? ownMagic;
@@ -278,7 +283,18 @@ export function createSimulation(
     strengthOffset: character.strengthOffset,
   };
   const boostMpPerSec = striker.boostMpPerSec * upgradeMods(registry.upgrades, levels.striker, 'striker').mul('boostMpPerSec');
-  const flight = { speedMul: modifiers.speedMul, accelMul: modifiers.accelMul, tuning, magic, damage, bus, boostMpPerSec, arenaRadiusM: missionData?.arenaRadiusM ?? ARENA_RADIUS_M };
+  const flight = {
+    speedMul: modifiers.speedMul,
+    accelMul: modifiers.accelMul,
+    jetEngine: striker.jetEngine,
+    rng: world.rng,
+    tuning,
+    magic,
+    damage,
+    bus,
+    boostMpPerSec,
+    arenaRadiusM: missionData?.arenaRadiusM ?? ARENA_RADIUS_M,
+  };
   let mission: Mission | null = null;
   if (missionData) {
     mission = createMission({
@@ -313,13 +329,44 @@ export function createSimulation(
       world.tick += 1;
       world.simTime = world.tick * dt;
       bus.simTime = world.simTime;
-      updateLook(world.look, input.lookDelta, dt);
+      const canSniper =
+        player.exhausted === false &&
+        player.hp > 0 &&
+        input.aim &&
+        (player.flightState === 'CRUISE' || player.flightState === 'BRAKE') &&
+        main.tags.includes('precision');
+      player.sniperMode = canSniper;
+      const lookDelta = canSniper ? { x: input.lookDelta.x * 0.35, y: input.lookDelta.y * 0.35 } : input.lookDelta;
+      updateLook(world.look, lookDelta, dt);
       // Without control, every action counts as released (01 §1.5).
       // The ability press stays, so a cast without control is refused out loud and costs nothing.
       const acting =
         player.exhausted || player.hp <= 0
-          ? { ...emptyInput(), lookDelta: input.lookDelta, abilityPressed: input.abilityPressed }
-          : input;
+          ? { ...emptyInput(), lookDelta, abilityPressed: input.abilityPressed }
+          : { ...input, lookDelta };
+      if (canSniper && player.lockTargetId === null) {
+        const targets = enemyPort.targets();
+        const view = { x: 0, y: 0, z: -1 };
+        const q = world.look.orientation;
+        const vx = 2 * (q.x * q.z + q.w * q.y) * view.z;
+        const vy = 2 * (q.y * q.z - q.w * q.x) * view.z;
+        const vz = (1 - 2 * (q.x * q.x + q.y * q.y)) * view.z;
+        let bestId: string | null = null;
+        let bestCos = Math.cos((20 * Math.PI) / 180);
+        for (const tgt of targets) {
+          const dx = tgt.position.x - player.position.x;
+          const dy = tgt.position.y - player.position.y;
+          const dz = tgt.position.z - player.position.z;
+          const dist = Math.hypot(dx, dy, dz);
+          if (dist < 1e-6 || dist > tuning.camera.lockRangeM) continue;
+          const cos = (dx * vx + dy * vy + dz * vz) / dist;
+          if (cos > bestCos) {
+            bestCos = cos;
+            bestId = tgt.actorId;
+          }
+        }
+        if (bestId) player.lockTargetId = bestId;
+      }
       // Bullet time (02 §2.8): the world and the weapons run slower; view, MP and abilities do not.
       world.timeScale = modifiers.worldTimeScale();
       const worldDt = dt * world.timeScale;

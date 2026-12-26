@@ -1,135 +1,413 @@
-/** An original low-poly pilot: own flight suit, head gear and back rig. Stands on +Y facing -Z. */
+/**
+ * High-detail procedural Strike Witches / Brave Witches character builder (< 8000 tris, <= 11 draws):
+ * smooth 16x12 head, sculpted anime eyes with pupils/highlights/lashes, multi-strand hair,
+ * distinct familiar ears/tails, hourglass military uniforms, bare thighs and knee socks/boots.
+ * Stands on +Y facing -Z.
+ */
 import * as THREE from 'three';
 import type { CharacterLook } from '../../core/types';
-import { ball, box, gem, glow, hoop, joint, piece, solid, tube } from './geometry';
+import { box, gem, glow, hoop, joint, piece, solid, tube } from './geometry';
 
-const SKIN = '#E8C1A0';
-const DARK = '#222A33';
+const SKIN = '#F3CAA9';
+const SKIN_SHADE = '#E3B08D';
+const BLUSH = '#EA948A';
+const DARK = '#232830';
+const PUPIL = '#181B22';
+const WHITE = '#F7F8FA';
+const INNER_EAR = '#E8B2BA';
 const LENS = '#BFEFFF';
+const GOLD = '#DDB755';
 
 type Pieces = THREE.BufferGeometry[];
+const sphere = (r: number, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h);
 
-function headgear(kind: string, { main, sub, accent }: CharacterLook): Pieces {
-  const cap = (color: string, height = 0.6) =>
-    piece(new THREE.SphereGeometry(0.155, 8, 3, 0, Math.PI * 2, 0, Math.PI / 2), color, { scale: [1, height, 1] });
+function ears(kind: string, familiar: string): Pieces {
+  const pair = (fn: (s: number) => Pieces): Pieces => [...fn(-1), ...fn(1)];
   switch (kind) {
-    case 'round_cap':
-      return [cap(main, 0.95), piece(box(0.18, 0.02, 0.09), sub, { at: [0, 0.01, -0.16] })];
-    case 'crest_helm':
-      return [cap(main), piece(box(0.04, 0.07, 0.3), accent, { at: [0, 0.1, 0] })];
-    case 'soft_hood':
-      return [piece(tube(0.02, 0.17, 0.24, 7), main, { at: [0, 0.07, 0.04], turn: [0.6, 0, 0] })];
-    case 'visor_band':
-      return [cap(sub, 0.5), piece(box(0.32, 0.045, 0.06), accent, { at: [0, -0.02, -0.12] })];
-    case 'slit_helm':
-      return [piece(box(0.3, 0.16, 0.3), main, { at: [0, 0.03, 0] }), piece(box(0.24, 0.03, 0.01), accent, { at: [0, 0, -0.155] })];
-    case 'goggles_up':
-      return [cap(sub, 0.55), ...[-0.06, 0.06].map((x) => piece(hoop(0.045, 0.014, Math.PI * 2, 8), accent, { at: [x, 0.07, -0.11] }))];
-    case 'aero_helm':
-      return [cap(main, 0.8), piece(tube(0, 0.11, 0.26, 7), main, { at: [0, 0.03, 0.16], turn: [Math.PI / 2, 0, 0] })];
-    case 'short_fin':
-      return [cap(main, 0.55), piece(box(0.025, 0.14, 0.12), accent, { at: [0.13, 0.08, 0.02], turn: [0.4, 0, -0.3] })];
-    case 'flat_cap':
-      return [piece(tube(0.14, 0.16, 0.07, 8), main, { at: [0, 0.07, 0], turn: [0.25, 0, 0] })];
-    case 'muff_band':
+    case 'dog_upright':
+      return pair((s) => [
+        piece(tube(0.008, 0.056, 0.15, 8), familiar, { at: [s * 0.1, 0.175, -0.01], turn: [0.16, s * 0.1, s * -0.24], scale: [1, 1, 0.56] }),
+        piece(tube(0.005, 0.036, 0.11, 6), INNER_EAR, { at: [s * 0.1, 0.165, -0.03], turn: [0.16, s * 0.1, s * -0.24], scale: [1, 1, 0.34] }),
+      ]);
+    case 'dog_floppy':
+      return pair((s) => [
+        piece(tube(0.042, 0.058, 0.14, 8), familiar, { at: [s * 0.155, 0.085, 0.0], turn: [0.1, 0, s * 0.4], scale: [0.7, 1, 0.85] }),
+        piece(tube(0.025, 0.05, 0.12, 8), familiar, { at: [s * 0.18, -0.01, 0.01], turn: [0.16, 0, s * 0.18], scale: [0.65, 1, 0.8] }),
+      ]);
+    case 'wolf':
+      return pair((s) => [
+        piece(tube(0.006, 0.064, 0.175, 8), familiar, { at: [s * 0.11, 0.185, 0.0], turn: [0.12, s * 0.1, s * -0.22], scale: [1, 1, 0.56] }),
+        piece(tube(0.004, 0.038, 0.12, 6), INNER_EAR, { at: [s * 0.11, 0.175, -0.026], turn: [0.12, s * 0.1, s * -0.22], scale: [1, 1, 0.3] }),
+        piece(tube(0.005, 0.024, 0.06, 5), WHITE, { at: [s * 0.11, 0.145, -0.036], turn: [0.12, 0, s * -0.35], scale: [0.8, 1, 0.3] }),
+      ]);
+    case 'cat_upright':
+      return pair((s) => [
+        piece(tube(0.006, 0.054, 0.13, 6), familiar, { at: [s * 0.1, 0.165, -0.01], turn: [0.18, s * 0.22, s * -0.28], scale: [1, 1, 0.54] }),
+        piece(tube(0.004, 0.034, 0.09, 6), INNER_EAR, { at: [s * 0.1, 0.16, -0.028], turn: [0.18, s * 0.22, s * -0.28], scale: [1, 1, 0.34] }),
+      ]);
+    case 'cat_fold':
+      return pair((s) => [
+        piece(sphere(0.052, 8, 6), familiar, { at: [s * 0.12, 0.135, -0.01], turn: [0.35, 0, s * 0.42], scale: [1.15, 0.68, 0.85] }),
+        piece(box(0.055, 0.028, 0.02), INNER_EAR, { at: [s * 0.125, 0.118, -0.042], turn: [0.35, 0, s * 0.42] }),
+      ]);
+    case 'fox':
+      return pair((s) => [
+        piece(tube(0.006, 0.06, 0.21, 8), familiar, { at: [s * 0.1, 0.205, 0.0], turn: [0.1, 0, s * -0.17], scale: [0.95, 1, 0.54] }),
+        piece(tube(0.004, 0.036, 0.14, 6), WHITE, { at: [s * 0.1, 0.185, -0.026], turn: [0.1, 0, s * -0.17], scale: [0.85, 1, 0.3] }),
+      ]);
+    case 'rabbit':
+      return pair((s) => [
+        piece(tube(0.032, 0.044, 0.2, 8), familiar, { at: [s * 0.085, 0.215, 0.015], turn: [-0.24, 0, s * -0.12], scale: [0.85, 1, 0.5] }),
+        piece(tube(0.018, 0.032, 0.16, 8), familiar, { at: [s * 0.098, 0.35, 0.055], turn: [-0.46, 0, s * -0.18], scale: [0.82, 1, 0.48] }),
+        piece(tube(0.014, 0.026, 0.26, 6), INNER_EAR, { at: [s * 0.088, 0.26, 0.008], turn: [-0.3, 0, s * -0.14], scale: [0.8, 1, 0.28] }),
+      ]);
+    case 'squirrel':
+      return pair((s) => [
+        piece(sphere(0.052, 8, 6), familiar, { at: [s * 0.105, 0.165, -0.01], turn: [0.1, 0, s * -0.22], scale: [0.78, 1.22, 0.52] }),
+        piece(tube(0.01, 0.028, 0.085, 6), INNER_EAR, { at: [s * 0.105, 0.158, -0.026], turn: [0.1, 0, s * -0.22], scale: [0.85, 1, 0.3] }),
+      ]);
+    case 'weasel':
+      return pair((s) => [
+        piece(sphere(0.048, 8, 6), familiar, { at: [s * 0.125, 0.148, -0.01], scale: [0.95, 1.0, 0.55] }),
+        piece(sphere(0.03, 6, 5), INNER_EAR, { at: [s * 0.125, 0.146, -0.028], scale: [0.85, 0.9, 0.3] }),
+      ]);
+    case 'bear':
+      return pair((s) => [
+        piece(tube(0.054, 0.054, 0.042, 10), familiar, { at: [s * 0.12, 0.15, 0.0], turn: [Math.PI / 2, 0, 0] }),
+        piece(tube(0.032, 0.032, 0.024, 8), INNER_EAR, { at: [s * 0.12, 0.15, -0.022], turn: [Math.PI / 2, 0, 0] }),
+      ]);
+    case 'crane':
       return [
-        piece(hoop(0.16, 0.018, Math.PI, 8), sub),
-        ...[-0.165, 0.165].map((x) => piece(tube(0.07, 0.07, 0.06, 8), accent, { at: [x, -0.02, 0], turn: [0, 0, Math.PI / 2] })),
+        ...pair((s) => [
+          piece(box(0.14, 0.048, 0.028), familiar, { at: [s * 0.15, 0.125, 0.01], turn: [0.15, s * -0.3, s * 0.22] }),
+          piece(box(0.13, 0.036, 0.024), familiar, { at: [s * 0.21, 0.155, 0.035], turn: [0.15, s * -0.35, s * 0.38] }),
+          piece(box(0.1, 0.026, 0.02), DARK, { at: [s * 0.26, 0.175, 0.055], turn: [0.15, s * -0.35, s * 0.48] }),
+        ]),
+        piece(sphere(0.036, 8, 6), '#C83E3E', { at: [0, 0.16, -0.02], scale: [1.1, 0.55, 1.0] }),
       ];
-    case 'half_hood':
-      return [cap(main, 0.9), piece(tube(0.01, 0.1, 0.2, 5), sub, { at: [-0.1, 0.06, 0.06], turn: [0.5, 0, 0.6] })];
     default:
-      return [cap(main)];
+      return [];
   }
 }
 
-/** Back rig; +Z is the pilot's back. */
-function pack(kind: string, { sub, accent }: CharacterLook): Pieces {
-  const base = piece(box(0.2, 0.22, 0.08), sub);
-  const lamp = piece(box(0.06, 0.04, 0.02), accent, { at: [0, 0.04, 0.05] });
-  const extra = (): Pieces => {
-    switch (kind) {
-      case 'twin_canister':
-        return [-0.09, 0.09].map((x) => piece(tube(0.065, 0.065, 0.34, 7), accent, { at: [x, 0, 0.08] }));
-      case 'optic_mast':
-        return [piece(tube(0.015, 0.02, 0.36, 5), DARK, { at: [0.08, 0.22, 0.04] }), piece(gem(0.06), accent, { at: [0.08, 0.42, 0.04] })];
-      case 'long_case':
-        return [piece(box(0.13, 0.6, 0.1), DARK, { at: [0.04, 0.02, 0.09], turn: [0, 0, 0.12] })];
-      case 'antenna_ring':
-        return [piece(hoop(0.22, 0.014, Math.PI, 12), accent, { at: [0, 0.08, 0.06] })];
-      case 'load_frame':
-        return [
-          piece(box(0.56, 0.06, 0.07), DARK, { at: [0, 0.1, 0.04] }),
-          ...[-0.25, 0.25].map((x) => piece(box(0.1, 0.24, 0.12), accent, { at: [x, -0.01, 0.07] })),
-        ];
-      case 'vane_cluster':
-        return [0, 1, 2, 3].map((i) => {
-          const a = Math.PI / 4 + (i * Math.PI) / 2;
-          return piece(box(0.07, 0.24, 0.015), accent, { at: [Math.cos(a) * 0.14, Math.sin(a) * 0.14, 0.08], turn: [0, 0, a - Math.PI / 2] });
-        });
-      case 'twin_booster':
-        return [-1, 1].map((s) => piece(tube(0.035, 0.075, 0.44, 7), accent, { at: [s * 0.12, -0.04, 0.09], turn: [0, 0, s * 0.35] }));
-      case 'prism':
-        return [piece(gem(0.12), accent, { at: [0, 0.03, 0.12], scale: [0.8, 1.3, 0.6] })];
-      case 'coil':
-        return [0.06, 0.1, 0.14].map((r, i) => piece(hoop(r, 0.012), accent, { at: [0, 0, 0.06 + i * 0.03] }));
-      case 'rack':
-        return [-0.09, 0, 0.09].flatMap((x) => [-0.06, 0.06].map((y) => piece(box(0.075, 0.1, 0.09), accent, { at: [x, y, 0.08] })));
-      case 'dial':
-        return [
-          piece(tube(0.15, 0.15, 0.05, 12), accent, { at: [0.05, 0.02, 0.07], turn: [Math.PI / 2, 0, 0] }),
-          piece(box(0.02, 0.1, 0.02), DARK, { at: [0.05, 0.05, 0.11] }),
-        ];
-      default:
-        return [];
-    }
-  };
-  return [base, lamp, ...extra()];
+function hair(style: string, color: string): Pieces {
+  const crown = piece(new THREE.SphereGeometry(0.156, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.6), color, {
+    at: [0, 0.016, 0.01],
+    scale: [1.03, 1.02, 1.05],
+  });
+  // Multi-strand feathered anime bangs across the forehead.
+  const bangs: Pieces = [-0.09, -0.045, 0, 0.045, 0.09].map((x, i) =>
+    piece(tube(0.014, 0.032, 0.105 + (i % 2) * 0.02, 6), color, {
+      at: [x, 0.092, -0.125 + Math.abs(x) * 0.28],
+      turn: [0.34, 0, x * 1.4],
+      scale: [1.0, 1.0, 0.55],
+    }),
+  );
+  // Sculpted cheek locks framing the face.
+  const locks: Pieces = [-1, 1].flatMap((s) => [
+    piece(tube(0.024, 0.044, 0.22, 6), color, { at: [s * 0.128, -0.02, -0.06], turn: [0.08, 0, s * -0.12], scale: [0.85, 1, 0.8] }),
+    piece(tube(0.014, 0.034, 0.19, 6), color, { at: [s * 0.135, -0.04, 0.02], turn: [0.05, 0, s * -0.06] }),
+  ]);
+  const backCap = piece(sphere(0.145, 12, 8), color, { at: [0, 0.0, 0.045], scale: [1.04, 1.02, 0.9] });
+  const base = [crown, ...bangs, ...locks, backCap];
+
+  switch (style) {
+    case 'short_bob':
+      return [
+        ...base,
+        piece(tube(0.148, 0.168, 0.18, 12), color, { at: [0, -0.075, 0.035], scale: [1.02, 1, 0.92] }),
+      ];
+    case 'long_straight':
+      return [
+        ...base,
+        piece(tube(0.145, 0.165, 0.44, 12), color, { at: [0, -0.22, 0.08], turn: [0.1, 0, 0], scale: [1.02, 1, 0.58] }),
+        ...[-0.11, 0.11].map((x) => piece(tube(0.022, 0.042, 0.36, 6), color, { at: [x, -0.18, 0.055], scale: [0.85, 1, 0.8] })),
+      ];
+    case 'ponytail':
+      return [
+        ...base,
+        piece(tube(0.052, 0.072, 0.14, 8), color, { at: [0, 0.04, 0.175], turn: [0.7, 0, 0] }),
+        piece(tube(0.07, 0.052, 0.24, 8), color, { at: [0, -0.09, 0.23], turn: [0.35, 0, 0] }),
+        piece(tube(0.015, 0.052, 0.16, 8), color, { at: [0, -0.26, 0.27], turn: [0.18, 0, 0] }),
+      ];
+    case 'side_braid':
+      return [
+        ...base,
+        piece(tube(0.14, 0.155, 0.26, 10), color, { at: [0, -0.12, 0.08], scale: [1, 1, 0.55] }),
+        ...[0, 1, 2, 3].map((i) =>
+          piece(sphere(0.036 - i * 0.004, 7, 5), color, { at: [0.135, -0.05 - i * 0.085, -0.01 - i * 0.008], scale: [1, 1.25, 0.9] }),
+        ),
+      ];
+    case 'twintails':
+      return [
+        ...base,
+        ...[-1, 1].flatMap((s) => [
+          piece(tube(0.048, 0.068, 0.16, 8), color, { at: [s * 0.18, 0.01, 0.05], turn: [0.15, 0, s * -0.45] }),
+          piece(tube(0.062, 0.038, 0.28, 8), color, { at: [s * 0.225, -0.18, 0.08], turn: [0.12, 0, s * -0.18] }),
+        ]),
+      ];
+    case 'spiky_short':
+      return [
+        ...base,
+        ...[-0.1, -0.04, 0.04, 0.1].map((x, i) =>
+          piece(tube(0.008, 0.042, 0.13 + (i % 2) * 0.03, 6), color, { at: [x, -0.06, 0.145], turn: [-0.55, 0, x * 2.2] }),
+        ),
+      ];
+    case 'wavy_long':
+      return [
+        ...base,
+        piece(tube(0.148, 0.175, 0.42, 12), color, { at: [0, -0.2, 0.085], turn: [0.15, 0, 0], scale: [1.05, 1, 0.6] }),
+        ...[-1, 1].flatMap((s) => [
+          piece(tube(0.05, 0.072, 0.22, 8), color, { at: [s * 0.14, -0.1, 0.08], turn: [0.14, 0, s * -0.18] }),
+          piece(tube(0.038, 0.056, 0.22, 8), color, { at: [s * 0.16, -0.28, 0.11], turn: [0.22, 0, s * 0.1] }),
+        ]),
+      ];
+    default:
+      return base;
+  }
+}
+
+function headDetail(kind: string, { main, accent }: CharacterLook): Pieces {
+  switch (kind) {
+    case 'eyepatch':
+      return [
+        piece(sphere(0.036, 8, 6), DARK, { at: [0.052, 0.012, -0.134], scale: [1.15, 0.9, 0.4] }),
+        piece(hoop(0.148, 0.008, Math.PI * 1.1, 12), DARK, { at: [0, 0.03, 0], turn: [0, 0.25, -0.26] }),
+      ];
+    case 'glasses':
+      return [
+        ...[-0.052, 0.052].map((x) => piece(hoop(0.038, 0.006, Math.PI * 2, 12), GOLD, { at: [x, 0.012, -0.142] })),
+        piece(box(0.032, 0.007, 0.007), GOLD, { at: [0, 0.012, -0.142] }),
+        ...[-1, 1].map((s) => piece(box(0.006, 0.006, 0.12), GOLD, { at: [s * 0.09, 0.015, -0.085] })),
+      ];
+    case 'officer_cap':
+      return [
+        piece(tube(0.168, 0.148, 0.068, 12), main, { at: [0, 0.148, -0.01], turn: [-0.14, 0, 0] }),
+        piece(tube(0.15, 0.15, 0.018, 12), DARK, { at: [0, 0.118, -0.006], turn: [-0.14, 0, 0] }),
+        piece(box(0.21, 0.016, 0.105), DARK, { at: [0, 0.108, -0.148], turn: [0.22, 0, 0] }),
+        piece(sphere(0.022, 6, 5), accent, { at: [0, 0.148, -0.152], scale: [1.3, 1.0, 0.5] }),
+      ];
+    case 'radar_band':
+      return [
+        piece(hoop(0.156, 0.013, Math.PI, 12), DARK, { at: [0, 0.03, 0] }),
+        ...[-0.16, 0.16].map((x) => piece(tube(0.048, 0.048, 0.042, 10), accent, { at: [x, 0.01, -0.01], turn: [0, 0, Math.PI / 2] })),
+        piece(tube(0.004, 0.007, 0.25, 6), accent, { at: [0.16, 0.15, 0.0], turn: [0.24, 0, -0.18] }),
+        piece(sphere(0.014, 6, 5), accent, { at: [0.182, 0.27, 0.03] }),
+      ];
+    case 'hair_ribbon':
+      return [
+        piece(sphere(0.024, 7, 5), accent, { at: [0, 0.125, 0.135] }),
+        ...[-1, 1].map((s) => piece(box(0.075, 0.038, 0.022), accent, { at: [s * 0.048, 0.13, 0.132], turn: [0, 0, s * 0.22] })),
+        ...[-1, 1].map((s) => piece(box(0.038, 0.12, 0.016), accent, { at: [s * 0.04, 0.055, 0.152], turn: [0.25, 0, s * -0.22] })),
+      ];
+    case 'hair_clips':
+      return [
+        piece(box(0.068, 0.016, 0.018), accent, { at: [-0.088, 0.082, -0.125], turn: [0, 0, 0.25] }),
+        piece(box(0.068, 0.016, 0.018), accent, { at: [0.088, 0.082, -0.125], turn: [0, 0, -0.25] }),
+      ];
+    case 'head_goggles':
+      return [
+        piece(hoop(0.156, 0.014, Math.PI * 2, 12), DARK, { at: [0, 0.095, 0.0], turn: [Math.PI / 2 + 0.15, 0, 0] }),
+        ...[-0.055, 0.055].flatMap((x) => [
+          piece(tube(0.044, 0.044, 0.042, 10), DARK, { at: [x, 0.105, -0.138], turn: [Math.PI / 2, 0, 0] }),
+          piece(tube(0.036, 0.036, 0.048, 10), LENS, { at: [x, 0.105, -0.14], turn: [Math.PI / 2, 0, 0] }),
+        ]),
+      ];
+    default:
+      return [];
+  }
+}
+
+/** Smooth multi-segment familiar tail in the `ribbon` joint for automatic flight sway/flutter. */
+function tail(kind: string, familiar: string): Pieces {
+  switch (kind) {
+    case 'dog_curled':
+      return [
+        piece(tube(0.038, 0.046, 0.14, 8), familiar, { at: [0, -0.04, 0.055], turn: [0.9, 0, 0] }),
+        piece(tube(0.03, 0.038, 0.13, 8), familiar, { at: [0, -0.02, 0.145], turn: [1.85, 0, 0] }),
+        piece(sphere(0.028, 7, 5), familiar, { at: [0, 0.03, 0.16] }),
+      ];
+    case 'dog_short':
+      return [
+        piece(tube(0.026, 0.038, 0.15, 8), familiar, { at: [0, -0.05, 0.06], turn: [0.95, 0, 0] }),
+        piece(sphere(0.025, 7, 5), familiar, { at: [0, -0.08, 0.12] }),
+      ];
+    case 'dog_long':
+      return [
+        piece(tube(0.032, 0.04, 0.19, 8), familiar, { at: [0, -0.07, 0.07], turn: [0.7, 0, 0] }),
+        piece(tube(0.018, 0.032, 0.2, 8), familiar, { at: [0, -0.2, 0.18], turn: [0.45, 0, 0] }),
+      ];
+    case 'wolf_bushy':
+      return [
+        piece(tube(0.062, 0.078, 0.24, 10), familiar, { at: [0, -0.1, 0.08], turn: [0.6, 0, 0] }),
+        piece(tube(0.048, 0.062, 0.22, 10), familiar, { at: [0, -0.27, 0.2], turn: [0.5, 0, 0] }),
+        piece(tube(0.016, 0.048, 0.14, 10), WHITE, { at: [0, -0.41, 0.28], turn: [0.45, 0, 0] }),
+      ];
+    case 'cat_long':
+      return [
+        piece(tube(0.024, 0.029, 0.2, 8), familiar, { at: [0, -0.07, 0.075], turn: [0.8, 0, 0] }),
+        piece(tube(0.021, 0.024, 0.2, 8), familiar, { at: [0, -0.21, 0.18], turn: [0.35, 0, 0] }),
+        piece(sphere(0.021, 7, 5), familiar, { at: [0, -0.29, 0.22] }),
+      ];
+    case 'fox_fluffy':
+      return [
+        piece(tube(0.072, 0.088, 0.25, 10), familiar, { at: [0, -0.1, 0.09], turn: [0.55, 0, 0] }),
+        piece(tube(0.056, 0.072, 0.24, 10), familiar, { at: [0, -0.29, 0.21], turn: [0.45, 0, 0] }),
+        piece(tube(0.018, 0.056, 0.16, 10), WHITE, { at: [0, -0.44, 0.29], turn: [0.4, 0, 0] }),
+      ];
+    case 'rabbit_puff':
+      return [piece(sphere(0.088, 12, 8), familiar, { at: [0, -0.03, 0.065], scale: [1, 0.96, 1] })];
+    case 'squirrel_big':
+      return [
+        piece(sphere(0.11, 10, 8), familiar, { at: [0, 0.02, 0.12], scale: [0.9, 1.3, 1.1] }),
+        piece(sphere(0.098, 10, 8), familiar, { at: [0, 0.18, 0.2], scale: [0.88, 1.25, 1.05] }),
+      ];
+    case 'weasel_long':
+      return [
+        piece(tube(0.038, 0.048, 0.24, 8), familiar, { at: [0, -0.1, 0.09], turn: [0.55, 0, 0] }),
+        piece(tube(0.022, 0.038, 0.24, 8), familiar, { at: [0, -0.29, 0.2], turn: [0.42, 0, 0] }),
+      ];
+    case 'bear_puff':
+      return [piece(sphere(0.072, 10, 8), familiar, { at: [0, -0.03, 0.055] })];
+    case 'crane_plume':
+      return [
+        piece(box(0.2, 0.18, 0.05), familiar, { at: [0, -0.06, 0.075], turn: [0.6, 0, 0] }),
+        piece(box(0.17, 0.16, 0.045), familiar, { at: [0, -0.14, 0.135], turn: [0.75, 0, 0] }),
+        piece(box(0.14, 0.15, 0.035), DARK, { at: [0, -0.22, 0.19], turn: [0.88, 0, 0] }),
+      ];
+    default:
+      return [];
+  }
+}
+
+function uniform(style: string, { main, sub, accent, shoulderM }: CharacterLook): Pieces {
+  const half = shoulderM / 2;
+  const body = [
+    // Hourglass upper torso / chest
+    piece(tube(half * 0.94, half * 0.62, 0.26, 12), main, { at: [0, 0.29, 0], scale: [1, 1, 0.68] }),
+    // Waist taper
+    piece(tube(half * 0.62, half * 0.72, 0.14, 12), main, { at: [0, 0.11, 0], scale: [1, 1, 0.69] }),
+    // Pleated skirt/tunic hem
+    piece(tube(half * 0.72, half * 0.84, 0.11, 12), main, { at: [0, 0.02, 0], scale: [1, 1, 0.72] }),
+    // Classic Strike Witches dark zubon (shorts)
+    piece(tube(half * 0.74, half * 0.78, 0.15, 12), DARK, { at: [0, -0.06, 0], scale: [1, 1, 0.74] }),
+    // Belt & buckle
+    piece(tube(half * 0.68, half * 0.69, 0.032, 12), DARK, { at: [0, 0.13, 0], scale: [1.02, 1, 0.73] }),
+    piece(box(0.052, 0.038, 0.024), accent, { at: [0, 0.13, -half * 0.51] }),
+    // Brass buttons down front
+    ...[0.2, 0.27, 0.34].map((y) => piece(sphere(0.011, 6, 4), GOLD, { at: [0, y, -half * 0.58] })),
+  ];
+
+  switch (style) {
+    case 'fuso_sailor':
+      return [
+        ...body,
+        piece(box(shoulderM * 0.96, 0.045, 0.21), sub, { at: [0, 0.415, 0.015] }),
+        piece(box(shoulderM * 0.84, 0.13, 0.028), sub, { at: [0, 0.355, 0.128] }),
+        piece(box(0.085, 0.095, 0.042), accent, { at: [0, 0.34, -0.122] }),
+      ];
+    case 'fuso_officer':
+      return [
+        ...body,
+        piece(box(shoulderM * 0.9, 0.058, 0.2), sub, { at: [0, 0.41, 0] }),
+        piece(box(0.145, 0.055, 0.225), accent, { at: [0, 0.425, 0] }),
+        piece(box(0.04, 0.25, 0.022), accent, { at: [0, 0.27, -0.122] }),
+        ...[-1, 1].map((s) => piece(box(0.075, 0.022, 0.06), GOLD, { at: [s * (half - 0.01), 0.43, 0] })),
+      ];
+    case 'karlsland_corset':
+      return [
+        ...body,
+        piece(tube(half * 0.66, half * 0.72, 0.16, 12), DARK, { at: [0, 0.17, 0], scale: [1.03, 1, 0.73] }),
+        piece(box(shoulderM * 0.86, 0.048, 0.185), sub, { at: [0, 0.41, 0] }),
+        piece(box(0.05, 0.14, 0.032), accent, { at: [0, 0.34, -0.122] }),
+      ];
+    case 'britannia_tunic':
+    case 'liberion_jacket':
+    case 'gallia_tunic':
+      return [
+        ...body,
+        piece(box(shoulderM * 0.86, 0.052, 0.185), sub, { at: [0, 0.41, 0] }),
+        piece(box(0.062, 0.19, 0.035), sub, { at: [0, 0.31, -0.12] }),
+        piece(box(0.036, 0.15, 0.04), accent, { at: [0, 0.31, -0.126] }),
+        ...[-1, 1].map((s) => piece(box(0.07, 0.02, 0.055), GOLD, { at: [s * (half - 0.01), 0.428, 0] })),
+      ];
+    case 'orussia_coat':
+      return [
+        ...body,
+        piece(tube(half * 0.74, half * 0.94, 0.2, 12), main, { at: [0, -0.02, 0.01], scale: [1, 1, 0.78] }),
+        piece(box(shoulderM * 0.9, 0.058, 0.205), sub, { at: [0, 0.41, 0] }),
+        piece(box(0.06, 0.23, 0.025), accent, { at: [0, 0.28, -0.128] }),
+      ];
+    case 'suomus_sweater':
+      return [
+        ...body,
+        piece(tube(half * 0.95, half * 0.72, 0.14, 12), sub, { at: [0, 0.38, 0], scale: [1, 1, 0.71] }),
+        piece(tube(half * 0.74, half * 0.76, 0.042, 12), accent, { at: [0, 0.24, 0], scale: [1.02, 1, 0.72] }),
+      ];
+    case 'romagna_tunic':
+    default:
+      return [
+        ...body,
+        piece(box(shoulderM * 0.86, 0.048, 0.185), accent, { at: [0, 0.41, 0] }),
+        piece(box(0.115, 0.05, 0.03), sub, { at: [0, 0.36, -0.118] }),
+      ];
+  }
 }
 
 export function buildWitch(look: CharacterLook): THREE.Group {
-  const { main, sub, accent, shoulderM } = look;
+  const { main, sub, accent, shoulderM, hairColor, eyeColor, familiarColor } = look;
   const half = shoulderM / 2;
-  const torso = joint('torso', [0, 0, 0], solid('torso', [
-    piece(tube(half * 0.95, half * 0.68, 0.3, 6), main, { at: [0, 0.28, 0], scale: [1, 1, 0.66] }),
-    piece(tube(half * 0.68, half * 0.76, 0.2, 6), sub, { at: [0, 0.03, 0], scale: [1, 1, 0.68] }),
-    piece(box(shoulderM * 0.9, 0.05, 0.16), sub, { at: [0, 0.42, 0] }),
-    piece(box(shoulderM * 0.74, 0.035, 0.19), accent, { at: [0, 0.14, 0] }),
-  ]));
+
+  const torso = joint('torso', [0, 0, 0], solid('torso', uniform(look.uniformStyle, look)));
+
+  // High-detail anime head: smooth 16x12 sphere, sclera, colored iris, dark pupil, twin highlights, lashes, brows, blush.
   const head = joint('head', [0, 0.6, 0], solid('head', [
-    piece(ball(0.135), SKIN),
-    piece(box(0.17, 0.09, 0.03), DARK, { at: [0, -0.04, -0.12] }),
-    piece(box(0.19, 0.045, 0.035), LENS, { at: [0, 0.025, -0.12] }),
-    piece(tube(0.05, 0.06, 0.1, 6), sub, { at: [0, -0.14, 0] }),
+    piece(sphere(0.136, 16, 12), SKIN),
+    ...[-0.052, 0.052].flatMap((x) => [
+      piece(box(0.05, 0.046, 0.016), WHITE, { at: [x, 0.01, -0.12] }),
+      piece(sphere(0.019, 8, 6), eyeColor, { at: [x, 0.01, -0.125], scale: [0.95, 1.15, 0.38] }),
+      piece(sphere(0.009, 6, 5), PUPIL, { at: [x, 0.01, -0.13], scale: [1, 1.15, 0.3] }),
+      piece(sphere(0.006, 5, 4), WHITE, { at: [x - 0.008, 0.022, -0.133] }),
+      piece(sphere(0.004, 4, 4), WHITE, { at: [x + 0.007, 0.001, -0.133] }),
+      piece(box(0.054, 0.009, 0.018), DARK, { at: [x, 0.036, -0.124], turn: [0, 0, x < 0 ? 0.08 : -0.08] }),
+      piece(box(0.046, 0.006, 0.014), hairColor, { at: [x, 0.058, -0.122], turn: [0, 0, x < 0 ? -0.06 : 0.06] }),
+      piece(sphere(0.016, 6, 4), BLUSH, { at: [x * 1.18, -0.028, -0.121], scale: [1.3, 0.55, 0.3] }),
+    ]),
+    piece(box(0.01, 0.016, 0.012), SKIN_SHADE, { at: [0, -0.016, -0.134] }),
+    piece(tube(0.046, 0.054, 0.095, 10), SKIN, { at: [0, -0.135, 0] }),
   ]));
-  head.add(joint('headgear', [0, 0.04, 0], solid('headgear', headgear(look.headgear, look))));
+  head.add(solid('hair', [...hair(look.hairStyle, hairColor), ...headDetail(look.headDetail, look), ...ears(look.earType, familiarColor)]));
 
   const arm = (name: string, side: number) =>
-    joint(name, [side * (half + 0.03), 0.39, 0], solid(name, [
-      piece(tube(0.06, 0.048, 0.26, 6), main, { at: [0, -0.13, 0] }),
-      piece(tube(0.048, 0.042, 0.24, 6), main, { at: [0, -0.37, 0] }),
-      piece(tube(0.058, 0.058, 0.07, 6), accent, { at: [0, -0.45, 0] }),
-      piece(box(0.07, 0.09, 0.06), DARK, { at: [0, -0.54, 0] }),
-    ]));
-  const leg = (name: string, side: number) =>
-    joint(name, [side * 0.1, -0.07, 0], solid(name, [
-      piece(tube(0.085, 0.065, 0.34, 6), DARK, { at: [0, -0.17, 0] }),
-      piece(box(0.11, 0.09, 0.12), accent, { at: [0, -0.34, -0.01] }),
-      piece(tube(0.06, 0.045, 0.3, 6), sub, { at: [0, -0.52, 0] }),
-      piece(box(0.09, 0.11, 0.13), DARK, { at: [0, -0.71, -0.02] }),
+    joint(name, [side * (half + 0.025), 0.39, 0], solid(name, [
+      piece(sphere(0.06, 10, 7), main, { at: [0, 0.0, 0] }),
+      piece(tube(0.056, 0.046, 0.25, 10), main, { at: [0, -0.125, 0] }),
+      piece(sphere(0.046, 8, 6), main, { at: [0, -0.25, 0] }),
+      piece(tube(0.046, 0.04, 0.21, 10), main, { at: [0, -0.35, 0] }),
+      piece(tube(0.052, 0.052, 0.055, 10), accent, { at: [0, -0.43, 0] }),
+      piece(sphere(0.036, 8, 6), SKIN, { at: [0, -0.51, 0], scale: [0.88, 1.15, 0.78] }),
     ]));
 
-  const straps = solid('ribbon', [-0.07, 0.07].flatMap((x) =>
-    Array.from({ length: 4 }, (_, i) => piece(box(0.035, 0.11, 0.012), accent, { at: [x * (1 + i * 0.25), -0.06 - i * 0.115, i * 0.012] })),
-  ));
+  // Smooth bare thigh into garter cuff, knee sock, and lace-up boot where Striker Units attach.
+  const leg = (name: string, side: number) =>
+    joint(name, [side * 0.095, -0.07, 0], solid(name, [
+      piece(sphere(0.082, 10, 7), SKIN, { at: [0, -0.01, 0] }),
+      piece(tube(0.082, 0.065, 0.33, 12), SKIN, { at: [0, -0.17, 0] }),
+      piece(tube(0.068, 0.066, 0.042, 12), accent, { at: [0, -0.335, 0] }),
+      piece(sphere(0.062, 10, 6), sub, { at: [0, -0.36, 0] }),
+      piece(tube(0.06, 0.046, 0.3, 12), sub, { at: [0, -0.51, 0] }),
+      piece(box(0.09, 0.1, 0.135), DARK, { at: [0, -0.69, -0.025] }),
+      piece(sphere(0.045, 8, 6), DARK, { at: [0, -0.71, -0.082], scale: [1, 0.72, 1.1] }),
+    ]));
+
+  const familiarTail = solid('tail', tail(look.tailType, familiarColor));
   const aura = glow('aura', [-1, 1].map((s) => piece(gem(0.1), accent, { at: [s * 0.27, 0, 0], scale: [1.3, 0.5, 0.12] })));
   aura.position.y = 0.66;
   aura.scale.setScalar(0);
 
   const root = joint('witch', [0, 0, 0],
     torso, head, arm('armL', -1), arm('armR', 1), leg('legL', -1), leg('legR', 1),
-    joint('pack', [0, 0.24, half * 0.66], solid('pack', pack(look.pack, look))),
-    joint('ribbon', [0, -0.02, half * 0.62], straps),
+    joint('ribbon', [0, -0.03, half * 0.6], familiarTail),
     aura,
   );
   root.scale.setScalar(look.heightScale);

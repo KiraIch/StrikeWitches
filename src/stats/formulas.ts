@@ -135,7 +135,7 @@ export function deriveStats(input: DeriveInput): DerivedStats {
     f.pilotMassKg + strikerMass + payloadKg * (1 - t.combat.strengthHandlingCut * strength);
   const handlingRatio = (thrustRatio * refMass) / handlingMassKg;
 
-  const sameNation = c.nationality === k.nationality;
+  const sameNation = c.nationality === k.nationality || c.tags.includes('affinity.universal');
   const maxSpeedMps =
     k.maxSpeedMps *
     uk.mul('maxSpeedMps') *

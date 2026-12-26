@@ -9,6 +9,7 @@ import { rawData } from '../../src/data/bundled';
 import { createRegistry } from '../../src/data/registry';
 import { deriveLoadout, loadoutErrors } from '../../src/hangar/rules';
 import { unlock, upgrade } from '../../src/hangar/transactions';
+import { applySettlement } from '../../src/hangar/settlement';
 import { newSave, repairSave } from '../../src/save/save';
 import { senseContacts } from '../../src/stats/contacts';
 import { input, registry } from './helpers';
@@ -21,7 +22,7 @@ const fresh = () => {
   return repairSave(registry, save).save;
 };
 
-function run(characterId: string, enemyAt: number | null = 10, patch: Partial<Loadout> = {}) {
+function run(characterId: string, enemyAt: number | null = 10, patch: Partial<Loadout> = {}, withCore = false) {
   const bus = new EventBus();
   const events: string[] = [];
   bus.on('enemy:plateHit', () => events.push('plate'));
@@ -30,7 +31,8 @@ function run(characterId: string, enemyAt: number | null = 10, patch: Partial<Lo
   const s = createSimulation(registry, { characterId, loadout }, bus);
   const p = s.world.player;
   if (enemyAt !== null) {
-    s.enemies.spawn(registry.enemies[0]!.id, { x: p.position.x, y: p.position.y, z: p.position.z - enemyAt }, { x: 0, y: 0, z: 1 });
+    const enemyId = withCore ? registry.enemies.find((e) => e.core)!.id : registry.enemies[0]!.id;
+    s.enemies.spawn(enemyId, { x: p.position.x, y: p.position.y, z: p.position.z - enemyAt }, { x: 0, y: 0, z: 1 });
   }
   const step = (n: number, patch: Partial<InputSnapshot> = {}) => {
     for (let i = 0; i < n; i++) s.step(input(patch));
@@ -40,8 +42,8 @@ function run(characterId: string, enemyAt: number | null = 10, patch: Partial<Lo
 }
 
 describe('added roster', () => {
-  it('lists eight members that can sortie with their issued gear', () => {
-    expect(ADDED).toHaveLength(8);
+  it('lists eighteen added members that can sortie with their issued gear', () => {
+    expect(ADDED).toHaveLength(18);
     const save = fresh();
     for (const id of ADDED) {
       expect(loadoutErrors(registry, save, id, save.loadouts[id]!), id).toEqual([]);
@@ -99,7 +101,7 @@ describe('added roster', () => {
 
 describe('added magic in the simulation step', () => {
   it.each(ADDED)('%s casts and pays MP', (id) => {
-    const s = run(id);
+    const s = run(id, 10, {}, true);
     const mp = s.p.mp;
     s.cast();
     expect(s.events).not.toContain('rejected');
@@ -192,5 +194,217 @@ describe('added magic in the simulation step', () => {
     expect(senseContacts(s.world.enemies, s.p.position, s.p.sense!)).toEqual([]);
     enemy.disguised = false;
     expect(senseContacts(s.world.enemies, s.p.position, s.p.sense!)).toHaveLength(1);
+  });
+});
+
+describe('502nd and 507th magic and drawbacks', () => {
+  it('Hikari Contact Magic Eye fails past 80m and works within 80m', () => {
+    const far = run('karibuchi_hikari', 200, {}, true);
+    far.cast();
+    expect(far.events).toContain('rejected');
+
+    const close = run('karibuchi_hikari', 50, {}, true);
+    close.cast();
+    expect(close.events).not.toContain('rejected');
+    expect(close.p.abilityActiveTimer).toBeGreaterThan(0);
+  });
+
+  it('Takami Absolute Magic Eye marks cores, slows world time, and drains HP/MP while weakening shield', () => {
+    const s = run('karibuchi_takami', 250, {}, true);
+    const startHp = s.p.hp;
+    const startMp = s.p.mp;
+    s.cast();
+    expect(s.events).not.toContain('rejected');
+    s.step(1);
+    expect(s.world.timeScale).toBeLessThan(0.5);
+    s.step(60);
+    expect(s.p.hp).toBeLessThan(startHp);
+    expect(s.p.mp).toBeLessThan(startMp - registry.character('karibuchi_takami').ability.mpCost);
+  });
+
+  it('Naoe Kanno Compressed Shield damages nearby enemies and has a narrow 35 deg angle', () => {
+    expect(registry.character('kanno_naoe').shieldHalfAngleDeg).toBe(35);
+    const s = run('kanno_naoe', 10);
+    s.cast();
+    s.step(30);
+    expect(s.events).toContain('plate');
+  });
+
+  it('Nipa Super Regen heals HP while slowing speed and draining MP', () => {
+    const healTest = run('nikka_katajainen', null);
+    healTest.p.hp = 50;
+    const startMp = healTest.p.mp;
+    healTest.cast();
+    healTest.step(60);
+    expect(healTest.p.hp).toBeGreaterThan(50);
+    expect(healTest.p.mp).toBeLessThan(startMp - registry.character('nikka_katajainen').ability.mpCost);
+
+    const speedOf = (cast: boolean) => {
+      const s = run('nikka_katajainen', null);
+      if (cast) s.cast();
+      s.step(180, { move: { x: 0, y: 0, z: -1 } });
+      return Math.hypot(s.p.velocity.x, s.p.velocity.y, s.p.velocity.z);
+    };
+    expect(speedOf(true)).toBeLessThan(speedOf(false));
+  });
+
+  it('Krupinski Magic Boost surges speed while draining MP', () => {
+    const top = (cast: boolean) => {
+      const s = run('waltrud_krupinski', null);
+      if (cast) s.cast();
+      s.step(120, { move: { x: 0, y: 0, z: -1 } });
+      return {
+        speed: Math.hypot(s.p.velocity.x, s.p.velocity.y, s.p.velocity.z),
+        mp: s.p.mp,
+      };
+    };
+    const plain = top(false);
+    const boosted = top(true);
+    expect(boosted.speed).toBeGreaterThan(plain.speed * 1.25);
+    expect(boosted.mp).toBeLessThan(plain.mp - registry.character('waltrud_krupinski').ability.mpCost);
+  });
+
+  it('Sasha has universal Striker affinity and Eidetic Sync senses contacts', () => {
+    const sasha = registry.character('aleksandra_pokryshkin');
+    const foreign = deriveLoadout(registry, {
+      characterId: sasha.id,
+      loadout: { ...sasha.defaultLoadout, strikerId: 'bf109k4' },
+    });
+    const baseline = deriveLoadout(
+      {
+        ...registry,
+        character: (id) => (id === sasha.id ? { ...sasha, tags: [] } : registry.character(id)),
+      },
+      {
+        characterId: sasha.id,
+        loadout: { ...sasha.defaultLoadout, strikerId: 'bf109k4' },
+      },
+    );
+    expect(foreign.turnRateDegPerSec).toBeGreaterThan(baseline.turnRateDegPerSec);
+    expect(foreign.accelMps2).toBeGreaterThan(baseline.accelMps2);
+    expect(foreign.magicLoad).toBeLessThan(baseline.magicLoad);
+
+    const s = run('aleksandra_pokryshkin', 800);
+    s.cast();
+    expect(s.p.sense?.rangeM).toBeGreaterThan(800);
+  });
+
+  it('Georgette Warmth Heal heals HP while reducing speed', () => {
+    const healTest = run('georgette_lemare', null);
+    healTest.p.hp = 40;
+    healTest.cast();
+    healTest.step(60);
+    expect(healTest.p.hp).toBeGreaterThan(40);
+
+    const speedOf = (cast: boolean) => {
+      const s = run('georgette_lemare', null);
+      if (cast) s.cast();
+      s.step(180, { move: { x: 0, y: 0, z: -1 } });
+      return Math.hypot(s.p.velocity.x, s.p.velocity.y, s.p.velocity.z);
+    };
+    expect(speedOf(true)).toBeLessThan(speedOf(false));
+  });
+
+  it('Sadako Far/Night Sight senses distant contacts and respects disguise', () => {
+    const s = run('shimohara_sadako', 1200);
+    const enemy = s.world.enemies[0]!;
+    enemy.disguised = true;
+    s.cast();
+    expect(senseContacts(s.world.enemies, s.p.position, s.p.sense!)).toEqual([]);
+    enemy.disguised = false;
+    expect(senseContacts(s.world.enemies, s.p.position, s.p.sense!)).toHaveLength(1);
+  });
+
+  it('Rossmann Boom-and-Zoom boosts speed with low base HP', () => {
+    expect(registry.character('edytha_rossmann').hpMax).toBe(75);
+    const speedOf = (cast: boolean) => {
+      const s = run('edytha_rossmann', null);
+      if (cast) s.cast();
+      s.step(180, { move: { x: 0, y: 0, z: -1 } });
+      return Math.hypot(s.p.velocity.x, s.p.velocity.y, s.p.velocity.z);
+    };
+    expect(speedOf(true)).toBeGreaterThan(speedOf(false) * 1.1);
+  });
+
+  it('Gundula Rall Deflection Shot gives lead prediction and respects back-injury drawback', () => {
+    expect(registry.character('gundula_rall').hpMax).toBe(85);
+    const s = run('gundula_rall', 1000);
+    s.cast();
+    expect(s.p.sense?.leadSec).toBeGreaterThan(0);
+    expect(s.p.sense?.rangeM).toBeGreaterThan(1000);
+  });
+});
+
+describe('sniper mode, jet striker, and endless mode', () => {
+  it('activates sniper mode only for precision weapons on ADS and engages magnetic aim-assist', () => {
+    const sniper = run('lynette_bishop', 400, {}, true);
+    sniper.step(1, { aim: true });
+    expect(sniper.p.sniperMode).toBe(true);
+    expect(sniper.p.lockTargetId).not.toBeNull();
+    sniper.step(1, { aim: true, firePrimary: true });
+    expect(sniper.p.aimAssistActive).toBe(true);
+
+    const plain = run('miyafuji_yoshika', 400, {}, true);
+    plain.step(1, { aim: true });
+    expect(plain.p.sniperMode).toBe(false);
+  });
+
+  it('restricts p80_jet to pilot.jet_test characters, builds heat, and faults down when overheated', () => {
+    const save = fresh();
+    save.unlocked.strikerIds.push('p80_jet');
+    const yoshikaErrs = loadoutErrors(registry, save, 'miyafuji_yoshika', {
+      ...save.loadouts['miyafuji_yoshika']!,
+      strikerId: 'p80_jet',
+    });
+    expect(yoshikaErrs).toContain('E_TAG_REQUIRED');
+
+    const shirleyErrs = loadoutErrors(registry, save, 'charlotte_yeager', {
+      ...save.loadouts['charlotte_yeager']!,
+      strikerId: 'p80_jet',
+    });
+    expect(shirleyErrs).toEqual([]);
+
+    const jet = run('charlotte_yeager', null, { strikerId: 'p80_jet' });
+    const prop = run('charlotte_yeager', null, { strikerId: 'p51d' });
+    jet.cast();
+    prop.cast();
+    jet.step(180, { move: { x: 0, y: 0, z: -1 }, boost: true });
+    prop.step(180, { move: { x: 0, y: 0, z: -1 }, boost: true });
+    expect(jet.p.jetHeat).toBeGreaterThan(0);
+    // Drive until overheat fault triggers.
+    for (let i = 0; i < 600 && jet.p.jetFaultSec <= 0; i++) {
+      jet.p.mp = 100;
+      jet.step(1, { move: { x: 0, y: 0, z: -1 }, boost: true });
+    }
+    expect(jet.p.jetFaultSec).toBeGreaterThan(0);
+    jet.step(240, { move: { x: 0, y: 0, z: -1 } });
+    const jetSpeedFaulted = Math.hypot(jet.p.velocity.x, jet.p.velocity.y, jet.p.velocity.z);
+    expect(jetSpeedFaulted).toBeLessThan(prop.p.derived.maxSpeedMps);
+  });
+
+  it('spawns endless waves past initial templates and persists endlessRecord', () => {
+    const endless = registry.missions.find((m) => m.objective.type === 'endless')!;
+    const bus = new EventBus();
+    const s = createSimulation(registry, { characterId: 'miyafuji_yoshika', loadout: registry.character('miyafuji_yoshika').defaultLoadout }, bus, {
+      mission: endless,
+    });
+    // Start wave 1 and clear each wave through wave 4.
+    for (let i = 0; i < 200; i++) s.step(input());
+    expect(s.world.mission!.nextWave).toBe(1);
+    while (s.world.mission!.nextWave < 4) {
+      for (const e of [...s.world.enemies]) {
+        e.alive = false;
+      }
+      s.world.enemies.length = 0;
+      for (let i = 0; i < 240; i++) s.step(input());
+    }
+    expect(s.world.mission!.nextWave).toBeGreaterThanOrEqual(4);
+    expect(s.world.mission!.result).toBeNull();
+    s.finish(false);
+    const result = s.world.mission!.result!;
+    expect(result.endlessWave).toBeGreaterThanOrEqual(4);
+    const saved = applySettlement(fresh(), { ...result, endlessScore: 4321 });
+    expect(saved.endlessRecord?.highScore).toBe(4321);
+    expect(saved.endlessRecord?.bestWave).toBe(result.endlessWave);
   });
 });

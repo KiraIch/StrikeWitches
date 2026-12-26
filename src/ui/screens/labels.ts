@@ -1,5 +1,6 @@
 /** Player-facing wording of the hangar. */
-import type { BonusObjective, LoadState, MissionData, MissionEndReason, MissionResult, Nationality, RejectReason, UpgradeData } from '../../core/types';
+import type { BonusObjective, LoadState, MissionData, MissionEndReason, MissionResult, Nationality, RejectReason, UpgradeData, WeaponData } from '../../core/types';
+import type { NodeStatus } from '../../hangar/tree';
 import { isCostEffect } from '../../data/crossCheck';
 import type { TwrGrade } from '../../hangar/panel';
 import type { LoadoutError } from '../../hangar/rules';
@@ -13,6 +14,23 @@ export const NATION: Record<Nationality, string> = {
   orussia: '奧羅希亞',
   suomus: '索穆斯',
   romagna: '羅馬涅',
+};
+
+export const KIND: Record<WeaponData['kind'], string> = {
+  machine_gun: '機槍',
+  autocannon: '機砲',
+  anti_tank_rifle: '對裝甲步槍',
+  rocket_launcher: '火箭',
+  melee_magic: '近戰',
+};
+
+export const STATUS: Record<NodeStatus, string> = {
+  equipped: '✔ 裝備中',
+  owned: '● 已解鎖',
+  researchable: '◆ 可研發',
+  poor: '▲ 資源不足',
+  prereq: '🔒 前置未滿足',
+  mission: '🔒 任務鎖定',
 };
 
 export const ERROR_TEXT: Record<LoadoutError, string> = {
@@ -77,6 +95,7 @@ export const clock = (sec: number): string =>
 
 export function objectiveText(mission: MissionData): string {
   const { type } = mission.objective;
+  if (type === 'endless') return '無限波次防守・挑戰最高分數與波次';
   if (type === 'protect_convoy') return `護衛船團：全滅敵機，且至少 ${mission.convoy!.minSurvivors} 艘存活`;
   if (type === 'survive') return `生存 ${mission.objective.surviveSec} 秒`;
   return type === 'destroy_core' ? '摧毀巢體核心' : '擊破所有敵機';
@@ -113,6 +132,7 @@ export function debriefLines(
   return [
     `${mission.displayName}：${result.success ? '任務成功' : '任務失敗'}（${END_TEXT[result.reason]}）`,
     `時間 ${clock(result.timeSec)}${result.rank ? `・評價 ${result.rank}` : ''}`,
+    ...(result.endlessWave !== undefined ? [`無限模式：抵達第 ${result.endlessWave} 波・最終分數 ${result.endlessScore ?? 0}`] : []),
     ...performanceLines(result, mission),
     ...(result.convoySurvivors === null ? [] : [`存活船隻 ${result.convoySurvivors}/${mission.convoy!.count}`]),
     `擊墜收入 補給 ${result.killRewards.supplyPoints}・殘骸 ${result.killRewards.coreSalvage}`,

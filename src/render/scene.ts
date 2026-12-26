@@ -493,7 +493,12 @@ export class SceneView {
         const at = rotate(orientation, v3(side, -0.25, 1.35));
         this.trail.emit(
           { x: position.x + at.x, y: position.y + at.y, z: position.z + at.z },
-          { count: 1, speed: 0.5, life: player.flightState === 'BOOST' ? 0.5 : 0.25, color: this.library.color('vis.fx.trail', '#a0e0ff') },
+          {
+            count: player.jetFaultSec > 0 ? 2 : 1,
+            speed: player.jetFaultSec > 0 ? 2 : 0.5,
+            life: player.jetFaultSec > 0 ? 0.9 : player.flightState === 'BOOST' ? 0.5 : 0.25,
+            color: player.jetFaultSec > 0 ? '#44484d' : this.library.color('vis.fx.trail', '#a0e0ff'),
+          },
         );
       }
     }
@@ -512,9 +517,10 @@ export class SceneView {
     );
     this.camera.quaternion.copy(toQuat(quatMul(kick, look)));
 
-    const fov = player.flightState === 'BOOST' ? t.boostFovDeg : t.fovDeg;
+    const fov = player.sniperMode ? 22 : player.flightState === 'BOOST' ? t.boostFovDeg : t.fovDeg;
     this.camera.fov += (fov - this.camera.fov) * (1 - Math.exp(-frameSec / 0.15));
     this.camera.updateProjectionMatrix();
+    this.body.visible = !player.sniperMode;
 
     world.targets.forEach((dummyTarget, i) => {
       const flash = dummyTarget.lastHitTime >= 0 && world.simTime - dummyTarget.lastHitTime < 0.1;

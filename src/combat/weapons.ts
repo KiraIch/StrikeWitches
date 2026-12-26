@@ -33,6 +33,7 @@ import type {
   WitchState,
 } from '../core/types';
 import { gripPenalty, recoilPerShotDeg, type UpgradeMods } from '../stats/formulas';
+import { leadPoint } from './lock';
 import { raySphere, spawnProjectile, type ProjectilePool, type Target } from './projectiles';
 
 /** Semi-automatic input buffer, 02 §2.9 [設計假設]. */
@@ -238,6 +239,28 @@ function fire(
   let direction = bodyForward;
   if (angleBetweenDeg(bodyForward, rotate(look, FORWARD)) <= t.flight.aimConvergeDeg) {
     direction = normalize(sub(aimPoint(w, look, ctx.targets, t, muzzle, ctx.enemies), muzzle));
+  }
+  // Soft magnetic lead aim-assist toward the locked or nearest-to-crosshair enemy.
+  w.aimAssistActive = false;
+  if (ctx.enemies) {
+    const view = rotate(look, FORWARD);
+    const assistMul = modifiers.aimAssistMul();
+    const coneDeg = (w.sniperMode ? 5.5 : aiming ? 3.5 : 2.2) * assistMul;
+    const targets = ctx.enemies.targets();
+    const locked = w.lockTargetId ? targets.find((e) => e.actorId === w.lockTargetId) : undefined;
+    const picked =
+      locked && angleBetweenDeg(view, sub(locked.position, muzzle)) <= coneDeg
+        ? locked
+        : targets
+            .filter((e) => angleBetweenDeg(view, sub(e.position, muzzle)) <= coneDeg)
+            .sort((a, b) => angleBetweenDeg(view, sub(a.position, muzzle)) - angleBetweenDeg(view, sub(b.position, muzzle)))[0];
+    if (picked) {
+      const intercept = leadPoint(muzzle, picked.position, picked.velocity, ranged.muzzleVelocityMps) ?? picked.position;
+      const toIntercept = normalize(sub(intercept, muzzle));
+      const pull = w.sniperMode && assistMul > 1 ? 0.96 : w.sniperMode ? 0.82 : aiming ? 0.65 : 0.45;
+      direction = normalize(add(scale(direction, 1 - pull), scale(toIntercept, pull)));
+      w.aimAssistActive = true;
+    }
   }
   const recoil = quatMul(
     quatFromAxisAngle(rotate(w.orientation, UP), w.recoilYawDeg),

@@ -73,6 +73,7 @@ describe('new save', () => {
       invertY: false,
       reduceFlashes: false,
       holdToShield: true,
+      holdToAim: false,
       quality: 'medium',
       difficulty: 'normal',
       showTips: true,

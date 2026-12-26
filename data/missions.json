@@ -1054,6 +1054,101 @@
         }
       ],
       "bgmId": "bgm.mission_03"
+    },
+    {
+      "id": "mission_endless",
+      "displayName": "無限防衛戰",
+      "briefing": "敵群將源源不絕逼近，沒有撤退與時間限制。每擊破三波敵軍將自動補充補給空域使用次數並微量恢復體力。竭盡所能刷新最高分數與波次紀錄！",
+      "order": 99,
+      "prerequisiteMissionId": null,
+      "environment": "channel_day",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [0, 700, 0],
+      "timeLimitSec": 1800,
+      "enemyHpMul": 1.0,
+      "enemyDamageMul": 1.0,
+      "objective": {
+        "type": "endless",
+        "targetEnemyId": null
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [0, 500, 1500],
+        "radiusM": 150,
+        "dwellSec": 4,
+        "uses": 5
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 2,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 5,
+              "formation": "vee",
+              "centerM": [0, 700, -1200],
+              "spacingM": 45
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 2,
+          "spawns": [
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 800, -1350],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 4,
+              "formation": "line",
+              "centerM": [450, 680, -1200],
+              "spacingM": 50
+            }
+          ],
+          "remainingAtMost": 0
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "spawns": [
+            {
+              "enemyId": "neuroi_lancer_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [-500, 900, -1450],
+              "spacingM": 0
+            },
+            {
+              "enemyId": "neuroi_bomber_l",
+              "count": 1,
+              "formation": "single",
+              "centerM": [0, 950, -1600],
+              "spacingM": 0
+            }
+          ],
+          "remainingAtMost": 0
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 0,
+        "coreSalvage": 0
+      },
+      "rankTimeSec": {
+        "s": 300,
+        "a": 600,
+        "b": 900
+      },
+      "bgmId": "bgm.mission_02"
     }
   ]
 }

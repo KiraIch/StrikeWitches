@@ -614,8 +614,14 @@
           "assetId",
           "heightScale",
           "shoulderM",
-          "headgear",
-          "pack",
+          "hairStyle",
+          "hairColor",
+          "eyeColor",
+          "headDetail",
+          "earType",
+          "tailType",
+          "familiarColor",
+          "uniformStyle",
           "main",
           "sub",
           "accent",
@@ -637,34 +643,83 @@
             "exclusiveMinimum": 0,
             "maximum": 2
           },
-          "headgear": {
+          "hairStyle": {
             "enum": [
-              "round_cap",
-              "crest_helm",
-              "soft_hood",
-              "visor_band",
-              "slit_helm",
-              "goggles_up",
-              "aero_helm",
-              "short_fin",
-              "flat_cap",
-              "muff_band",
-              "half_hood"
+              "short_bob",
+              "long_straight",
+              "ponytail",
+              "side_braid",
+              "twintails",
+              "spiky_short",
+              "wavy_long"
             ]
           },
-          "pack": {
+          "hairColor": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "eyeColor": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "headDetail": {
             "enum": [
-              "twin_canister",
-              "optic_mast",
-              "long_case",
-              "antenna_ring",
-              "load_frame",
-              "vane_cluster",
-              "twin_booster",
-              "prism",
-              "coil",
-              "rack",
-              "dial"
+              "none",
+              "eyepatch",
+              "glasses",
+              "officer_cap",
+              "radar_band",
+              "hair_ribbon",
+              "hair_clips",
+              "head_goggles"
+            ]
+          },
+          "earType": {
+            "enum": [
+              "dog_upright",
+              "dog_floppy",
+              "wolf",
+              "cat_upright",
+              "cat_fold",
+              "fox",
+              "rabbit",
+              "squirrel",
+              "weasel",
+              "bear",
+              "crane"
+            ]
+          },
+          "tailType": {
+            "enum": [
+              "dog_curled",
+              "dog_short",
+              "dog_long",
+              "wolf_bushy",
+              "cat_long",
+              "fox_fluffy",
+              "rabbit_puff",
+              "squirrel_big",
+              "weasel_long",
+              "bear_puff",
+              "crane_plume"
+            ]
+          },
+          "familiarColor": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "uniformStyle": {
+            "enum": [
+              "fuso_sailor",
+              "fuso_officer",
+              "karlsland_tunic",
+              "karlsland_corset",
+              "britannia_tunic",
+              "liberion_jacket",
+              "romagna_tunic",
+              "gallia_tunic",
+              "orussia_coat",
+              "suomus_sweater"
             ]
           },
           "main": {
@@ -744,7 +799,8 @@
               "sharp",
               "ring",
               "blunt",
-              "long"
+              "long",
+              "intake"
             ]
           },
           "girth": {
@@ -770,6 +826,9 @@
             ]
           },
           "pushVanes": {
+            "type": "boolean"
+          },
+          "isJet": {
             "type": "boolean"
           }
         }

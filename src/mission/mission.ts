@@ -118,14 +118,45 @@ export function createMission(ctx: MissionContext): Mission {
     bus.emit('mission:waveSpawned', { missionId: mission.id, waveId: wave.id });
   }
 
+  function spawnEndlessWave(): void {
+    const templateIdx = state.nextWave % mission.waves.length;
+    const wave = mission.waves[templateIdx]!;
+    const waveNum = state.nextWave + 1;
+    const extraCount = Math.floor(waveNum / 3);
+    const spawned = wave.spawns.flatMap((spawn) => {
+      const [x, y, z] = spawn.centerM;
+      const count = Math.min(12, spawn.count + extraCount);
+      return formationPoints(spawn.formation, count, v3(x, y, z), spawn.spacingM).map((at) =>
+        enemies.spawn(spawn.enemyId, at, sub(spawnPoint, at)),
+      );
+    });
+    if (waveNum % 3 === 0) {
+      const heavyTemplate = mission.waves[mission.waves.length - 1]!.spawns[0]!;
+      const [hx, hy, hz] = heavyTemplate.centerM;
+      spawned.push(enemies.spawn(heavyTemplate.enemyId, v3(hx, hy, hz), sub(spawnPoint, v3(hx, hy, hz))));
+      state.usesLeft = Math.min(9, state.usesLeft + 1);
+    }
+    state.waveActorIds = spawned;
+    state.nextWave += 1;
+    state.clearedSec = -1;
+    bus.emit('mission:waveSpawned', { missionId: mission.id, waveId: `endless_wave_${waveNum}` });
+  }
+
   function end(success: boolean, reason: MissionEndReason): void {
     if (state.result) return;
+    const isEndless = mission.objective.type === 'endless';
     const lost = ctx.convoy.some((s) => !s.alive);
     const rated = ctx.score
       ? ratePerformance(ctx.tuning, mission, ctx.score.state, { timeSec: state.timeSec, hp: ctx.score.player.hp, hpMax: ctx.score.player.hpMax, lostShip: lost })
       : null;
     const rank = !success ? null : rated ? rated.rank : rankFor(state.timeSec, mission.rankTimeSec, lost);
     const supplyMul = ctx.tuning.difficulty[ctx.difficulty ?? 'normal'].supplyMul;
+    const gain = isEndless
+      ? {
+          supplyPoints: Math.floor(state.killRewards.supplyPoints * supplyMul + EPS),
+          coreSalvage: state.killRewards.coreSalvage,
+        }
+      : missionGain(ctx.tuning, mission.clearReward, state.killRewards, rank, supplyMul);
     state.result = {
       missionId: mission.id,
       success,
@@ -133,11 +164,12 @@ export function createMission(ctx: MissionContext): Mission {
       timeSec: state.timeSec,
       rank,
       killRewards: { ...state.killRewards },
-      gain: missionGain(ctx.tuning, mission.clearReward, state.killRewards, rank, supplyMul),
+      gain,
       ...(rated ? { performance: rated.performance } : {}),
       difficulty: ctx.difficulty ?? 'normal',
       ammoCost: ctx.ammoCost(),
       convoySurvivors: mission.convoy ? survivors() : null,
+      ...(isEndless ? { endlessWave: state.nextWave, endlessScore: ctx.score?.state.points ?? 0 } : {}),
     } satisfies MissionResult;
     bus.emit('mission:ended', state.result);
   }
@@ -180,7 +212,14 @@ export function createMission(ctx: MissionContext): Mission {
         ship.position = next;
       }
       const wave = mission.waves[state.nextWave];
-      if (!wave) return;
+      if (!wave) {
+        if (mission.objective.type === 'endless') {
+          if (enemies.countAlive(state.waveActorIds) > 0) return;
+          state.clearedSec = state.clearedSec < 0 ? 0 : state.clearedSec + dt;
+          if (state.clearedSec >= 3 - EPS) spawnEndlessWave();
+        }
+        return;
+      }
       if (wave.trigger === 'previous_wave_cleared') {
         if (enemies.countAlive(state.waveActorIds) > (wave.remainingAtMost ?? 0)) return;
         state.clearedSec = state.clearedSec < 0 ? 0 : state.clearedSec + dt;
@@ -211,6 +250,13 @@ export function createMission(ctx: MissionContext): Mission {
       }
       resupplyStep(player, dt);
 
+      if (type === 'endless') {
+        if (state.nextWave > 0 && state.nextWave % 3 === 0 && enemies.countAlive(state.waveActorIds) === 0 && state.clearedSec === 0) {
+          ctx.damage.heal(player.actorId, 20);
+        }
+        if (player.hp <= 0) end(false, 'defeated');
+        return;
+      }
       const cleared = state.nextWave === mission.waves.length && enemies.aliveCount() === 0;
       const minShips = mission.convoy?.minSurvivors ?? 0;
       // Victory wins a tie within one step.

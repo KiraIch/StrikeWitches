@@ -19,6 +19,11 @@ const BY_MISSION: Record<string, string[]> = {
   mission_01: ['charlotte_yeager', 'francesca_lucchini', 'perrine_clostermann'],
   mission_02: ['erica_hartmann', 'gertrud_barkhorn', 'minna_wilcke'],
   mission_03: ['eila_juutilainen', 'sanya_litvyak'],
+  mission_04: ['kanno_naoe', 'karibuchi_hikari', 'nikka_katajainen'],
+  mission_05: ['edytha_rossmann', 'gundula_rall', 'waltrud_krupinski'],
+  mission_06: ['georgette_lemare', 'shimohara_sadako'],
+  mission_07: ['aleksandra_pokryshkin'],
+  mission_08: ['karibuchi_takami'],
 };
 const fresh = () => newSave(registry, saveSchema, new Date(0));
 const won = (missionId: string): MissionResult => ({

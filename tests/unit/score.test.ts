@@ -72,7 +72,7 @@ describe('waves and survive (09 A4)', () => {
     expect(s.world.mission!.result).toMatchObject({ success: true, reason: 'cleared' });
   });
 
-  it.each(registry.missions.map((m) => [m.id] as const))('%s: fixed seed, every wave arrives and the sortie can be won and lost', (id) => {
+  it.each(registry.missions.filter((m) => m.objective.type !== 'endless').map((m) => [m.id] as const))('%s: fixed seed, every wave arrives and the sortie can be won and lost', (id) => {
     const data = registry.mission(id);
     const s = run(id);
     let idle = 0;

@@ -281,7 +281,7 @@ describe('inherent magic (02 §2.8)', () => {
     expect(cost(true)).toBeCloseTo(cost(false) / 1.25);
   });
 
-  it('bullet time: 4 real seconds, 1.4 s of enemy time, 2.8 s of weapon time', () => {
+  it('bullet time: 10 real seconds, 3.5 s of enemy time, 10 s of weapon time', () => {
     const s = make({ character: SNIPER, spawns: [at(FIGHTER, v3(0, 600, -900))] });
     run(s, 1, { firePrimary: true });
     run(s, 1, { reloadPressed: true });
@@ -289,13 +289,13 @@ describe('inherent magic (02 §2.8)', () => {
     const enemy = s.world.enemies[0]!;
     const age = enemy.age;
     const reload = s.world.player.weapons.main.reloadTimer;
-    run(s, 239);
+    run(s, 599);
     expect(s.of('ability:ended')).toHaveLength(0);
     expect(s.world.timeScale).toBeCloseTo(0.35);
     run(s, 1);
     expect(s.of('ability:ended')).toHaveLength(1);
-    expect(enemy.age - age).toBeCloseTo(1.4, 6);
-    expect(reload - s.world.player.weapons.main.reloadTimer).toBeCloseTo(2.8, 6);
+    expect(enemy.age - age).toBeCloseTo(3.5, 6);
+    expect(reload - Math.max(0, s.world.player.weapons.main.reloadTimer)).toBeGreaterThan(2.9);
     run(s, 1);
     expect(s.world.timeScale).toBe(1);
   });

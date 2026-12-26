@@ -15,12 +15,15 @@ import {
   type Vec3,
 } from '../core/math';
 import type { DamagePort, MagicPort } from '../core/ports';
-import type { FlightState, InputSnapshot, Tuning, WitchState } from '../core/types';
+import { nextRandom, type RngState } from '../core/rng';
+import type { FlightState, InputSnapshot, JetEngineData, Tuning, WitchState } from '../core/types';
 
 export interface FlightContext {
   /** Speed-up of a running magic; 1 when absent. */
   speedMul?(): number;
   accelMul?(): number;
+  jetEngine?: JetEngineData;
+  rng?: RngState;
   tuning: Tuning;
   magic: MagicPort;
   damage: DamagePort;
@@ -82,7 +85,7 @@ function nextState(w: WitchState, input: InputSnapshot, ctx: FlightContext): Fli
   const shielding =
     w.shieldState !== 'DOWN' ||
     (input.shield && w.shieldLock <= 0 && ctx.magic.has(w.actorId, ctx.tuning.magic.shieldMinMp));
-  if (input.boost && length(inputDirection(input)) > 0 && !shielding && canBoost) return 'BOOST';
+  if (input.boost && length(inputDirection(input)) > 0 && !shielding && canBoost && w.jetFaultSec <= 0) return 'BOOST';
   return 'CRUISE';
 }
 
@@ -127,8 +130,42 @@ export function stepFlight(
   // Frozen units deliver less thrust: acceleration and top speed drop together.
   const thrust = w.chillSec > 0 ? w.chillMul : 1;
   w.chillSec = Math.max(0, w.chillSec - moveDt);
-  const speed = thrust * (ctx.speedMul?.() ?? 1);
-  const accelScale = thrust * (ctx.accelMul?.() ?? 1);
+  const rawSpeedMul = ctx.speedMul?.() ?? 1;
+  let speed = thrust * rawSpeedMul;
+  let accelScale = thrust * (ctx.accelMul?.() ?? 1);
+  const jet = ctx.jetEngine;
+  if (jet) {
+    if (w.jetFaultSec > 0) {
+      w.jetFaultSec = Math.max(0, w.jetFaultSec - moveDt);
+      w.jetHeat = Math.max(0, w.jetHeat - jet.coolPerSec * moveDt);
+      // Flameout overrides super-accel so a faulted jet drops strictly below propeller speed.
+      speed = thrust * jet.faultSpeedMul;
+      accelScale = thrust * jet.faultSpeedMul;
+    } else {
+      const superActive = rawSpeedMul > 1.2;
+      if (superActive) {
+        speed *= jet.superAccelBonusMul;
+        accelScale *= jet.superAccelBonusMul;
+        w.jetHeat = clamp(w.jetHeat + jet.superAccelHeatPerSec * moveDt, 0, 100);
+      } else if (w.flightState === 'BOOST') {
+        w.jetHeat = clamp(w.jetHeat + jet.heatPerSec * moveDt, 0, 100);
+      } else {
+        w.jetHeat = clamp(w.jetHeat - jet.coolPerSec * moveDt, 0, 100);
+      }
+      if (
+        w.jetHeat >= jet.overheatThreshold &&
+        (w.jetHeat >= 100 || (ctx.rng && nextRandom(ctx.rng) < jet.faultChancePerSec * moveDt))
+      ) {
+        w.jetFaultSec = jet.faultDurationSec;
+        w.jetHeat = jet.overheatThreshold * 0.6;
+        speed *= jet.faultSpeedMul;
+        accelScale *= jet.faultSpeedMul;
+      }
+    }
+  } else {
+    w.jetHeat = 0;
+    w.jetFaultSec = 0;
+  }
   const derived =
     speed === 1 && accelScale === 1
       ? w.derived
@@ -178,8 +215,9 @@ export function stepFlight(
       accel *= f.boostAccelMul;
     } else {
       target = scale(cruiseTarget(local, w, look, aiming, t), speed);
-      // Speed above v_max (after a boost) bleeds off at a_fwd even without input.
-      if (!hasInput && length(w.velocity) <= derived.maxSpeedMps) accel *= f.coastDecelMul;
+      // Speed above v_max (after a boost or jet flameout) bleeds off without waiting for slow coast decel.
+      if (w.jetFaultSec > 0 && length(w.velocity) > derived.maxSpeedMps) accel *= f.brakeDecelMul * 4;
+      else if (!hasInput && length(w.velocity) <= derived.maxSpeedMps) accel *= f.coastDecelMul;
     }
     w.velocity = add(w.velocity, clampLength(sub(target, w.velocity), accel * moveDt));
   }

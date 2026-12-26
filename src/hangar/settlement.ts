@@ -30,5 +30,13 @@ export function applySettlement(save: SaveData, result: MissionResult): SaveData
     record.bestTimeSec = record.bestTimeSec === null ? result.timeSec : Math.min(record.bestTimeSec, result.timeSec);
   }
   next.missions[result.missionId] = record;
+  if (result.endlessScore !== undefined || result.endlessWave !== undefined) {
+    const prev = next.endlessRecord ?? { highScore: 0, bestWave: 0, bestTimeSec: 0 };
+    next.endlessRecord = {
+      highScore: Math.max(prev.highScore, result.endlessScore ?? 0),
+      bestWave: Math.max(prev.bestWave, result.endlessWave ?? 0),
+      bestTimeSec: Math.max(prev.bestTimeSec, result.timeSec),
+    };
+  }
   return next;
 }

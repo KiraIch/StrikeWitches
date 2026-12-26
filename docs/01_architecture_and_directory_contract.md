@@ -500,7 +500,7 @@
     "settings": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["masterVolume", "bgmVolume", "sfxVolume", "mouseSensitivity", "invertY", "reduceFlashes", "holdToShield", "quality"],
+      "required": ["masterVolume", "bgmVolume", "sfxVolume", "mouseSensitivity", "invertY", "reduceFlashes", "holdToShield", "holdToAim", "quality"],
       "properties": {
         "masterVolume": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.8},
         "bgmVolume": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.7},
@@ -509,6 +509,7 @@
         "invertY": {"type": "boolean", "default": false},
         "reduceFlashes": {"type": "boolean", "default": false},
         "holdToShield": {"type": "boolean", "default": true},
+        "holdToAim": {"type": "boolean", "default": false},
         "quality": {"type": "string", "enum": ["low", "medium", "high"], "default": "medium"}
       }
     }
@@ -584,6 +585,7 @@
     "invertY": false,
     "reduceFlashes": false,
     "holdToShield": true,
+    "holdToAim": false,
     "quality": "medium"
   }
 }
@@ -607,6 +609,7 @@
 
 - `unlocked.characterIds` 由通關紀錄推導：`availability: mvp` 且 `requiresMissionId` 為空，或該任務 `clearCount > 0`（`src/hangar/roster.ts`）。存檔版本維持 1。
 - 修復（1.8 規則 6）：移除未達條件的角色（回報一次），補上已達條件者（不回報）。未加入角色既有的配裝與改裝紀錄原樣保留。目前角色未解鎖時改用第一位可選角色。
+- 502／507 成員的加入關卡 `[設計假設]`：`mission_04` 雁淵光、管野直枝、尼卡；`mission_05` 克魯平斯基、羅斯曼、拉爾；`mission_06` 下原定子、喬潔特；`mission_07` 波克雷什金；`mission_08` 雁淵孝美。先前存檔依通關紀錄重算。
 - 結算時 `Hangar.settle` 回傳本次新加入的角色 id，結算畫面列出名稱。
 - 事件新增 `ultimate:charging { actorId }`、`ultimate:released { actorId, weaponId, origin, direction, rangeM, arcDeg }`。
 - `src/combat/ultimate.ts` 只經 `EnemyPort.sweep` 傷害敵人；`Selection.ultimate` 表示本次出擊是否開放。

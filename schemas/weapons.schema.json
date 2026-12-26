@@ -42,6 +42,13 @@
             "minLength": 1,
             "maxLength": 40
           },
+          "tier": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "default": 1,
+            "description": "研發樹的階級，只影響顯示"
+          },
           "kind": {
             "type": "string",
             "enum": [

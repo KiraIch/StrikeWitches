@@ -87,6 +87,7 @@ export function newSave(registry: Registry, schema: object, now: Date): SaveData
     loadouts: Object.fromEntries(unlocked.characterIds.map((id) => [id, defaultSavedLoadout(registry, id)])),
     missions: Object.fromEntries(missionIds.map((id) => [id, { clearCount: 0, bestRank: null, bestTimeSec: null }])),
     settings: settingsDefaults(schema),
+    endlessRecord: { highScore: 0, bestWave: 0, bestTimeSec: 0 },
   };
 }
 
@@ -188,6 +189,7 @@ export function repairSave(registry: Registry, input: SaveData): { save: SaveDat
     if (!registry.character(id).issuedDefaultLoadout) unlockEquipment(loadouts[id]!);
   }
   save.loadouts = loadouts;
+  save.endlessRecord ??= { highScore: 0, bestWave: 0, bestTimeSec: 0 };
   rebuildLevels();
 
   // Saves written before the campaign existed only know some missions. Adding the rest loses
@@ -240,6 +242,7 @@ export class SaveStore {
         const s = stored as Record<string, unknown>;
         s.difficulty ??= 'normal';
         s.showTips ??= true;
+        s.holdToAim ??= false;
       }
       return this.validate(value) ? { kind: 'valid', raw, save: value as SaveData } : { kind: 'invalid', raw };
     } catch (error) {

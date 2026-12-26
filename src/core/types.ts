@@ -44,6 +44,7 @@ export interface Settings {
   invertY: boolean;
   reduceFlashes: boolean;
   holdToShield: boolean;
+  holdToAim: boolean;
   quality: 'low' | 'medium' | 'high';
   difficulty: Difficulty;
   showTips: boolean;
@@ -82,6 +83,7 @@ export interface SaveData {
   loadouts: Record<string, SavedLoadout>;
   missions: Record<string, MissionRecord>;
   settings: Settings;
+  endlessRecord?: { highScore: number; bestWave: number; bestTimeSec: number };
 }
 
 /** What a sortie is built from: the loadout plus what the save adds to it. */
@@ -136,7 +138,20 @@ export interface CharacterData {
   shieldMpMul?: number;
   /** A raised shield also blocks for escorted ships this close; absent means none. */
   shieldCoverM?: number;
+  unit?: '501' | '502' | '507';
+  drawbackSummary?: string;
   visualId: string;
+}
+
+export interface JetEngineData {
+  heatPerSec: number;
+  superAccelHeatPerSec: number;
+  coolPerSec: number;
+  overheatThreshold: number;
+  faultChancePerSec: number;
+  faultDurationSec: number;
+  faultSpeedMul: number;
+  superAccelBonusMul: number;
 }
 
 export interface StrikerData {
@@ -157,6 +172,8 @@ export interface StrikerData {
   requiresMissionId: string | null;
   unlockCost: Cost;
   visualId: string;
+  requiredCharacterTag?: string | null;
+  jetEngine?: JetEngineData;
 }
 
 export interface RangedData {
@@ -212,6 +229,8 @@ export interface UltimateData {
 export interface WeaponData {
   ultimate?: UltimateData;
   id: string;
+  /** Row of the research tree; display only. */
+  tier?: number;
   displayName: string;
   kind: WeaponKind;
   slots: Slot[];
@@ -424,6 +443,10 @@ export interface WitchState extends ActorState {
   evadeRewarded: boolean;
   /** Null without an open ultimate; chargeSec > 0 while it is being drawn. */
   ultimate?: { usesLeft: number; chargeSec: number; cooldownSec: number } | null;
+  sniperMode: boolean;
+  jetHeat: number;
+  jetFaultSec: number;
+  aimAssistActive: boolean;
   weapons: { main: WeaponState; secondary: WeaponState | null };
   derived: DerivedStats;
 }
@@ -663,7 +686,7 @@ export const emptyInput = (): InputSnapshot => ({
 });
 
 export type Rank = 'S' | 'A' | 'B' | 'C';
-export type ObjectiveType = 'destroy_all' | 'protect_convoy' | 'destroy_core' | 'survive';
+export type ObjectiveType = 'destroy_all' | 'protect_convoy' | 'destroy_core' | 'survive' | 'endless';
 export type Environment = 'channel_day' | 'channel_overcast' | 'sea_dusk' | 'storm_front' | 'night_clear';
 export type Formation = 'single' | 'line' | 'vee' | 'sphere';
 
@@ -760,6 +783,8 @@ export interface MissionResult {
   convoySurvivors: number | null;
   performance?: Performance;
   difficulty?: Difficulty;
+  endlessWave?: number;
+  endlessScore?: number;
 }
 
 export interface MissionState {
@@ -799,8 +824,14 @@ export interface CharacterLook {
   assetId: string;
   heightScale: number;
   shoulderM: number;
-  headgear: string;
-  pack: string;
+  hairStyle: string;
+  hairColor: string;
+  eyeColor: string;
+  headDetail: string;
+  earType: string;
+  tailType: string;
+  familiarColor: string;
+  uniformStyle: string;
   main: string;
   sub: string;
   accent: string;
@@ -819,6 +850,7 @@ export interface StrikerLook {
   finScale: number;
   extra: string;
   pushVanes: boolean;
+  isJet?: boolean;
 }
 
 export interface WeaponLook {

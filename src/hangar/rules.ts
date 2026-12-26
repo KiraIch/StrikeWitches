@@ -113,6 +113,7 @@ export function loadoutErrors(
     }
   }
   if (character.availability === 'reserved') found.add('E_RESERVED_CHARACTER');
+  if (striker.requiredCharacterTag && !character.tags.includes(striker.requiredCharacterTag)) found.add('E_TAG_REQUIRED');
   if (!main.slots.includes('main') || (secondary && !secondary.slots.includes('secondary'))) found.add('E_SLOT_MISMATCH');
   if (loadout.dualWield && !main.dualWieldable) found.add('E_DUAL_NOT_ALLOWED');
   for (const w of [main, secondary]) {

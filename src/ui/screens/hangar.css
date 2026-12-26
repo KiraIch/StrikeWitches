@@ -41,4 +41,32 @@
 #hangar h2 { color: #72d6d0; border-left: 3px solid #72d6d0; padding-left: 6px; }
 #hangar .hg-sortie { background: #176a6a; border-color: #72d6d0; }
 .hg-header, .hg-panel { background: #122331e6; border-color: #45616e; }
+.hg-nation-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.hg-quick-up { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; padding-top: 6px; border-top: 1px solid #2b4560; }
+#hangar .hg-quick-up button { min-height: 30px; font-size: 11px; padding: 2px 6px; }
 @media (prefers-reduced-motion: reduce) { #hangar button { transition: none; } }
+/* Trees: loadout, research and modules; roster cards share their status styles. */
+#hangar .hg-content.hg-tree-view { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.hg-tree-view .hg-nation-bar { flex: none; flex-wrap: nowrap; margin: 0; overflow-x: auto; touch-action: pan-x; }
+#hangar .hg-tree-view .hg-nation-bar button { flex: none; }
+.tt-scroll { isolation: isolate; flex: 1; min-height: 0; overflow: auto; touch-action: pan-x pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: rgba(12, 24, 36, 0.72); border: 1px solid #355066; }
+.tt-grid { display: grid; grid-template-columns: 44px max-content; width: max-content; }
+.tt-corner { position: sticky; left: 0; top: 0; z-index: 3; background: #102130; border-bottom: 1px solid #355066; }
+.tt-head { position: sticky; top: 0; z-index: 2; height: 24px; background: #102130; border-bottom: 1px solid #355066; }
+.tt-side { position: sticky; left: 0; z-index: 1; background: #102130; border-right: 1px solid #355066; }
+.tt-column, .tt-tier { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 12px; }
+.tt-column { color: #72d6d0; }
+.tt-tier { box-sizing: border-box; color: #ffd45e; border-bottom: 1px solid #355066; }
+.tt-body { position: relative; }
+.tt-lines { position: absolute; left: 0; top: 0; fill: none; stroke: #72d6d0; stroke-width: 2; }
+#hangar .tt-node { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 1px; padding: 3px 7px; overflow: hidden; text-align: left; line-height: 1.2; scroll-margin: 32px 8px 8px 52px; }
+.tt-node > span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hangar .tt-node > .tt-wrap { white-space: normal; flex: none; }
+.tt-title { font-weight: bold; font-size: 12px; }
+.tt-info { font-size: 11px; color: #b7c8da; }
+#hangar button[data-status="equipped"] { background: #1f4f58; border-color: #72d6d0; }
+#hangar button[data-status="researchable"] { border: 2px solid #ffd45e; }
+#hangar button[data-status="poor"] { border-color: #ff9c9c; }
+#hangar button[data-status="prereq"], #hangar button[data-status="mission"] { background: #111f2c; border-style: dashed; color: #93a4b6; }
+#hangar .hg-card { flex: 0 1 180px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; }
+.hg-detail { margin-top: 8px; padding-top: 6px; border-top: 1px solid #45616e; }

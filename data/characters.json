@@ -6,6 +6,8 @@
       "displayName": "宮藤芳佳",
       "nationality": "fuso",
       "familiar": "豆柴",
+      "unit": "501",
+      "drawbackSummary": "魔力極高且護盾強韌・但無法使用精準狙擊強化魔法",
       "availability": "mvp",
       "hpMax": 100,
       "mpMax": 160,
@@ -45,6 +47,8 @@
       "displayName": "坂本美緒",
       "nationality": "fuso",
       "familiar": "杜賓犬",
+      "unit": "501",
+      "drawbackSummary": "魔力隨年齡衰退・護盾強度與覆蓋角度極弱",
       "availability": "mvp",
       "hpMax": 110,
       "mpMax": 100,
@@ -83,6 +87,8 @@
       "displayName": "莉涅特・畢曉普",
       "nationality": "britannia",
       "familiar": "蘇格蘭摺耳貓",
+      "unit": "501",
+      "drawbackSummary": "彈道安定僅限精準步槍使用・近戰防禦偏弱",
       "availability": "mvp",
       "hpMax": 100,
       "mpMax": 110,
@@ -99,14 +105,15 @@
         "type": "bullet_time",
         "displayName": "彈道安定",
         "mpCost": 35,
-        "durationSec": 4,
+        "durationSec": 10,
         "cooldownSec": 16,
         "params": {
           "worldTimeScale": 0.35,
-          "weaponTimeScale": 0.7,
-          "spreadMul": 0.2,
-          "apMul": 1.2,
-          "requiredWeaponTag": "precision"
+          "weaponTimeScale": 1.0,
+          "spreadMul": 0.05,
+          "apMul": 1.45,
+          "requiredWeaponTag": "precision",
+          "aimAssistMul": 2.5
         }
       },
       "defaultLoadout": {
@@ -121,7 +128,9 @@
       "id": "minna_wilcke",
       "displayName": "米娜",
       "nationality": "karlsland",
-      "familiar": "未查證",
+      "familiar": "灰狼",
+      "unit": "501",
+      "drawbackSummary": "臨近二十歲魔力開始衰退・缺乏直接攻擊魔法",
       "availability": "mvp",
       "requiresMissionId": "mission_02",
       "hpMax": 100,
@@ -158,7 +167,9 @@
       "id": "gertrud_barkhorn",
       "displayName": "巴克霍隆",
       "nationality": "karlsland",
-      "familiar": "未查證",
+      "familiar": "德國指示犬",
+      "unit": "501",
+      "drawbackSummary": "缺乏迴避與廣域偵察魔法・依賴重武裝硬戰",
       "availability": "mvp",
       "requiresMissionId": "mission_02",
       "hpMax": 120,
@@ -196,7 +207,9 @@
       "id": "erica_hartmann",
       "displayName": "哈特曼",
       "nationality": "karlsland",
-      "familiar": "未查證",
+      "familiar": "臘腸犬",
+      "unit": "501",
+      "drawbackSummary": "近距旋風耗魔較高・護盾與長程精準射擊較弱",
       "availability": "mvp",
       "requiresMissionId": "mission_02",
       "hpMax": 100,
@@ -237,7 +250,9 @@
       "id": "charlotte_yeager",
       "displayName": "夏莉",
       "nationality": "liberion",
-      "familiar": "未查證",
+      "familiar": "兔",
+      "unit": "501",
+      "drawbackSummary": "超加速不提供額外護盾強化・高速下不易轉向",
       "availability": "mvp",
       "requiresMissionId": "mission_01",
       "hpMax": 105,
@@ -248,16 +263,18 @@
       "shieldHalfAngleDeg": 70,
       "gripLimitKg": 26,
       "strengthOffset": 0,
-      "tags": [],
+      "tags": [
+        "pilot.jet_test"
+      ],
       "ability": {
         "type": "super_accel",
         "displayName": "超加速",
         "mpCost": 30,
-        "durationSec": 6,
-        "cooldownSec": 15,
+        "durationSec": 8,
+        "cooldownSec": 14,
         "params": {
-          "speedMul": 1.5,
-          "accelMul": 2
+          "speedMul": 1.75,
+          "accelMul": 2.8
         }
       },
       "defaultLoadout": {
@@ -273,7 +290,9 @@
       "id": "francesca_lucchini",
       "displayName": "露琪尼",
       "nationality": "romagna",
-      "familiar": "未查證",
+      "familiar": "黑豹",
+      "unit": "501",
+      "drawbackSummary": "光熱攻擊須貼近敵機 12m 內接觸・體力較低",
       "availability": "mvp",
       "requiresMissionId": "mission_01",
       "hpMax": 95,
@@ -312,7 +331,9 @@
       "id": "perrine_clostermann",
       "displayName": "佩琳",
       "nationality": "gallia",
-      "familiar": "未查證",
+      "familiar": "夏特爾貓",
+      "unit": "501",
+      "drawbackSummary": "雷擊耗魔高且護盾偏薄（靜電影響使魔力不穩）",
       "availability": "mvp",
       "requiresMissionId": "mission_01",
       "hpMax": 100,
@@ -352,7 +373,9 @@
       "id": "sanya_litvyak",
       "displayName": "桑妮亞",
       "nationality": "orussia",
-      "familiar": "未查證",
+      "familiar": "黑貓",
+      "unit": "501",
+      "drawbackSummary": "體質低血壓・基礎體力偏低且無攻擊增強魔法",
       "availability": "mvp",
       "requiresMissionId": "mission_03",
       "hpMax": 90,
@@ -390,7 +413,9 @@
       "id": "eila_juutilainen",
       "displayName": "艾拉",
       "nationality": "suomus",
-      "familiar": "未查證",
+      "familiar": "黑狐",
+      "unit": "501",
+      "drawbackSummary": "極度不擅長護盾操作（護盾強度僅 0.3）",
       "availability": "mvp",
       "requiresMissionId": "mission_03",
       "hpMax": 100,
@@ -422,6 +447,433 @@
       },
       "issuedDefaultLoadout": true,
       "visualId": "vis.character.eila_juutilainen"
+    },
+    {
+      "id": "karibuchi_hikari",
+      "displayName": "雁淵光",
+      "nationality": "fuso",
+      "familiar": "扶桑栗鼠",
+      "unit": "502",
+      "drawbackSummary": "須貼近敵機 80m 內發動・魔力儲量與護盾偏低",
+      "availability": "mvp",
+      "requiresMissionId": "mission_04",
+      "hpMax": 120,
+      "mpMax": 75,
+      "mpRegenPerSec": 3.8,
+      "shieldStrength": 0.65,
+      "shieldRadiusM": 2.2,
+      "shieldHalfAngleDeg": 65,
+      "gripLimitKg": 24,
+      "strengthOffset": 0,
+      "tags": [
+        "vision.core"
+      ],
+      "ability": {
+        "type": "core_mark",
+        "displayName": "接觸魔眼",
+        "mpCost": 20,
+        "durationSec": 12,
+        "cooldownSec": 16,
+        "params": {
+          "rangeM": 80,
+          "coreDamageMul": 1.6,
+          "revealHiddenCore": true
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "a6m3a_zero22ko",
+        "mainWeaponId": "type99_2_2_kai",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.karibuchi_hikari"
+    },
+    {
+      "id": "kanno_naoe",
+      "displayName": "管野直枝",
+      "nationality": "fuso",
+      "familiar": "鬥牛犬",
+      "unit": "502",
+      "drawbackSummary": "護盾壓縮至極窄正面（半角 35°）、側面防禦薄弱",
+      "availability": "mvp",
+      "requiresMissionId": "mission_04",
+      "hpMax": 115,
+      "mpMax": 115,
+      "mpRegenPerSec": 5.2,
+      "shieldStrength": 1.2,
+      "shieldRadiusM": 1.4,
+      "shieldHalfAngleDeg": 35,
+      "gripLimitKg": 28,
+      "strengthOffset": 0,
+      "tags": [
+        "shield.compressed"
+      ],
+      "ability": {
+        "type": "compressed_shield",
+        "displayName": "壓縮超硬度護盾",
+        "mpCost": 45,
+        "durationSec": 4,
+        "cooldownSec": 20,
+        "params": {
+          "radiusM": 18,
+          "damagePerSec": 650,
+          "ap": 200,
+          "clearsBolts": true,
+          "speedMul": 1.35,
+          "shieldStrengthMul": 2.0
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "n1k2j_shidenkai",
+        "mainWeaponId": "type99_2_2_kai",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.kanno_naoe"
+    },
+    {
+      "id": "nikka_katajainen",
+      "displayName": "妮卡・卡塔亞伊寧",
+      "nationality": "suomus",
+      "familiar": "雪鼬",
+      "unit": "502",
+      "drawbackSummary": "不幸體質與弱護盾・僅限自癒且施放中機動下降",
+      "availability": "mvp",
+      "requiresMissionId": "mission_04",
+      "hpMax": 110,
+      "mpMax": 95,
+      "mpRegenPerSec": 4.5,
+      "shieldStrength": 0.5,
+      "shieldRadiusM": 2.0,
+      "shieldHalfAngleDeg": 60,
+      "gripLimitKg": 24,
+      "strengthOffset": 0,
+      "tags": [
+        "heal.self"
+      ],
+      "ability": {
+        "type": "super_regen",
+        "displayName": "超回復",
+        "mpCost": 35,
+        "durationSec": 6,
+        "cooldownSec": 18,
+        "params": {
+          "healHpPerSec": 25,
+          "speedMul": 0.85,
+          "mpDrainPerSec": 2.5
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "bf109g6",
+        "mainWeaponId": "mg42",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.nikka_katajainen"
+    },
+    {
+      "id": "waltrud_krupinski",
+      "displayName": "華特露德・克魯平斯基",
+      "nationality": "karlsland",
+      "familiar": "威瑪獵犬",
+      "unit": "502",
+      "drawbackSummary": "推進期間持續大幅耗魔且護盾減半、易損耗機體",
+      "availability": "mvp",
+      "requiresMissionId": "mission_05",
+      "hpMax": 110,
+      "mpMax": 130,
+      "mpRegenPerSec": 5.8,
+      "shieldStrength": 0.65,
+      "shieldRadiusM": 2.2,
+      "shieldHalfAngleDeg": 65,
+      "gripLimitKg": 28,
+      "strengthOffset": 0,
+      "tags": [],
+      "ability": {
+        "type": "magic_boost",
+        "displayName": "魔力推進",
+        "mpCost": 45,
+        "durationSec": 4,
+        "cooldownSec": 18,
+        "params": {
+          "speedMul": 1.65,
+          "accelMul": 2.4,
+          "mpDrainPerSec": 7,
+          "shieldStrengthMul": 0.5
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "bf109k4",
+        "mainWeaponId": "mg42",
+        "dualWield": false,
+        "secondaryWeaponId": "mp40"
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.waltrud_krupinski"
+    },
+    {
+      "id": "aleksandra_pokryshkin",
+      "displayName": "亞歷珊卓・波克雷什金",
+      "nationality": "orussia",
+      "familiar": "北極熊",
+      "unit": "502",
+      "drawbackSummary": "全機體適性・但無直接攻擊或防禦強化魔法",
+      "availability": "mvp",
+      "requiresMissionId": "mission_07",
+      "hpMax": 105,
+      "mpMax": 120,
+      "mpRegenPerSec": 5.4,
+      "shieldStrength": 1.0,
+      "shieldRadiusM": 2.6,
+      "shieldHalfAngleDeg": 75,
+      "gripLimitKg": 26,
+      "strengthOffset": 0,
+      "tags": [
+        "affinity.universal"
+      ],
+      "ability": {
+        "type": "eidetic_sync",
+        "displayName": "影像記憶",
+        "mpCost": 25,
+        "durationSec": 12,
+        "cooldownSec": 18,
+        "params": {
+          "rangeM": 2200,
+          "spreadMul": 0.55,
+          "fireRateMul": 1.2
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "i225",
+        "mainWeaponId": "dp28",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.aleksandra_pokryshkin"
+    },
+    {
+      "id": "georgette_lemare",
+      "displayName": "喬潔特・勒馬爾",
+      "nationality": "gallia",
+      "familiar": "波斯貓",
+      "unit": "502",
+      "drawbackSummary": "施放時體溫上升導致機動遲緩、體力與握持力偏弱",
+      "availability": "mvp",
+      "requiresMissionId": "mission_06",
+      "hpMax": 90,
+      "mpMax": 125,
+      "mpRegenPerSec": 5.5,
+      "shieldStrength": 1.05,
+      "shieldRadiusM": 2.8,
+      "shieldHalfAngleDeg": 75,
+      "gripLimitKg": 20,
+      "strengthOffset": 0,
+      "tags": [
+        "heal.warmth"
+      ],
+      "ability": {
+        "type": "warmth_heal",
+        "displayName": "治癒魔法",
+        "mpCost": 40,
+        "durationSec": 5,
+        "cooldownSec": 20,
+        "params": {
+          "healHpPerSec": 16,
+          "radiusM": 50,
+          "shieldStrengthMul": 1.15,
+          "speedMul": 0.82
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "vg39bis",
+        "mainWeaponId": "dp28",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.georgette_lemare"
+    },
+    {
+      "id": "shimohara_sadako",
+      "displayName": "下原定子",
+      "nationality": "fuso",
+      "familiar": "日本貂",
+      "unit": "502",
+      "drawbackSummary": "專精遠距偵察與索敵・體力與近戰護盾較弱",
+      "availability": "mvp",
+      "requiresMissionId": "mission_06",
+      "hpMax": 85,
+      "mpMax": 110,
+      "mpRegenPerSec": 5.0,
+      "shieldStrength": 0.65,
+      "shieldRadiusM": 2.2,
+      "shieldHalfAngleDeg": 65,
+      "gripLimitKg": 20,
+      "strengthOffset": 0,
+      "tags": [
+        "vision.night",
+        "radar.night"
+      ],
+      "ability": {
+        "type": "far_night_sight",
+        "displayName": "遠距離視・夜間視",
+        "mpCost": 25,
+        "durationSec": 14,
+        "cooldownSec": 16,
+        "params": {
+          "rangeM": 5500,
+          "lockCount": 6,
+          "spreadMul": 0.45,
+          "apMul": 1.15,
+          "revealHiddenCore": true
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "n1k2j_shidenkai",
+        "mainWeaponId": "type99_2_2_kai",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.shimohara_sadako"
+    },
+    {
+      "id": "edytha_rossmann",
+      "displayName": "艾迪塔・羅斯曼",
+      "nationality": "karlsland",
+      "familiar": "赤狐",
+      "unit": "502",
+      "drawbackSummary": "無固有魔力爆發、幼時大病導致基礎體力極低",
+      "availability": "mvp",
+      "requiresMissionId": "mission_05",
+      "hpMax": 75,
+      "mpMax": 95,
+      "mpRegenPerSec": 4.5,
+      "shieldStrength": 0.85,
+      "shieldRadiusM": 2.4,
+      "shieldHalfAngleDeg": 70,
+      "gripLimitKg": 24,
+      "strengthOffset": 0,
+      "tags": [],
+      "ability": {
+        "type": "boom_zoom",
+        "displayName": "一擊離脫戰術",
+        "mpCost": 25,
+        "durationSec": 8,
+        "cooldownSec": 16,
+        "params": {
+          "speedMul": 1.2,
+          "accelMul": 1.35,
+          "spreadMul": 0.45,
+          "apMul": 1.25
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "bf109g6",
+        "mainWeaponId": "mg42",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.edytha_rossmann"
+    },
+    {
+      "id": "gundula_rall",
+      "displayName": "貢杜拉・拉爾",
+      "nationality": "karlsland",
+      "familiar": "灰狼",
+      "unit": "502",
+      "drawbackSummary": "腰部舊傷限制高機動加速與護盾防禦、體力偏低",
+      "availability": "mvp",
+      "requiresMissionId": "mission_05",
+      "hpMax": 85,
+      "mpMax": 125,
+      "mpRegenPerSec": 5.6,
+      "shieldStrength": 0.9,
+      "shieldRadiusM": 2.5,
+      "shieldHalfAngleDeg": 70,
+      "gripLimitKg": 26,
+      "strengthOffset": 0,
+      "tags": [
+        "precision.ballistics"
+      ],
+      "ability": {
+        "type": "deflection_shot",
+        "displayName": "偏差射擊",
+        "mpCost": 35,
+        "durationSec": 8,
+        "cooldownSec": 18,
+        "params": {
+          "rangeM": 2500,
+          "leadSec": 1.2,
+          "spreadMul": 0.25,
+          "apMul": 1.35,
+          "fireRateMul": 1.15,
+          "accelMul": 0.75,
+          "shieldStrengthMul": 0.7
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "bf109k4",
+        "mainWeaponId": "s18_at_rifle",
+        "dualWield": false,
+        "secondaryWeaponId": "mp40"
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.gundula_rall"
+    },
+    {
+      "id": "karibuchi_takami",
+      "displayName": "雁淵孝美",
+      "nationality": "fuso",
+      "familiar": "丹頂鶴",
+      "unit": "507",
+      "drawbackSummary": "耗魔極劇且持續反噬扣血、施放期間護盾大幅削弱",
+      "availability": "mvp",
+      "requiresMissionId": "mission_08",
+      "hpMax": 95,
+      "mpMax": 135,
+      "mpRegenPerSec": 5.2,
+      "shieldStrength": 0.45,
+      "shieldRadiusM": 2.0,
+      "shieldHalfAngleDeg": 60,
+      "gripLimitKg": 26,
+      "strengthOffset": 0,
+      "tags": [
+        "vision.core",
+        "precision.ballistics"
+      ],
+      "ability": {
+        "type": "absolute_eye",
+        "displayName": "絕對魔眼",
+        "mpCost": 55,
+        "durationSec": 5,
+        "cooldownSec": 28,
+        "params": {
+          "rangeM": 2000,
+          "coreDamageMul": 1.5,
+          "revealHiddenCore": true,
+          "worldTimeScale": 0.35,
+          "weaponTimeScale": 0.75,
+          "spreadMul": 0.25,
+          "apMul": 1.3,
+          "shieldStrengthMul": 0.25,
+          "selfHpDrainPerSec": 4,
+          "mpDrainPerSec": 6
+        }
+      },
+      "defaultLoadout": {
+        "strikerId": "n1k2j_shidenkai",
+        "mainWeaponId": "s18_at_rifle",
+        "dualWield": false,
+        "secondaryWeaponId": null
+      },
+      "issuedDefaultLoadout": true,
+      "visualId": "vis.character.karibuchi_takami"
     }
   ]
 }

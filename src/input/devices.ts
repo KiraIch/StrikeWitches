@@ -24,6 +24,9 @@ export class InputDevices {
   invertY = false;
   /** false: the shield key or button toggles instead of being held. Touch always toggles. */
   holdToShield = true;
+  /** false: a right click toggles aiming, so a one-button trackpad can still fire. Mouse only. */
+  holdToAim = false;
+  private aimLatched = false;
   /** The sortie has a limited strike, so touch shows its button. */
   ultimate = false;
   private shieldLatched = false;
@@ -69,10 +72,16 @@ export class InputDevices {
     window.addEventListener('keyup', (e) => this.keys.delete(e.code), { signal });
     window.addEventListener('mousedown', (e) => {
       // Browsers may synthesise mouse events from a tap; those must not fire weapons.
-      if (this.pointerType === 'mouse') this.press(`Mouse${e.button}`);
+      if (this.pointerType !== 'mouse') return;
+      this.releaseLostButtons(e);
+      if (e.button === 2 && !this.holdToAim) {
+        this.setDevice('kbm');
+        this.aimLatched = !this.aimLatched;
+      } else this.press(`Mouse${e.button}`);
     }, { signal });
     window.addEventListener('mouseup', (e) => this.keys.delete(`Mouse${e.button}`), { signal });
     window.addEventListener('mousemove', (e) => {
+      this.releaseLostButtons(e);
       if (!document.pointerLockElement) return;
       this.mouseDx += e.movementX;
       this.mouseDy += e.movementY;
@@ -80,6 +89,12 @@ export class InputDevices {
     }, { signal });
     window.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
     window.addEventListener('blur', () => this.clear(), { signal });
+  }
+
+  /** A mouseup can be lost to a system menu or another window; the next event says what is held. */
+  private releaseLostButtons(e: MouseEvent): void {
+    if ((e.buttons & 1) === 0) this.keys.delete('Mouse0');
+    if ((e.buttons & 2) === 0) this.keys.delete('Mouse2');
   }
 
   private press(code: string): void {
@@ -95,6 +110,7 @@ export class InputDevices {
   private setDevice(device: Device): void {
     if (device === this.device) return;
     this.device = device;
+    if (device !== 'kbm') this.aimLatched = false;
     this.bus.emit('input:deviceChanged', { device });
   }
 
@@ -133,6 +149,7 @@ export class InputDevices {
       this.shieldWasDown = snapshot.shield;
       snapshot.shield = this.shieldLatched;
     }
+    if (this.aimLatched) snapshot.aim = true;
     this.pressed = new Set();
     this.mouseDx = 0;
     this.mouseDy = 0;
@@ -148,6 +165,7 @@ export class InputDevices {
   clear(): void {
     this.shieldLatched = false;
     this.shieldWasDown = false;
+    this.aimLatched = false;
     this.keys.clear();
     this.pressed.clear();
     this.mouseDx = 0;

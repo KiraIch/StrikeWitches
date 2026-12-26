@@ -64,6 +64,7 @@ export interface ModifierPort {
   speedMul(): number;
   accelMul(): number;
   damageTakenMul(): number;
+  aimAssistMul(): number;
 }
 
 export const identityModifiers: ModifierPort = {
@@ -77,6 +78,7 @@ export const identityModifiers: ModifierPort = {
   speedMul: () => 1,
   accelMul: () => 1,
   damageTakenMul: () => 1,
+  aimAssistMul: () => 1,
 };
 
 export interface EnemySummary {

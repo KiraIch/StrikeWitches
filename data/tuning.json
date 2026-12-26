@@ -27,7 +27,7 @@
     "brakeDecelMul": 2.2,
     "cornerSpeedRatio": 0.6,
     "highSpeedTurnLoss": 0.35,
-    "boostAccelMul": 1.8,
+    "boostAccelMul": 1.3,
     "boostTurnMul": 0.6,
     "boostMinMp": 10,
     "evadeSpeedMul": 1.6,
@@ -40,7 +40,7 @@
     "stallDragPerSec": 0.5,
     "stallTurnMul": 0.5,
     "displayKmhPerMps": 9,
-    "aimConvergeDeg": 5
+    "aimConvergeDeg": 18
   },
   "affinity": {
     "turnMul": 1.03,
@@ -103,8 +103,8 @@
     "heightM": 1.8,
     "fovDeg": 70,
     "boostFovDeg": 80,
-    "lockRangeM": 1500,
-    "lockConeDeg": 25,
+    "lockRangeM": 2800,
+    "lockConeDeg": 35,
     "mouseDegPerPx": 0.12,
     "stickDegPerSec": 180,
     "stickDeadzone": 0.15,

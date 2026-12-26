@@ -6,7 +6,7 @@ import type { EventBus } from '../core/eventBus';
 import type { DamagePort, EnemyPort, MagicPort, ModifierPort } from '../core/ports';
 import type { CharacterData, InputSnapshot, Tuning, WeaponData, WitchState } from '../core/types';
 import { areaDamage } from '../stats/areaDamage';
-import { rotate } from '../core/math';
+import { rotate, scale } from '../core/math';
 
 const EPS = 1e-9;
 /** Area magic lands in pulses so hit events stay countable. */
@@ -84,6 +84,7 @@ const HANDLERS: Record<string, Handler> = {
       weaponTimeScale: num(p, 'weaponTimeScale'),
       spreadMul: num(p, 'spreadMul'),
       apMul: num(p, 'apMul'),
+      aimAssistMul: (p['aimAssistMul'] as number | undefined) ?? 1,
     }),
   },
   strength_burst: {
@@ -126,6 +127,112 @@ const HANDLERS: Record<string, Handler> = {
       clearBolts(w, ctx, p, num(p, 'radiusM'));
       strike(w, ctx, num(p, 'radiusM'), num(p, 'damage'), num(p, 'ap'));
     },
+  },
+  absolute_eye: {
+    ready: (w, ctx, p) => ctx.enemies.countMarkable(w.position, num(p, 'rangeM')) > 0,
+    start(w, ctx, p, durationSec) {
+      ctx.enemies.markCores(
+        w.position,
+        num(p, 'rangeM'),
+        ctx.bus.simTime + durationSec,
+        num(p, 'coreDamageMul'),
+        p['revealHiddenCore'] === true,
+      );
+    },
+    tick(w, ctx, p, dt) {
+      ctx.magic.spendContinuous(w.actorId, num(p, 'mpDrainPerSec'), dt, 'ability');
+      const drain = Math.min(num(p, 'selfHpDrainPerSec') * dt, Math.max(0, w.hp - 1));
+      if (drain > 0) {
+        ctx.damage.applyToActor(w.actorId, drain, {
+          sourceId: 'magic_backlash',
+          toSource: scale(rotate(w.orientation, FORWARD), -1),
+          ambient: true,
+        });
+      }
+    },
+    end: (_w, ctx) => ctx.enemies.clearMarks(),
+    modifiers: (p) => ({
+      worldTimeScale: num(p, 'worldTimeScale'),
+      weaponTimeScale: num(p, 'weaponTimeScale'),
+      spreadMul: num(p, 'spreadMul'),
+      apMul: num(p, 'apMul'),
+      shieldStrengthMul: num(p, 'shieldStrengthMul'),
+    }),
+  },
+  compressed_shield: {
+    tick: aura,
+    modifiers: (p) => ({
+      speedMul: num(p, 'speedMul'),
+      accelMul: num(p, 'speedMul'),
+      shieldStrengthMul: num(p, 'shieldStrengthMul'),
+    }),
+  },
+  super_regen: {
+    tick(w, ctx, p, dt) {
+      ctx.damage.heal(w.actorId, num(p, 'healHpPerSec') * dt);
+      ctx.magic.spendContinuous(w.actorId, num(p, 'mpDrainPerSec'), dt, 'ability');
+    },
+    modifiers: (p) => ({ speedMul: num(p, 'speedMul') }),
+  },
+  magic_boost: {
+    tick(w, ctx, p, dt) {
+      ctx.magic.spendContinuous(w.actorId, num(p, 'mpDrainPerSec'), dt, 'ability');
+    },
+    modifiers: (p) => ({
+      speedMul: num(p, 'speedMul'),
+      accelMul: num(p, 'accelMul'),
+      shieldStrengthMul: num(p, 'shieldStrengthMul'),
+    }),
+  },
+  eidetic_sync: {
+    start: (w, ctx, p) => {
+      w.sense = { rangeM: num(p, 'rangeM'), count: ctx.tuning.magic.senseMaxContacts, leadSec: 0 };
+    },
+    modifiers: (p) => ({
+      spreadMul: num(p, 'spreadMul'),
+      fireRateMul: num(p, 'fireRateMul'),
+    }),
+  },
+  warmth_heal: {
+    tick: (w, ctx, p, dt) => ctx.damage.heal(w.actorId, num(p, 'healHpPerSec') * dt),
+    modifiers: (p) => ({
+      shieldStrengthMul: num(p, 'shieldStrengthMul'),
+      speedMul: num(p, 'speedMul'),
+      accelMul: num(p, 'speedMul'),
+    }),
+  },
+  far_night_sight: {
+    start(w, ctx, p, durationSec) {
+      w.sense = { rangeM: num(p, 'rangeM'), count: num(p, 'lockCount'), leadSec: 0 };
+      if (p['revealHiddenCore'] === true) {
+        ctx.enemies.markCores(w.position, num(p, 'rangeM'), ctx.bus.simTime + durationSec, 1.15, true, true);
+      }
+    },
+    end: (_w, ctx) => ctx.enemies.clearMarks(),
+    modifiers: (p) => ({
+      spreadMul: num(p, 'spreadMul'),
+      apMul: num(p, 'apMul'),
+    }),
+  },
+  boom_zoom: {
+    modifiers: (p) => ({
+      speedMul: num(p, 'speedMul'),
+      accelMul: num(p, 'accelMul'),
+      spreadMul: num(p, 'spreadMul'),
+      apMul: num(p, 'apMul'),
+    }),
+  },
+  deflection_shot: {
+    start: (w, ctx, p) => {
+      w.sense = { rangeM: num(p, 'rangeM'), count: ctx.tuning.magic.senseMaxContacts, leadSec: num(p, 'leadSec') };
+    },
+    modifiers: (p) => ({
+      spreadMul: num(p, 'spreadMul'),
+      apMul: num(p, 'apMul'),
+      fireRateMul: num(p, 'fireRateMul'),
+      accelMul: num(p, 'accelMul'),
+      shieldStrengthMul: num(p, 'shieldStrengthMul'),
+    }),
   },
 };
 
@@ -180,6 +287,7 @@ export function createAbilities(ctx: AbilityContext): Abilities {
       speedMul: read('speedMul'),
       accelMul: read('accelMul'),
       damageTakenMul: read('damageTakenMul'),
+      aimAssistMul: read('aimAssistMul'),
     },
 
     update(w, input, dt) {

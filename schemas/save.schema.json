@@ -309,6 +309,7 @@
         "invertY",
         "reduceFlashes",
         "holdToShield",
+        "holdToAim",
         "quality",
         "difficulty",
         "showTips"
@@ -350,6 +351,10 @@
           "type": "boolean",
           "default": true
         },
+        "holdToAim": {
+          "type": "boolean",
+          "default": false
+        },
         "quality": {
           "type": "string",
           "enum": [
@@ -372,6 +377,31 @@
         "showTips": {
           "type": "boolean",
           "default": true
+        }
+      }
+    },
+    "endlessRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "highScore",
+        "bestWave",
+        "bestTimeSec"
+      ],
+      "properties": {
+        "highScore": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999999
+        },
+        "bestWave": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "bestTimeSec": {
+          "type": "number",
+          "minimum": 0
         }
       }
     }

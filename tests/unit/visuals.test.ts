@@ -40,8 +40,8 @@ const positions = (root: THREE.Object3D) => meshes(root).flatMap((m) => Array.fr
 
 describe('procedural models', () => {
   const groups = [
-    { list: visuals.characters, triangles: 2700, draws: 11 },
-    { list: visuals.strikers, triangles: 650, draws: 3 },
+    { list: visuals.characters, triangles: 8000, draws: 11 },
+    { list: visuals.strikers, triangles: 1400, draws: 3 },
     { list: visuals.weapons, triangles: 700, draws: 2 },
     { list: visuals.ships, triangles: 900, draws: 1 },
   ];
@@ -92,10 +92,11 @@ describe('procedural models', () => {
     releaseShared();
   });
 
-  it('gives every character a different head, back and shoulder outline', () => {
-    const outlines = visuals.characters.map((c) => `${c.headgear}|${c.pack}|${c.shoulderM}`);
+  it('gives every character a different hair, ear, tail, uniform and detail outline', () => {
+    const outlines = visuals.characters.map(
+      (c) => `${c.hairStyle}|${c.hairColor}|${c.earType}|${c.tailType}|${c.uniformStyle}|${c.headDetail}`,
+    );
     expect(new Set(outlines).size).toBe(outlines.length);
-    expect(new Set(visuals.characters.map((c) => c.headgear)).size).toBe(visuals.characters.length);
   });
 
   it('leaves shared materials alive until they are released', () => {

@@ -247,6 +247,7 @@ function runSortie(
     devices.sensitivity = settings.mouseSensitivity;
     devices.invertY = settings.invertY;
     devices.holdToShield = settings.holdToShield;
+    devices.holdToAim = settings.holdToAim;
   }
   // ?enemy=<id> picks the test scene enemy, ?enemy=none keeps the practice targets.
   // An unknown id falls back to the default enemy.
