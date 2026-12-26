@@ -11,19 +11,18 @@ import { loadoutErrors, selectionOf } from '../../src/hangar/rules';
 import { buildSnapshot } from '../../src/input/mapping';
 import { touchLayout, TouchControls, NO_INSETS } from '../../src/input/touch';
 import { createMagic } from '../../src/magic/magic';
-import { newSave, repairSave } from '../../src/save/save';
+import { defaultSavedLoadout, newSave, repairSave } from '../../src/save/save';
 import { input, registry } from './helpers';
 
-const START = ['miyafuji_yoshika', 'sakamoto_mio', 'lynette_bishop'];
+const START = ['karibuchi_hikari', 'kanno_naoe', 'nikka_katajainen'];
 const BY_MISSION: Record<string, string[]> = {
-  mission_01: ['charlotte_yeager', 'francesca_lucchini', 'perrine_clostermann'],
-  mission_02: ['erica_hartmann', 'gertrud_barkhorn', 'minna_wilcke'],
-  mission_03: ['eila_juutilainen', 'sanya_litvyak'],
-  mission_04: ['kanno_naoe', 'karibuchi_hikari', 'nikka_katajainen'],
-  mission_05: ['edytha_rossmann', 'gundula_rall', 'waltrud_krupinski'],
-  mission_06: ['georgette_lemare', 'shimohara_sadako'],
-  mission_07: ['aleksandra_pokryshkin'],
-  mission_08: ['karibuchi_takami'],
+  mission_01: ['edytha_rossmann', 'georgette_lemare', 'shimohara_sadako'],
+  mission_02: ['aleksandra_pokryshkin', 'gundula_rall', 'waltrud_krupinski'],
+  mission_03: ['karibuchi_takami'],
+  mission_04: ['lynette_bishop', 'miyafuji_yoshika', 'sakamoto_mio'],
+  mission_05: ['erica_hartmann', 'gertrud_barkhorn', 'minna_wilcke'],
+  mission_06: ['charlotte_yeager', 'francesca_lucchini', 'perrine_clostermann'],
+  mission_07: ['eila_juutilainen', 'sanya_litvyak'],
 };
 const fresh = () => newSave(registry, saveSchema, new Date(0));
 const won = (missionId: string): MissionResult => ({
@@ -39,7 +38,7 @@ const won = (missionId: string): MissionResult => ({
 });
 
 describe('characters join through missions', () => {
-  it('starts with three and adds each group with its issued gear', () => {
+  it('starts with three of the 502nd and adds each group with its issued gear', () => {
     const hangar = new Hangar(registry, fresh(), new EventBus(), () => {});
     expect([...hangar.save.unlocked.characterIds].sort()).toEqual([...START].sort());
     hangar.selectCharacter('minna_wilcke');
@@ -59,7 +58,7 @@ describe('characters join through missions', () => {
     old.loadouts['perrine_clostermann'] = legal;
     old.loadouts['charlotte_yeager'] = illegal;
     const hangar = new Hangar(registry, old, new EventBus(), () => {});
-    hangar.settle(won('mission_01'));
+    hangar.settle(won('mission_06'));
     expect(hangar.save.loadouts['perrine_clostermann']).toEqual(legal);
     expect(hangar.save.loadouts['charlotte_yeager']).not.toEqual(illegal);
     expect(loadoutErrors(registry, hangar.save, 'charlotte_yeager', hangar.save.loadouts['charlotte_yeager']!)).toEqual([]);
@@ -69,12 +68,13 @@ describe('characters join through missions', () => {
     const old = fresh();
     old.unlocked.characterIds = registry.characters.map((c) => c.id);
     old.activeCharacterId = 'sanya_litvyak';
-    old.missions['mission_01'] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
+    old.missions['mission_06'] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
     const kept = { ...old.loadouts[START[0]!]!, ...registry.character('sanya_litvyak').defaultLoadout };
     old.loadouts['sanya_litvyak'] = kept;
     const { save } = repairSave(registry, old);
-    expect([...save.unlocked.characterIds].sort()).toEqual([...START, ...BY_MISSION['mission_01']!].sort());
-    expect(save.activeCharacterId).toBe(START[0]);
+    expect([...save.unlocked.characterIds].sort()).toEqual([...START, ...BY_MISSION['mission_06']!].sort());
+    // The first joined witch in data order.
+    expect(save.activeCharacterId).toBe('charlotte_yeager');
     expect(save.loadouts['sanya_litvyak']).toEqual(kept);
     // Issued gear does nothing for someone who has not joined.
     expect(loadoutErrors(registry, save, 'sanya_litvyak', kept)).toContain('E_NOT_UNLOCKED');
@@ -96,6 +96,7 @@ function sortie(characterId: string, patch: Partial<Selection> = {}, secondary?:
 }
 
 describe('the great shield', () => {
+  const GUARDIAN = 'miyafuji_yoshika';
   /** Shield up through the real step, then one hit on the witch or on a ship nearby. */
   const shielded = (id: string) => {
     const s = sortie(id);
@@ -105,7 +106,7 @@ describe('the great shield', () => {
   };
 
   it('costs 0.4 times as much to hold and to block', () => {
-    const [strong, plain] = [shielded(START[0]!), shielded('lynette_bishop')];
+    const [strong, plain] = [shielded(GUARDIAN), shielded('lynette_bishop')];
     const spent = (s: typeof strong) => {
       const before = s.p.mp;
       s.damage.applyToActor(s.p.actorId, 30, { sourceId: 'e', toSource: rotate(s.p.orientation, FORWARD) });
@@ -116,8 +117,8 @@ describe('the great shield', () => {
   });
 
   it('blocks for a ship within reach, and only from the side it faces', () => {
-    const s = shielded(START[0]!);
-    const character = registry.character(START[0]!);
+    const s = shielded(GUARDIAN);
+    const character = registry.character(GUARDIAN);
     const ship = (x: number) => ({
       actorId: 'ship', kind: 'convoy' as const, faction: 'ally' as const, defId: 'ship', position: v3(s.p.position.x + x, s.p.position.y, s.p.position.z),
       orientation: s.p.orientation, velocity: v3(), hp: 100, hpMax: 100, alive: true,
@@ -142,13 +143,18 @@ describe('the limited strike', () => {
     s.step(100);
   };
 
-  it('opens with mission_03 and only with its sword', () => {
+  it('opens with mission_06 and only with its sword', () => {
     const save = fresh();
-    const loadout = { ...save.loadouts[SWORD]!, secondaryWeaponId: 'reppumaru' };
+    const own = defaultSavedLoadout(registry, SWORD);
+    const loadout = { ...own, secondaryWeaponId: 'reppumaru' };
+    // Joined already, so only the sword's mission is left to open the strike.
+    save.missions[registry.character(SWORD).requiresMissionId!] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
+    save.unlocked.characterIds.push(SWORD);
+    save.loadouts[SWORD] = own;
     expect(selectionOf(registry, save, SWORD, loadout).ultimate).toBe(false);
-    save.missions['mission_03'] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
+    save.missions['mission_06'] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
     expect(selectionOf(registry, save, SWORD, loadout).ultimate).toBe(true);
-    expect(selectionOf(registry, save, SWORD, save.loadouts[SWORD]!).ultimate).toBe(false);
+    expect(selectionOf(registry, save, SWORD, own).ultimate).toBe(false);
     expect(sortie(SWORD, { ultimate: true }).p.ultimate).toBeNull();
     expect(sortie(SWORD, {}, 'reppumaru').p.ultimate).toBeNull();
   });

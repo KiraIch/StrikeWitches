@@ -517,7 +517,7 @@
 }
 ```
 
-`issuedDefaultLoadout` 角色的預設配裝不計入 `unlocked`（見 `03` §3.2）。舊存檔載入時會自動取得新角色與其配裝，不需遷移，`saveVersion` 不變。下方範例為三人版本的內容；現行新存檔的 `characterIds`、`loadouts` 含全部 11 人。
+`issuedDefaultLoadout` 角色的預設配裝不計入 `unlocked`（見 `03` §3.2）。舊存檔載入時會自動取得新角色與其配裝，不需遷移，`saveVersion` 不變。新存檔的 `characterIds`、`loadouts` 只含開局可用的三名 502 成員，解鎖表見本文件末的增補 `[設計假設]`。
 
 ### 新存檔初始值
 
@@ -531,7 +531,7 @@
   "updatedAt": "2026-01-01T00:00:00.000Z",
   "resources": {"supplyPoints": 1000, "coreSalvage": 0},
   "unlocked": {
-    "characterIds": ["miyafuji_yoshika", "sakamoto_mio", "lynette_bishop"],
+    "characterIds": ["karibuchi_hikari", "kanno_naoe", "nikka_katajainen"],
     "strikerIds": ["a6m3a_zero22ko", "spitfire_mk9"],
     "weaponIds": ["type99_2_2_kai", "boys_at_rifle", "fuso_gunto"]
   },
@@ -545,9 +545,9 @@
       "boys_at_rifle": {"ammo_conversion": 0, "feed_system": 0, "barrel_cooling": 0}
     }
   },
-  "activeCharacterId": "miyafuji_yoshika",
+  "activeCharacterId": "karibuchi_hikari",
   "loadouts": {
-    "miyafuji_yoshika": {
+    "karibuchi_hikari": {
       "strikerId": "a6m3a_zero22ko",
       "mainWeaponId": "type99_2_2_kai",
       "dualWield": false,
@@ -555,17 +555,17 @@
       "secondaryWeaponId": null,
       "secondaryAmmoType": null
     },
-    "sakamoto_mio": {
-      "strikerId": "a6m3a_zero22ko",
+    "kanno_naoe": {
+      "strikerId": "n1k2j_shidenkai",
       "mainWeaponId": "type99_2_2_kai",
       "dualWield": false,
       "mainAmmoType": "ball",
-      "secondaryWeaponId": "fuso_gunto",
+      "secondaryWeaponId": null,
       "secondaryAmmoType": null
     },
-    "lynette_bishop": {
-      "strikerId": "spitfire_mk9",
-      "mainWeaponId": "boys_at_rifle",
+    "nikka_katajainen": {
+      "strikerId": "bf109g6",
+      "mainWeaponId": "mg42",
       "dualWield": false,
       "mainAmmoType": "ball",
       "secondaryWeaponId": null,
@@ -609,7 +609,18 @@
 
 - `unlocked.characterIds` 由通關紀錄推導：`availability: mvp` 且 `requiresMissionId` 為空，或該任務 `clearCount > 0`（`src/hangar/roster.ts`）。存檔版本維持 1。
 - 修復（1.8 規則 6）：移除未達條件的角色（回報一次），補上已達條件者（不回報）。未加入角色既有的配裝與改裝紀錄原樣保留。目前角色未解鎖時改用第一位可選角色。
-- 502／507 成員的加入關卡 `[設計假設]`：`mission_04` 雁淵光、管野直枝、尼卡；`mission_05` 克魯平斯基、羅斯曼、拉爾；`mission_06` 下原定子、喬潔特；`mission_07` 波克雷什金；`mission_08` 雁淵孝美。先前存檔依通關紀錄重算。
+- 加入關卡 `[設計假設]`（前期 502／孝美，後期 501）。先前存檔依通關紀錄重算。
+
+| 加入條件 | 成員 |
+|---|---|
+| 開局 | 雁淵光、管野直枝、尼卡 |
+| `mission_01` | 下原定子、喬潔特、羅斯曼 |
+| `mission_02` | 克魯平斯基、拉爾、波克雷什金 |
+| `mission_03` | 雁淵孝美（507） |
+| `mission_04` | 宮藤芳佳、坂本美緒、莉涅特 |
+| `mission_05` | 米娜、巴克霍恩、哈特曼 |
+| `mission_06` | 夏洛特、露琪尼、佩琳 |
+| `mission_07` | 桑妮亞、艾拉 |
 - 結算時 `Hangar.settle` 回傳本次新加入的角色 id，結算畫面列出名稱。
 - 事件新增 `ultimate:charging { actorId }`、`ultimate:released { actorId, weaponId, origin, direction, rangeM, arcDeg }`。
 - `src/combat/ultimate.ts` 只經 `EnemyPort.sweep` 傷害敵人；`Selection.ultimate` 表示本次出擊是否開放。

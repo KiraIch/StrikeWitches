@@ -13,9 +13,15 @@ import { GHOST_CLICK_MS, isGhostClick } from '../../src/ui/screens/dom';
 import { CASES, input, registry, testRegistry, type Case } from './helpers';
 
 const NOW = new Date('2026-01-01T00:00:00.000Z');
-const fresh = () => newSave(registry, saveSchema, NOW);
 const HEALER = 'miyafuji_yoshika';
 const SWORD = 'sakamoto_mio';
+
+/** A new save that has cleared the mission after which the healer and the swordswoman join. */
+function fresh(reg = registry): SaveData {
+  const save = newSave(reg, saveSchema, NOW);
+  save.missions[reg.character(HEALER).requiresMissionId!] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
+  return repairSave(reg, save).save;
+}
 
 const memory = () => {
   const map = new Map<string, string>();
@@ -30,7 +36,7 @@ const storeOn = (storage: StorageLike | null) => new SaveStore(storage, registry
 
 /** Everything researched and every upgrade at its limit. */
 function everything(reg = registry): SaveData {
-  const save = newSave(reg, saveSchema, NOW);
+  const save = fresh(reg);
   save.unlocked = {
     characterIds: reg.characters.map((c) => c.id),
     strikerIds: reg.strikers.map((s) => s.id),
@@ -49,7 +55,7 @@ const loadoutOf = (patch: Partial<SavedLoadout> = {}): SavedLoadout => ({ ...fre
 
 describe('new save', () => {
   it('equals the initial content of 01 §1.8', () => {
-    const save = fresh();
+    const save = newSave(registry, saveSchema, NOW);
     expect(save.resources).toEqual({ supplyPoints: 1000, coreSalvage: 0 });
     expect(save.unlocked).toEqual({
       characterIds: registry.characters.filter((c) => c.availability === 'mvp' && !c.requiresMissionId).map((c) => c.id),
@@ -57,7 +63,10 @@ describe('new save', () => {
       weaponIds: ['type99_2_2_kai', 'boys_at_rifle', 'fuso_gunto'],
     });
     expect(Object.keys(save.upgradeLevels.weapons)).toEqual(['type99_2_2_kai', 'boys_at_rifle']);
-    expect(save.loadouts[SWORD]).toEqual({
+    expect(save.activeCharacterId).toBe('karibuchi_hikari');
+    expect(Object.keys(save.loadouts)).toEqual(['karibuchi_hikari', 'kanno_naoe', 'nikka_katajainen']);
+    for (const id of save.unlocked.characterIds) expect(loadoutErrors(registry, save, id, save.loadouts[id]!), id).toEqual([]);
+    expect(fresh().loadouts[SWORD]).toEqual({
       strikerId: 'a6m3a_zero22ko',
       mainWeaponId: 'type99_2_2_kai',
       dualWield: false,
@@ -362,6 +371,7 @@ describe('sortie checks (03 §3.7)', () => {
 
   it('lists all errors together and blocks the sortie', () => {
     const save = fresh();
+    save.activeCharacterId = HEALER;
     save.loadouts[HEALER] = loadoutOf({ mainWeaponId: 'boys_at_rifle', dualWield: true, secondaryWeaponId: 'reppumaru' });
     const sortie = new Hangar(registry, save, new EventBus(), () => {}).sortie();
     expect(sortie.errors).toEqual(['E_NOT_UNLOCKED', 'E_DUAL_NOT_ALLOWED', 'E_TAG_REQUIRED']);

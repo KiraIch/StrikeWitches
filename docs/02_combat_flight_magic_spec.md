@@ -593,7 +593,7 @@ API 適合破甲但過熱較快；魔力凝聚彈對核心最有效，但持續�
 
 | 欄位 | 值 |
 |---|---|
-| requiresMissionId | mission_03 |
+| requiresMissionId | mission_06 |
 | usesPerSortie | 2 |
 | chargeSec | 0.8 |
 | damage / ap / coreMul | 2500 / 400 / 3 |

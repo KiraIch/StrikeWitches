@@ -11,7 +11,7 @@ export type { Selection };
 export const QUERY_KEYS = ['character', 'striker', 'main', 'dual', 'secondary'] as const;
 
 export function defaultSelection(registry: Registry): Selection {
-  const character = registry.characters.find((c) => c.availability === 'mvp');
+  const character = registry.characters.find((c) => c.availability === 'mvp' && !c.requiresMissionId);
   if (!character) throw new Error('no selectable character');
   return { characterId: character.id, loadout: { ...character.defaultLoadout } };
 }

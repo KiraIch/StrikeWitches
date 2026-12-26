@@ -292,7 +292,7 @@
       },
       "visualId": "vis.weapon.reppumaru",
       "sfxId": "sfx.weapon.reppumaru",
-      "ultimate": { "displayName": "真烈風斬", "requiresMissionId": "mission_03", "usesPerSortie": 2, "chargeSec": 0.8, "damage": 2500, "ap": 400, "coreMul": 3, "rangeM": 200, "arcDeg": 60 }
+      "ultimate": { "displayName": "真烈風斬", "requiresMissionId": "mission_06", "usesPerSortie": 2, "chargeSec": 0.8, "damage": 2500, "ap": 400, "coreMul": 3, "rangeM": 200, "arcDeg": 60 }
     },
     {
       "id": "mg131",
