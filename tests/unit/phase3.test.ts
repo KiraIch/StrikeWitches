@@ -1,6 +1,6 @@
 /** Phase 3 checkpoints (05 §5.6), driven through the simulation step wherever possible. */
 import { describe, expect, it, vi } from 'vitest';
-import { characterQuery, nextSecondaryQuery, selectionFromQuery, sortieErrors } from '../../src/app/loadout';
+import { selectionFromQuery, sortieErrors } from '../../src/app/loadout';
 import { createSimulation, type Simulation, type Spawn } from '../../src/app/simulation';
 import { leadPoint } from '../../src/combat/lock';
 import { EventBus, type EventType, type GameEvent } from '../../src/core/eventBus';
@@ -478,38 +478,25 @@ describe('small screen layout', () => {
     expect(touchHud(w, NO_INSETS, 5).left.w).toBeGreaterThan(0);
   });
 
-  it.each([...sizes, [640, 400]] as const)('%i x %i: pause text and chips fit without overlap', (w, h) => {
+  it.each([...sizes, [640, 400]] as const)('%i x %i: pause text and the back button fit without overlap', (w, h) => {
     for (const lines of [3, 6]) {
-      const layout = pauseLayout(w, h, lines, 3);
-      const rects = [...layout.characters, layout.secondary];
+      const layout = pauseLayout(w, h, lines);
+      const rects = [layout.back];
       for (const r of rects) {
         expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h).toBe(true);
         expect(r.y).toBeGreaterThan(layout.lineY.at(-1)!);
       }
-      rects.forEach((a, i) => rects.slice(i + 1).forEach((b) => expect(overlap(a, b)).toBe(false)));
     }
   });
 });
 
-describe('switching by URL parameters', () => {
-  it('takes the new character with its default loadout and keeps the rest', () => {
-    const query = characterQuery('?enemy=none&main=mg42&secondary=reppumaru&dual=1', SNIPER);
-    expect(query).toBe(`?enemy=none&character=${SNIPER}`);
-    expect(selectionFromQuery(registry, query).loadout).toEqual(registry.character(SNIPER).defaultLoadout);
-  });
-
-  it('cycles only secondary weapons that may sortie', () => {
-    let query = `?character=${SWORD}`;
-    const offered: (string | null)[] = [];
-    for (let i = 0; i < 8; i++) {
-      query = nextSecondaryQuery(registry, selectionFromQuery(registry, query), query);
-      const selection = selectionFromQuery(registry, query);
-      expect(sortieErrors(registry, selection)).toEqual([]);
-      offered.push(selection.loadout.secondaryWeaponId);
-    }
-    expect(offered).toContain('reppumaru');
-    const sniper = selectionFromQuery(registry, `?character=${SNIPER}`);
-    expect(nextSecondaryQuery(registry, sniper, '')).not.toContain('reppumaru');
+describe('development URL parameters', () => {
+  it('builds a loadout from the query and reports what may not sortie', () => {
+    expect(selectionFromQuery(registry, `?character=${SNIPER}`).loadout).toEqual(registry.character(SNIPER).defaultLoadout);
+    const sword = selectionFromQuery(registry, `?character=${SWORD}&secondary=reppumaru`);
+    expect(sortieErrors(registry, sword)).toEqual([]);
+    const sniper = selectionFromQuery(registry, `?character=${SNIPER}&secondary=reppumaru`);
+    expect(sortieErrors(registry, sniper)).toEqual(['E_TAG_REQUIRED']);
   });
 });
 

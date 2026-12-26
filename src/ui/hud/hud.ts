@@ -6,7 +6,7 @@ import { coreVisible, isMarked } from '../../enemy/hitbox';
 import type { Registry } from '../../data/registry';
 import type { Insets, TouchButton, TouchControls, TouchLayout } from '../../input/touch';
 import type { Marker, ScreenThreat } from '../../render/scene';
-import { enemyLineY, FIRST_BASELINE_PX, pauseLayout, ROW_PX, touchHud, type PauseLayout, type Rect } from './layout';
+import { enemyLineY, FIRST_BASELINE_PX, pauseLayout, ROW_PX, touchHud, type PauseLayout } from './layout';
 
 const HELP = [
   'WASD 移動  Space / C 升降  滑鼠 視角  左 Shift Boost  X 急停  F 閃避',
@@ -14,13 +14,13 @@ const HELP = [
   'V 固有魔法  T 鎖定/切換目標  1 / 2 / 3 彈種',
   '手把：左右搖桿  A / L3 升降  LB Boost  十字下 急停  B 閃避  RT / LT 射擊/瞄準',
   'Y 副武器  X 換彈  RB 護盾  十字上 固有魔法  R3 鎖定  十字左右 彈種  Start 繼續',
-  '暫停中切換角色：鍵盤 1 / 2 / 3，手把十字左右；副武器：鍵盤 4，手把十字上',
+  '返回整備庫：點下方按鈕、鍵盤 H，或暫停中手把十字上',
 ];
 
 const TOUCH_HELP = [
   '左側拖曳：移動    右側拖曳：視角（射擊鈕上拖曳亦可）',
   '瞄準與護盾鈕為切換，其餘按鈕按住生效',
-  '點下方按鈕可切換角色與副武器',
+  '點下方按鈕可返回整備庫',
 ];
 
 const BUTTON_LABELS: Record<TouchButton, string> = {
@@ -42,11 +42,6 @@ const BUTTON_LABELS: Record<TouchButton, string> = {
 
 const REJECT_TEXT = { mp: 'MP 不足', cooldown: '冷卻中', state: '目前無法施放', weapon: '武器不符' };
 const NOTICE_SEC = 1.5;
-
-export interface PauseMenu {
-  characters: { label: string; current: boolean }[];
-  secondaryLabel: string;
-}
 
 export interface Markers {
   lock: Marker | null;
@@ -110,7 +105,6 @@ export class Hud {
     touch: TouchOverlay | null,
     threats: readonly ScreenThreat[],
     markers: Markers,
-    menu: PauseMenu,
   ): void {
     const c = this.ctx;
     const ratio = Math.min(window.devicePixelRatio, maxPixelRatio);
@@ -125,7 +119,7 @@ export class Hud {
 
     this.pause = null;
     // The pause panel replaces the HUD, so text never overlaps on small windows.
-    if (mode === 'PAUSED') return this.drawPause(world, w, h, !!touch, menu);
+    if (mode === 'PAUSED') return this.drawPause(world, w, h, !!touch);
     c.strokeStyle = '#ffffff';
     c.lineWidth = 1.5;
     c.beginPath();
@@ -154,31 +148,28 @@ export class Hud {
     }
   }
 
-  private drawPause(world: WorldState, w: number, h: number, touch: boolean, menu: PauseMenu): void {
+  private drawPause(world: WorldState, w: number, h: number, touch: boolean): void {
     const c = this.ctx;
     const help = touch ? TOUCH_HELP : HELP;
-    const layout = pauseLayout(w, h, help.length, menu.characters.length);
+    const layout = pauseLayout(w, h, help.length);
     this.pause = layout;
     c.fillStyle = 'rgba(8,16,28,0.6)';
     c.fillRect(0, 0, w, h);
     const defeated = world.player.hp <= 0;
     const title = defeated
-      ? '撤退 — 點擊重新開始'
+      ? '撤退 — 點擊返回整備庫'
       : touch
         ? '暫停 — 點擊畫面開始'
         : '暫停 — 點擊畫面或按手把 Start 開始';
     this.text(title, w / 2, layout.titleY, touch ? 20 : 22, '#ffffff', 'center', w - 24);
     help.forEach((line, i) => this.text(line, w / 2, layout.lineY[i]!, 13, '#ffffff', 'center', w - 24));
-    const chip = (r: Rect, label: string, current: boolean) => {
-      c.fillStyle = current ? 'rgba(122,208,255,0.55)' : 'rgba(0,0,0,0.45)';
-      c.fillRect(r.x, r.y, r.w, r.h);
-      c.strokeStyle = '#ffffff';
-      c.lineWidth = current ? 2 : 1;
-      c.strokeRect(r.x, r.y, r.w, r.h);
-      this.text(label, r.x + r.w / 2, r.y + r.h / 2 + 5, 14, '#ffffff', 'center', r.w - 12);
-    };
-    menu.characters.forEach((entry, i) => chip(layout.characters[i]!, `${entry.current ? '▶ ' : ''}${entry.label}`, entry.current));
-    chip(layout.secondary, menu.secondaryLabel, false);
+    const r = layout.back;
+    c.fillStyle = 'rgba(0,0,0,0.45)';
+    c.fillRect(r.x, r.y, r.w, r.h);
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = 1;
+    c.strokeRect(r.x, r.y, r.w, r.h);
+    this.text('返回整備庫', r.x + r.w / 2, r.y + r.h / 2 + 5, 14, '#ffffff', 'center', r.w - 12);
   }
 
   private drawMarkers(world: WorldState, { lock, lead, cores }: Markers): void {

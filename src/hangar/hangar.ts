@@ -1,0 +1,108 @@
+/** Hangar session over the save data: loadout changes, transactions and the sortie check. */
+import type { EventBus } from '../core/eventBus';
+import type { SaveData, SavedLoadout, Selection, Settings, TransactionKind } from '../core/types';
+import type { Registry } from '../data/registry';
+import { savedPanel, type Panel } from './panel';
+import { loadoutErrors, selectionOf, unlockedAmmo, type LoadoutError } from './rules';
+import { unlock, upgrade, type TransactionResult, type UnlockKind } from './transactions';
+
+export interface SortieCheck {
+  errors: LoadoutError[];
+  /** Allowed, but the player confirms it first. */
+  overload: boolean;
+  selection: Selection | null;
+}
+
+/** A loadout with a change applied and the fields that depend on it brought in line. */
+export function patchLoadout(
+  registry: Registry,
+  save: SaveData,
+  from: SavedLoadout,
+  patch: Partial<SavedLoadout>,
+): SavedLoadout {
+  const next = { ...from, ...patch };
+  const weapon = (id: string) => registry.weapon(id);
+  const open = (id: string) => unlockedAmmo(registry, weapon(id), save.upgradeLevels.weapons[id]);
+  if (!weapon(next.mainWeaponId).dualWieldable) next.dualWield = false;
+  if (!open(next.mainWeaponId).includes(next.mainAmmoType)) next.mainAmmoType = 'ball';
+  const secondary = next.secondaryWeaponId;
+  if (secondary === null || !weapon(secondary).ranged) next.secondaryAmmoType = null;
+  else if (next.secondaryAmmoType === null || !open(secondary).includes(next.secondaryAmmoType)) next.secondaryAmmoType = 'ball';
+  return next;
+}
+
+export class Hangar {
+  constructor(
+    private readonly registry: Registry,
+    public save: SaveData,
+    private readonly bus: EventBus,
+    /** Writes the save: at once after a transaction, debounced otherwise (01 §1.8). */
+    private readonly persist: (immediate: boolean) => void,
+  ) {}
+
+  get characterId(): string {
+    return this.save.activeCharacterId;
+  }
+
+  get loadout(): SavedLoadout {
+    return this.save.loadouts[this.characterId]!;
+  }
+
+  panel(): Panel {
+    return savedPanel(this.registry, this.save, this.characterId, this.loadout);
+  }
+
+  private emitLoadout(): void {
+    this.bus.emit('hangar:loadoutChanged', { characterId: this.characterId, loadout: { ...this.loadout }, panel: this.panel() });
+    queueMicrotask(() => this.bus.flush());
+  }
+
+  selectCharacter(characterId: string): void {
+    const character = this.registry.characters.find((c) => c.id === characterId);
+    if (!character || character.availability !== 'mvp' || !this.save.unlocked.characterIds.includes(characterId)) return;
+    this.save.activeCharacterId = characterId;
+    this.emitLoadout();
+    this.persist(false);
+  }
+
+  setLoadout(patch: Partial<SavedLoadout>): void {
+    this.save.loadouts[this.characterId] = patchLoadout(this.registry, this.save, this.loadout, patch);
+    this.emitLoadout();
+    this.persist(false);
+  }
+
+  setSettings(patch: Partial<Settings>): void {
+    this.save.settings = { ...this.save.settings, ...patch };
+    this.persist(false);
+  }
+
+  unlock(kind: UnlockKind, id: string): TransactionResult {
+    return this.commit('unlock', id, unlock(this.registry, this.save, kind, id));
+  }
+
+  upgrade(target: 'striker' | 'weapon', itemId: string, upgradeId: string): TransactionResult {
+    return this.commit('upgrade', `${itemId}/${upgradeId}`, upgrade(this.registry, this.save, target, itemId, upgradeId));
+  }
+
+  private commit(kind: TransactionKind, targetId: string, result: TransactionResult): TransactionResult {
+    if (result.ok) {
+      this.save = result.save;
+      this.bus.emit('hangar:transactionCompleted', { kind, targetId, cost: result.cost });
+      this.persist(true);
+    } else {
+      this.bus.emit('hangar:transactionRejected', { kind, targetId, reason: result.reason });
+    }
+    queueMicrotask(() => this.bus.flush());
+    return result;
+  }
+
+  sortie(): SortieCheck {
+    const errors = loadoutErrors(this.registry, this.save, this.characterId, this.loadout);
+    if (errors.length > 0) return { errors, overload: false, selection: null };
+    return {
+      errors,
+      overload: this.panel().stats.loadState === 'OVERLOAD',
+      selection: selectionOf(this.registry, this.save, this.characterId, this.loadout),
+    };
+  }
+}

@@ -1,7 +1,8 @@
 /** Browser listeners. Keyboard/mouse, gamepad and touch are merged, so switching needs no reload. */
 import type { EventBus } from '../core/eventBus';
 import type { InputSnapshot, Tuning } from '../core/types';
-import { applyDeadzone, buildSnapshot, type PadState } from './mapping';
+import { applyDeadzone, buildSnapshot } from './mapping';
+import { readPad } from './padNav';
 import { NO_INSETS, TouchControls, touchLayout, type Insets, type TouchLayout } from './touch';
 
 export type Device = 'kbm' | 'gamepad' | 'touch';
@@ -18,17 +19,24 @@ export class InputDevices {
   /** Safe-area insets in CSS px, supplied by the composition root. */
   insets: Insets = NO_INSETS;
   device: Device = window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'kbm';
-  /** Mouse sensitivity; becomes a saved setting in Phase 4. */
+  /** Saved settings (01 §1.8). */
   sensitivity = 1;
+  invertY = false;
+  /** false: the shield key or button toggles instead of being held. Touch always toggles. */
+  holdToShield = true;
+  private shieldLatched = false;
+  private shieldWasDown = false;
 
   constructor(
     private readonly tuning: Tuning,
     private readonly bus: EventBus,
     surface: HTMLElement,
+    /** Ends every listener when the sortie is left. */
+    signal?: AbortSignal,
   ) {
     // A broken or exhausted shield switches the touch toggle back off.
-    bus.on('magic:shieldBroken', () => (this.touch.shieldOn = false));
-    bus.on('magic:exhausted', () => (this.touch.shieldOn = false));
+    bus.on('magic:shieldBroken', () => this.releaseShieldToggle());
+    bus.on('magic:exhausted', () => this.releaseShieldToggle());
     // Capture phase: the device is known before any other pointer or compatibility mouse handler runs.
     window.addEventListener(
       'pointerdown',
@@ -36,7 +44,7 @@ export class InputDevices {
         this.pointerType = e.pointerType;
         if (e.pointerType !== 'mouse') this.setDevice('touch');
       },
-      true,
+      { capture: true, signal },
     );
     surface.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') return;
@@ -47,29 +55,29 @@ export class InputDevices {
         console.warn('pointer capture failed', error);
       }
       this.touch.down(e.pointerId, e.clientX, e.clientY, this.layout());
-    });
-    surface.addEventListener('pointermove', (e) => this.touch.move(e.pointerId, e.clientX, e.clientY));
+    }, { signal });
+    surface.addEventListener('pointermove', (e) => this.touch.move(e.pointerId, e.clientX, e.clientY), { signal });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
-      surface.addEventListener(type, (e) => this.touch.release(e.pointerId));
+      surface.addEventListener(type, (e) => this.touch.release(e.pointerId), { signal });
     }
     window.addEventListener('keydown', (e) => {
       if (['Space', 'Digit1', 'Digit2', 'Digit3'].includes(e.code)) e.preventDefault();
       if (!e.repeat) this.press(e.code);
-    });
-    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    }, { signal });
+    window.addEventListener('keyup', (e) => this.keys.delete(e.code), { signal });
     window.addEventListener('mousedown', (e) => {
       // Browsers may synthesise mouse events from a tap; those must not fire weapons.
       if (this.pointerType === 'mouse') this.press(`Mouse${e.button}`);
-    });
-    window.addEventListener('mouseup', (e) => this.keys.delete(`Mouse${e.button}`));
+    }, { signal });
+    window.addEventListener('mouseup', (e) => this.keys.delete(`Mouse${e.button}`), { signal });
     window.addEventListener('mousemove', (e) => {
       if (!document.pointerLockElement) return;
       this.mouseDx += e.movementX;
       this.mouseDy += e.movementY;
       this.setDevice('kbm');
-    });
-    window.addEventListener('contextmenu', (e) => e.preventDefault());
-    window.addEventListener('blur', () => this.clear());
+    }, { signal });
+    window.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+    window.addEventListener('blur', () => this.clear(), { signal });
   }
 
   private press(code: string): void {
@@ -88,15 +96,9 @@ export class InputDevices {
     this.bus.emit('input:deviceChanged', { device });
   }
 
-  private readPad(): PadState | null {
-    const pad = navigator.getGamepads?.().find((p) => p?.connected && p.mapping === 'standard');
-    if (!pad) return null;
-    return { axes: pad.axes, buttons: pad.buttons.map((b) => b.pressed || b.value > 0.5) };
-  }
-
   /** One snapshot; mouse movement and press edges are consumed. */
   sample(dt: number): InputSnapshot {
-    const pad = this.readPad();
+    const pad = readPad();
     if (pad) {
       const dz = this.tuning.camera.stickDeadzone;
       const stick = (i: number) => applyDeadzone(pad.axes[i] ?? 0, pad.axes[i + 1] ?? 0, dz);
@@ -122,6 +124,13 @@ export class InputDevices {
       this.sensitivity,
       dt,
     );
+    if (this.invertY) snapshot.lookDelta.y = -snapshot.lookDelta.y;
+    if (!this.holdToShield && this.device !== 'touch') {
+      // Latch on each new press.
+      if (snapshot.shield && !this.shieldWasDown) this.shieldLatched = !this.shieldLatched;
+      this.shieldWasDown = snapshot.shield;
+      snapshot.shield = this.shieldLatched;
+    }
     this.pressed = new Set();
     this.mouseDx = 0;
     this.mouseDy = 0;
@@ -129,7 +138,14 @@ export class InputDevices {
     return snapshot;
   }
 
+  releaseShieldToggle(): void {
+    this.touch.shieldOn = false;
+    this.shieldLatched = false;
+  }
+
   clear(): void {
+    this.shieldLatched = false;
+    this.shieldWasDown = false;
     this.keys.clear();
     this.pressed.clear();
     this.mouseDx = 0;

@@ -1,34 +1,41 @@
 /** Composition root: the only file that wires every module together. */
 import { GameModes } from './app/gameMode';
-import {
-  characterQuery,
-  nextSecondaryQuery,
-  selectableCharacters,
-  selectionFromQuery,
-  sortieErrors,
-} from './app/loadout';
+import { QUERY_KEYS, selectionFromQuery, sortieErrors } from './app/loadout';
 import { canvasClicked, DefeatRestart, pointerLockChanged, TapToStart, type PointerHost } from './app/pointerControl';
 import { shieldRefused } from './app/shieldToggle';
 import { ENEMY_RESPAWN_SEC, ENEMY_SPAWN } from './app/sandbox';
 import { createSimulation } from './app/simulation';
 import { FixedClock } from './core/clock';
 import { EventBus } from './core/eventBus';
-import { emptyInput, type InputSnapshot } from './core/types';
-import { rawData, schemas } from './data/bundled';
-import { createRegistry, validateData } from './data/registry';
+import { emptyInput, type InputSnapshot, type Selection, type Settings } from './core/types';
+import { rawData, saveSchema, schemas } from './data/bundled';
+import { createRegistry, validateData, type Registry } from './data/registry';
 import { formatIssue } from './data/schemaCheck';
 import { raySphere } from './combat/projectiles';
 import { boundingRadius } from './enemy/hitbox';
 import { FORWARD, rotate } from './core/math';
+import { Hangar } from './hangar/hangar';
 import { InputDevices } from './input/devices';
 import { SceneView } from './render/scene';
+import { Saver, SaveStore, type StorageLike } from './save/save';
 import { Hud } from './ui/hud/hud';
 import { inRect } from './ui/hud/layout';
+import { HangarScreen } from './ui/screens/hangarScreen';
+import './ui/screens/hangar.css';
 
 function showError(title: string, lines: string[]): void {
   const box = document.getElementById('error')!;
   box.textContent = [title, ...lines].join('\n');
   box.style.display = 'block';
+}
+
+function browserStorage(): StorageLike | null {
+  try {
+    return window.localStorage;
+  } catch (error) {
+    console.warn('storage refused', error);
+    return null;
+  }
 }
 
 function boot(): void {
@@ -38,19 +45,139 @@ function boot(): void {
   if (errors.length > 0) return showError('資料驗證失敗', errors.map(formatIssue));
 
   const registry = createRegistry(rawData);
-  const selection = selectionFromQuery(registry, window.location.search);
-  const problems = sortieErrors(registry, selection);
-  if (problems.length > 0) return showError('這套配裝無法出擊', problems);
+  const query = new URLSearchParams(window.location.search);
+  const enemyWanted = query.get('enemy');
 
+  // Development only: URL parameters start a sortie directly, without touching the save.
+  if (import.meta.env.DEV && QUERY_KEYS.some((key) => query.has(key))) {
+    const selection = selectionFromQuery(registry, window.location.search);
+    const problems = sortieErrors(registry, selection);
+    if (problems.length > 0) return showError('這套配裝無法出擊', problems);
+    for (const key of QUERY_KEYS) query.delete(key);
+    startSortie(registry, selection, null, enemyWanted, () => {
+      window.location.search = query.toString();
+    });
+    return;
+  }
+
+  const bus = new EventBus();
+  const modes = new GameModes(bus);
+  const store = new SaveStore(browserStorage(), registry, saveSchema);
+  const loaded = store.load();
+  const saver = new Saver(store, {
+    get: () => hangar.save,
+    written: (save) => {
+      hangar.save = save;
+      bus.emit('save:written', { revision: save.revision });
+      queueMicrotask(() => bus.flush());
+    },
+    failed: (reason) => {
+      bus.emit('save:failed', { reason });
+      queueMicrotask(() => bus.flush());
+    },
+  });
+  const hangar: Hangar = new Hangar(registry, loaded.save, bus, (immediate) => saver.request(immediate));
+  const screen: HangarScreen = new HangarScreen(document.getElementById('hangar')!, registry, hangar, {
+    retrySave: () => saver.flush(),
+    sortie: (selection) => {
+      saver.flush();
+      screen.hide();
+      modes.go('BRIEFING');
+      const back = () => {
+        modes.go('HANGAR');
+        screen.show();
+      };
+      try {
+        startSortie(registry, selection, hangar.save.settings, enemyWanted, back);
+      } catch (error) {
+        console.error(error);
+        back();
+        screen.sortieFailed(error instanceof Error ? error.message : String(error));
+      }
+    },
+  });
+  bus.on('save:failed', (e) => screen.saveFailed(e.reason));
+  bus.on('save:written', () => screen.saveWritten());
+  window.addEventListener('pagehide', () => saver.flush());
+  modes.go('HANGAR');
+  screen.show();
+  screen.loadNotice(loaded);
+  // A fresh, repaired or replaced save is stored right away.
+  if (loaded.writable && (loaded.status === 'corrupt' || loaded.repairs.length > 0)) saver.request(true);
+
+  // Resource grants and mission clears exist in development builds only (05 §5.7).
+  if (import.meta.env.DEV) {
+    Object.assign(window, {
+      __dev: {
+        grant(supplyPoints: number, coreSalvage: number) {
+          hangar.save.resources.supplyPoints += supplyPoints;
+          hangar.save.resources.coreSalvage += coreSalvage;
+          saver.request(true);
+          screen.render();
+        },
+        clearMission(id: string) {
+          hangar.save.missions[id] = { clearCount: 1, bestRank: 'B', bestTimeSec: 0 };
+          saver.request(true);
+          screen.render();
+        },
+      },
+    });
+  }
+}
+
+/** One sortie from a selection; leaving it tears everything down and calls `onExit`. */
+function startSortie(
+  registry: Registry,
+  selection: Selection,
+  settings: Settings | null,
+  wanted: string | null,
+  onExit: () => void,
+): void {
+  const listeners = new AbortController();
+  const cleanups: (() => void)[] = [];
+  const teardown = () => {
+    listeners.abort();
+    cleanups.forEach((cleanup) => cleanup());
+    for (const id of ['world', 'hud']) document.getElementById(id)!.style.visibility = 'hidden';
+    document.getElementById('rotate')!.style.display = '';
+  };
+  try {
+    runSortie(registry, selection, settings, wanted, listeners.signal, cleanups, () => {
+      teardown();
+      onExit();
+    });
+  } catch (error) {
+    // A half-built sortie must not keep listening or cover the hangar.
+    teardown();
+    throw error;
+  }
+}
+
+function runSortie(
+  registry: Registry,
+  selection: Selection,
+  settings: Settings | null,
+  wanted: string | null,
+  signal: AbortSignal,
+  cleanups: (() => void)[],
+  exit: () => void,
+): void {
   const worldCanvas = document.getElementById('world') as HTMLCanvasElement;
   const hudCanvas = document.getElementById('hud') as HTMLCanvasElement;
   const bus = new EventBus();
   const modes = new GameModes(bus);
-  const devices = new InputDevices(registry.tuning, bus, hudCanvas);
+  const devices = new InputDevices(registry.tuning, bus, hudCanvas, signal);
+  if (settings) {
+    devices.sensitivity = settings.mouseSensitivity;
+    devices.invertY = settings.invertY;
+    devices.holdToShield = settings.holdToShield;
+  }
   // ?enemy=<id> picks the test scene enemy, ?enemy=none keeps the practice targets.
-  const wanted = new URLSearchParams(window.location.search).get('enemy');
+  // An unknown id falls back to the default enemy.
   const enemy =
-    wanted === 'none' ? undefined : registry.enemy(wanted ?? registry.enemies.find((e) => e.core)!.id);
+    wanted === 'none'
+      ? undefined
+      : (registry.enemies.find((e) => e.id === wanted) ?? registry.enemies.find((e) => e.core)!);
   const simulation = createSimulation(registry, selection, bus, {
     spawns: enemy ? [{ enemyId: enemy.id, position: ENEMY_SPAWN }] : [],
     respawnSec: ENEMY_RESPAWN_SEC,
@@ -58,6 +185,7 @@ function boot(): void {
   const { world } = simulation;
   const character = registry.character(selection.characterId);
   const view = new SceneView(worldCanvas, registry, selection.loadout, character.visualId, world);
+  cleanups.push(() => view.dispose());
   const hud = new Hud(hudCanvas, registry);
   const clock = new FixedClock(registry.tuning.sim.fixedHz, registry.tuning.sim.maxSubsteps);
   const dt = clock.stepSec;
@@ -102,77 +230,63 @@ function boot(): void {
     pause,
     resume,
   };
-  // Switching character or secondary reloads with new URL parameters (the hangar arrives in Phase 4).
-  const roster = selectableCharacters(registry);
-  const switchCharacter = (index: number) => {
-    const next = roster[((index % roster.length) + roster.length) % roster.length];
-    if (next && next.id !== selection.characterId) window.location.search = characterQuery(window.location.search, next.id);
-  };
-  const switchSecondary = () => {
-    window.location.search = nextSecondaryQuery(registry, selection, window.location.search);
-  };
-  const secondaryName = loadout.secondaryWeaponId ? registry.weapon(loadout.secondaryWeaponId).displayName : '無';
-  const menu = {
-    characters: roster.map((c) => ({ label: c.displayName, current: c.id === selection.characterId })),
-    secondaryLabel: `副武器：${secondaryName}（點擊切換）`,
-  };
-  const currentIndex = () => roster.findIndex((c) => c.id === selection.characterId);
-  /** The pause chip under a point, as its action. */
-  const chipAt = (x: number, y: number): (() => void) | null => {
-    if (modes.current !== 'PAUSED' || !hud.pause) return null;
-    const at = hud.pause.characters.findIndex((r) => inRect(r, x, y));
-    if (at >= 0) return () => switchCharacter(at);
-    return inRect(hud.pause.secondary, x, y) ? switchSecondary : null;
-  };
-  window.addEventListener('keydown', (e) => {
-    if (e.repeat || modes.current !== 'PAUSED') return;
-    const digit = /^Digit([1-9])$/.exec(e.code)?.[1];
-    if (!digit) return;
-    if (Number(digit) <= roster.length) switchCharacter(Number(digit) - 1);
-    else if (Number(digit) === roster.length + 1) switchSecondary();
+  let frameId = 0;
+  cleanups.push(() => {
+    cancelAnimationFrame(frameId);
+    if (document.pointerLockElement) document.exitPointerLock();
+    hudCanvas.getContext('2d')!.clearRect(0, 0, hudCanvas.width, hudCanvas.height);
   });
+  const leave = () => {
+    modes.go('HANGAR');
+    exit();
+  };
+  worldCanvas.style.visibility = hudCanvas.style.visibility = '';
+  const onBack = (x: number, y: number) => modes.current === 'PAUSED' && !!hud.pause && inRect(hud.pause.back, x, y);
+  window.addEventListener('keydown', (e) => {
+    if (!e.repeat && modes.current === 'PAUSED' && e.code === 'KeyH') leave();
+  }, { signal });
 
-  // The test scene has no mission flow: a fresh click or tap after defeat starts over.
+  // The test scene has no mission flow: a fresh click or tap after defeat returns to the hangar.
   const restart = new DefeatRestart();
   const defeated = () => world.player.hp <= 0;
   hudCanvas.addEventListener('click', (e) => {
-    const chip = chipAt(e.clientX, e.clientY);
-    // A click on a chip picks it; it must not lock the pointer and start the sortie.
-    if (chip) return lastPointer === 'mouse' ? chip() : undefined;
+    // The back button must not lock the pointer and start the sortie.
+    if (onBack(e.clientX, e.clientY)) return lastPointer === 'mouse' ? leave() : undefined;
     if (!defeated() && devices.device !== 'touch') canvasClicked(pointer);
-  });
+  }, { signal });
   const tap = new TapToStart();
   const isLandscape = () => window.innerWidth >= window.innerHeight;
-  // Touch picks a chip only when the same finger starts and ends on it.
-  let chipFinger: number | null = null;
+  // Touch uses the back button only when the same finger starts and ends on it.
+  let backFinger: number | null = null;
   let lastPointer = 'mouse';
   hudCanvas.addEventListener('pointerdown', (e) => {
     lastPointer = e.pointerType;
-    if (e.pointerType !== 'mouse' && chipAt(e.clientX, e.clientY)) {
-      chipFinger = e.pointerId;
+    if (e.pointerType !== 'mouse' && onBack(e.clientX, e.clientY)) {
+      backFinger = e.pointerId;
       return;
     }
     restart.update(defeated(), performance.now());
     restart.down(e.pointerId, performance.now());
     if (e.pointerType !== 'mouse') tap.down(e.pointerId, modes.current);
-  });
+  }, { signal });
   hudCanvas.addEventListener('pointerup', (e) => {
-    if (chipFinger === e.pointerId) {
-      chipFinger = null;
-      return chipAt(e.clientX, e.clientY)?.();
+    if (backFinger === e.pointerId) {
+      backFinger = null;
+      if (onBack(e.clientX, e.clientY)) leave();
+      return;
     }
-    if (restart.up(e.pointerId)) return window.location.reload();
+    if (restart.up(e.pointerId)) return leave();
     if (defeated()) return;
     if (tap.up(e.pointerId, modes.current, isLandscape())) resume();
-  });
+  }, { signal });
   hudCanvas.addEventListener('pointercancel', (e) => {
     tap.cancel(e.pointerId);
     restart.cancel(e.pointerId);
-  });
-  window.addEventListener('orientationchange', pause);
+  }, { signal });
+  window.addEventListener('orientationchange', pause, { signal });
   // Block browser scroll and zoom gestures over the game surface.
-  hudCanvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
-  document.addEventListener('gesturestart', (e) => e.preventDefault());
+  hudCanvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false, signal });
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { signal });
 
   const rotateNotice = document.getElementById('rotate')!;
   const safeProbe = document.getElementById('safe-area')!;
@@ -187,10 +301,10 @@ function boot(): void {
     };
   };
   readInsets();
-  window.addEventListener('resize', readInsets);
-  document.addEventListener('pointerlockchange', () => pointerLockChanged(pointer));
-  window.addEventListener('blur', pause);
-  document.addEventListener('visibilitychange', () => document.hidden && pause());
+  window.addEventListener('resize', readInsets, { signal });
+  document.addEventListener('pointerlockchange', () => pointerLockChanged(pointer), { signal });
+  window.addEventListener('blur', pause, { signal });
+  document.addEventListener('visibilitychange', () => document.hidden && pause(), { signal });
 
   /** Gamepad and touch only: slow the look input while the crosshair is on a target (02 appendix A). */
   const aimSlowdown = (input: InputSnapshot) => {
@@ -230,33 +344,34 @@ function boot(): void {
         if (modes.current !== 'SORTIE') return;
         const input = aimSlowdown(devices.sample(dt));
         if (input.pausePressed && defeated() && devices.device === 'gamepad') {
-          if (restart.ready(performance.now())) window.location.reload();
+          if (restart.ready(performance.now())) leave();
         } else if (input.pausePressed) pause();
         else {
           simulation.step(input);
-          if (shieldRefused(world.player, input, registry.tuning)) devices.touch.shieldOn = false;
+          if (shieldRefused(world.player, input, registry.tuning)) devices.releaseShieldToggle();
         }
       });
     } else {
       const input = devices.sample(dt);
       if (devices.device === 'gamepad') {
-        if (input.ammoCycle !== 0) switchCharacter(currentIndex() + input.ammoCycle);
-        else if (input.abilityPressed) switchSecondary();
-        else if (input.pausePressed) {
+        if (input.abilityPressed) return leave();
+        if (input.pausePressed) {
           if (!defeated()) resume();
-          else if (restart.ready(performance.now())) window.location.reload();
+          else if (restart.ready(performance.now())) return leave();
         }
       }
     }
+    // The fixed step above may have left the sortie.
+    if (signal.aborted) return;
     view.render(world, modes.current === 'SORTIE' ? clock.alpha : 1, frameSec);
     const overlay = touch
       ? { layout: devices.layout(), controls: devices.touch, insets: devices.insets }
       : null;
     const markers = { lock: view.lock, lead: view.lead, cores: view.coreMarks };
-    hud.draw(world, modes.current, view.nose, label, devices.device, maxRatio, overlay, view.threats, markers, menu);
-    requestAnimationFrame(frame);
+    hud.draw(world, modes.current, view.nose, label, devices.device, maxRatio, overlay, view.threats, markers);
+    frameId = requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  frameId = requestAnimationFrame(frame);
 
   // Development handle for inspecting the running simulation.
   if (import.meta.env.DEV) {

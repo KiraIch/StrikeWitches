@@ -92,7 +92,7 @@ export class SceneView {
     const character = registry.character(world.player.defId);
     this.enemyLayer = new EnemyLayer(this.scene, registry, character.shieldRadiusM);
     this.resize();
-    window.addEventListener('resize', () => this.resize());
+    window.addEventListener('resize', this.onResize);
   }
 
   private buildEnvironment(): void {
@@ -191,6 +191,21 @@ export class SceneView {
     if (ratio === this.maxPixelRatio) return;
     this.maxPixelRatio = ratio;
     this.resize();
+  }
+
+  private readonly onResize = () => this.resize();
+
+  /** Frees GPU resources when the sortie is left. */
+  dispose(): void {
+    window.removeEventListener('resize', this.onResize);
+    this.scene.traverse((object) => {
+      const mesh = object as Partial<THREE.Mesh>;
+      // Instance buffers are not freed by disposing the geometry.
+      if (object instanceof THREE.InstancedMesh) object.dispose();
+      mesh.geometry?.dispose();
+      for (const material of [mesh.material].flat()) material?.dispose();
+    });
+    this.renderer.dispose();
   }
 
   private resize(): void {

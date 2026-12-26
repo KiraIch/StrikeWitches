@@ -41,6 +41,13 @@ const WEAPON_STATS: Record<string, 'up' | 'down'> = {
   coolPerSec: 'down',
 };
 
+/** Whether this value of an upgrade effect is a price rather than a gain (05 §5.2). */
+export function isCostEffect(target: 'striker' | 'weapon', stat: string, op: 'mul' | 'add', value: number): boolean {
+  const direction = (target === 'striker' ? STRIKER_STATS : WEAPON_STATS)[stat];
+  const neutral = op === 'mul' ? 1 : 0;
+  return direction === 'up' ? value > neutral : direction === 'down' && value < neutral;
+}
+
 /** V-17 works on raw data and schemas, so it runs even when V-01 fails. */
 export function checkForbiddenKeys(file: string, value: unknown, path = ''): Issue[] {
   if (Array.isArray(value)) return value.flatMap((v, i) => checkForbiddenKeys(file, v, `${path}/${i}`));

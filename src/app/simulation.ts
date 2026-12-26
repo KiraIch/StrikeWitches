@@ -17,7 +17,16 @@ import type { Pool } from '../core/pool';
 import { quatIdentity, v3, type Quat, type Vec3 } from '../core/math';
 import type { MagicPort, ModifierPort } from '../core/ports';
 import { createRng, type RngState } from '../core/rng';
-import { emptyInput, type EnemyBolt, type EnemyState, type InputSnapshot, type Slot, type WitchState } from '../core/types';
+import {
+  emptyInput,
+  type AmmoType,
+  type EnemyBolt,
+  type EnemyState,
+  type InputSnapshot,
+  type Selection,
+  type Slot,
+  type WitchState,
+} from '../core/types';
 import type { Registry } from '../data/registry';
 import { stepEnemyAi } from '../enemy/ai';
 import { resolveEnemyHits } from '../enemy/attacks';
@@ -25,8 +34,8 @@ import { createBoltPool, createEnemyPort, spawnEnemy, updateEnemyParts, type Ene
 import { beginEvade, stepFlight } from '../flight/flight';
 import { updateLook, type LookState } from '../flight/look';
 import { createMagic } from '../magic/magic';
-import { deriveStats, upgradeMods } from '../stats/formulas';
-import type { Selection } from './loadout';
+import { deriveLoadout } from '../hangar/rules';
+import { upgradeMods } from '../stats/formulas';
 import { ARENA_RADIUS_M, createTargets, RANDOM_SEED, SPAWN_POSITION } from './sandbox';
 
 export interface WorldState {
@@ -78,19 +87,23 @@ export function createSimulation(
   const striker = registry.striker(loadout.strikerId);
   const main = registry.weapon(loadout.mainWeaponId);
   const secondary = loadout.secondaryWeaponId ? registry.weapon(loadout.secondaryWeaponId) : null;
-  const derived = deriveStats({
-    tuning,
-    character,
-    striker,
-    main,
-    dualWield: loadout.dualWield,
-    secondary,
-    upgrades: registry.upgrades,
-  });
+  const derived = deriveLoadout(registry, selection);
+  const levels = selection.levels ?? { striker: {}, main: {}, secondary: {} };
+  const { ammo } = selection;
 
-  const setup = (weapon: typeof main | null): WeaponSetup | null =>
-    weapon ? { data: weapon, mods: upgradeMods(registry.upgrades, {}, 'weapon', weapon.kind) } : null;
-  const setups = { main: setup(main), secondary: setup(secondary) };
+  const setup = (weapon: typeof main | null, weaponLevels: Record<string, number>, allowed?: readonly AmmoType[]): WeaponSetup | null => {
+    if (!weapon) return null;
+    // Locked ammunition is not offered to the weapon at all.
+    const data =
+      weapon.ranged && allowed
+        ? { ...weapon, ranged: { ...weapon.ranged, ammoTypes: weapon.ranged.ammoTypes.filter((a) => allowed.includes(a)) } }
+        : weapon;
+    return { data, mods: upgradeMods(registry.upgrades, weaponLevels, 'weapon', weapon.kind) };
+  };
+  const setups = {
+    main: setup(main, levels.main, ammo?.mainAllowed),
+    secondary: setup(secondary, levels.secondary, ammo?.secondaryAllowed),
+  };
 
   const player: WitchState = {
     actorId: 'player',
@@ -118,8 +131,8 @@ export function createSimulation(
     lockTargetId: null,
     lunge: null,
     weapons: {
-      main: createWeaponState(setups.main!, loadout.dualWield),
-      secondary: setups.secondary ? createWeaponState(setups.secondary, false) : null,
+      main: createWeaponState(setups.main!, loadout.dualWield, ammo?.main),
+      secondary: setups.secondary ? createWeaponState(setups.secondary, false, ammo?.secondary ?? 'ball') : null,
     },
     derived,
   };
@@ -189,7 +202,7 @@ export function createSimulation(
     gripLimitKg: character.gripLimitKg,
     strengthOffset: character.strengthOffset,
   };
-  const boostMpPerSec = striker.boostMpPerSec * upgradeMods(registry.upgrades, {}, 'striker').mul('boostMpPerSec');
+  const boostMpPerSec = striker.boostMpPerSec * upgradeMods(registry.upgrades, levels.striker, 'striker').mul('boostMpPerSec');
   const flight = { tuning, magic, damage, bus, boostMpPerSec, arenaRadiusM: ARENA_RADIUS_M };
   const dt = 1 / tuning.sim.fixedHz;
 

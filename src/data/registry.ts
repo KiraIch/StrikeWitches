@@ -28,6 +28,7 @@ export function validateData(raw: RawData, schemas: Schemas, required?: Required
 
 export interface Registry {
   tuning: Tuning;
+  contentVersion: string;
   characters: readonly CharacterData[];
   strikers: readonly StrikerData[];
   weapons: readonly WeaponData[];
@@ -75,6 +76,7 @@ export function createRegistry(raw: RawData): Registry {
   const assetMap = new Map(assets.map((a) => [a.id, a]));
   return {
     tuning: data.tuning as Tuning,
+    contentVersion: (data.version as { contentVersion: string }).contentVersion,
     characters,
     strikers,
     weapons,

@@ -28,6 +28,63 @@ export interface Loadout {
   secondaryWeaponId: string | null;
 }
 
+/** Loadout as kept in the save file (01 §1.8). */
+export interface SavedLoadout extends Loadout {
+  mainAmmoType: AmmoType;
+  secondaryAmmoType: AmmoType | null;
+}
+
+export type Levels = Record<string, number>;
+
+export interface Settings {
+  masterVolume: number;
+  bgmVolume: number;
+  sfxVolume: number;
+  mouseSensitivity: number;
+  invertY: boolean;
+  reduceFlashes: boolean;
+  holdToShield: boolean;
+  quality: 'low' | 'medium' | 'high';
+}
+
+export interface MissionRecord {
+  clearCount: number;
+  bestRank: 'S' | 'A' | 'B' | 'C' | null;
+  bestTimeSec: number | null;
+}
+
+export interface SaveData {
+  saveVersion: number;
+  contentVersion: string;
+  revision: number;
+  updatedAt: string;
+  resources: Cost;
+  unlocked: { characterIds: string[]; strikerIds: string[]; weaponIds: string[] };
+  upgradeLevels: { strikers: Record<string, Levels>; weapons: Record<string, Levels> };
+  activeCharacterId: string;
+  loadouts: Record<string, SavedLoadout>;
+  missions: Record<string, MissionRecord>;
+  settings: Settings;
+}
+
+/** What a sortie is built from: the loadout plus what the save adds to it. */
+export interface Selection {
+  characterId: string;
+  loadout: Loadout;
+  /** Upgrade levels of the chosen striker and weapons; absent means all zero. */
+  levels?: { striker: Levels; main: Levels; secondary: Levels };
+  /** Chosen and unlocked ammunition; absent means ball with every listed type open. */
+  ammo?: {
+    main: AmmoType;
+    secondary: AmmoType | null;
+    mainAllowed: readonly AmmoType[];
+    secondaryAllowed: readonly AmmoType[];
+  };
+}
+
+export type TransactionKind = 'unlock' | 'upgrade';
+export type RejectReason = 'not_found' | 'prerequisite' | 'already_owned' | 'max_level' | 'insufficient';
+
 export interface CharacterData {
   id: string;
   displayName: string;
@@ -182,7 +239,7 @@ export interface Tuning {
     | 'dualTurnMul' | 'strengthRecoilCut' | 'strengthHandlingCut' | 'gripPenaltySlope' | 'gripPenaltyMax'
     | 'heatMax' | 'heatResumeLevel' | 'heatSpreadGain' | 'falloffMinMul' | 'adsSpreadMul' | 'adsTurnMul'
     | 'adsSpeedMul' | 'recoilPitchShare' | 'penStart' | 'penSlope' | 'penFloor' | 'penMax' | 'overpenStart'
-    | 'overpenRange' | 'overpenMax' | 'crackedRatio' | 'meleeLungeSpeedMps',
+    | 'overpenRange' | 'overpenMax' | 'crackedRatio' | 'meleeLungeSpeedMps' | 'refArmorValue',
     number
   >;
   camera: Record<
@@ -198,6 +255,7 @@ export interface Tuning {
     | 'attackTokenCount' | 'engageRangeMul' | 'disengageRangeMul' | 'breakAwayM' | 'repositionSec' | 'separationM',
     number
   >;
+  economy: Record<'startSupplyPoints' | 'startCoreSalvage', number>;
   arena: Record<
     'softBoundaryRatio' | 'minAltitudeM' | 'maxAltitudeM' | 'seaImpactDamage' | 'seaRecoverAltitudeM',
     number

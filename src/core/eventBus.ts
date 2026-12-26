@@ -2,10 +2,14 @@ import type { Vec3 } from './math';
 import type {
   AmmoType,
   AttackPhase,
+  Cost,
   CoreStateName,
   FlightState,
   GameMode,
   PlateStateName,
+  RejectReason,
+  SavedLoadout,
+  TransactionKind,
   Slot,
 } from './types';
 
@@ -50,6 +54,11 @@ export interface EventMap {
   'weapon:overheated': { actorId: string; slot: Slot; hand: 0 | 1 };
   'weapon:cooledDown': { actorId: string; slot: Slot; hand: 0 | 1 };
   'combat:actorDamaged': { targetId: string; sourceId: string; amount: number; position: Vec3 };
+  'hangar:loadoutChanged': { characterId: string; loadout: SavedLoadout; panel: object };
+  'hangar:transactionCompleted': { kind: TransactionKind; targetId: string; cost: Cost };
+  'hangar:transactionRejected': { kind: TransactionKind; targetId: string; reason: RejectReason };
+  'save:written': { revision: number };
+  'save:failed': { reason: string };
   'asset:fallbackUsed': { assetId: string; reason: string };
 }
 

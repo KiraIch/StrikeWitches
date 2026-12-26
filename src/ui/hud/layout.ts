@@ -40,31 +40,22 @@ export const enemyLineY = (touch: boolean, insets: Insets): number => (touch ? i
 export interface PauseLayout {
   titleY: number;
   lineY: number[];
-  characters: Rect[];
-  secondary: Rect;
+  /** The button back to the hangar. */
+  back: Rect;
 }
 
-const CHIP_GAP = 8;
 const CHIP_H = 40;
 const TITLE_GAP = 30;
 const LINE_H = 20;
 
 /** The pause panel, centred as one block so nothing overlaps on small windows. */
-export function pauseLayout(width: number, height: number, lines: number, characters: number): PauseLayout {
-  const block = TITLE_GAP + lines * LINE_H + 12 + CHIP_H * 2 + CHIP_GAP;
+export function pauseLayout(width: number, height: number, lines: number): PauseLayout {
+  const block = TITLE_GAP + lines * LINE_H + 12 + CHIP_H;
   const top = Math.max(8, (height - block) / 2);
   const lineY = Array.from({ length: lines }, (_, i) => top + TITLE_GAP + 16 + i * LINE_H);
   const chipY = top + TITLE_GAP + lines * LINE_H + 12;
-  const count = Math.max(characters, 1);
-  const chipW = Math.min(190, (width - 24 - CHIP_GAP * (count - 1)) / count);
-  const left = (width - (chipW * count + CHIP_GAP * (count - 1))) / 2;
-  const secondaryW = Math.min(320, width - 24);
-  return {
-    titleY: top + 20,
-    lineY,
-    characters: Array.from({ length: characters }, (_, i) => ({ x: left + i * (chipW + CHIP_GAP), y: chipY, w: chipW, h: CHIP_H })),
-    secondary: { x: (width - secondaryW) / 2, y: chipY + CHIP_H + CHIP_GAP, w: secondaryW, h: CHIP_H },
-  };
+  const chipW = Math.min(320, width - 24);
+  return { titleY: top + 20, lineY, back: { x: (width - chipW) / 2, y: chipY, w: chipW, h: CHIP_H } };
 }
 
 export const inRect = (r: Rect, x: number, y: number): boolean => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;

@@ -79,12 +79,12 @@ export interface CombatContext {
 export const magCapacity = (setup: WeaponSetup): number =>
   Math.floor((setup.data.ranged?.magSize ?? 0) * setup.mods.mul('magSize') + EPS);
 
-export function createWeaponState(setup: WeaponSetup, dual: boolean): WeaponState {
+export function createWeaponState(setup: WeaponSetup, dual: boolean, ammo: AmmoType = 'ball'): WeaponState {
   const ranged = setup.data.ranged;
   return {
     weaponId: setup.data.id,
-    ammoType: 'ball',
-    loaded: 'ball',
+    ammoType: ammo,
+    loaded: physical(ammo),
     hands: Array.from({ length: dual ? 2 : 1 }, () => ({
       rounds: magCapacity(setup),
       heat: 0,

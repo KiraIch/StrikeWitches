@@ -20,6 +20,9 @@ import enemy_attacksData from '../../data/enemy_attacks.json';
 import enemy_attacksSchema from '../../schemas/enemy_attacks.schema.json';
 import assetsData from '../../data/assets.json';
 import assetsSchema from '../../schemas/assets.schema.json';
+import saveSchema from '../../schemas/save.schema.json';
+
+export { saveSchema };
 
 export const rawData: RawData = {
   version: versionData,
