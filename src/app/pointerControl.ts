@@ -3,6 +3,8 @@ import type { GameMode } from '../core/types';
 
 export interface PointerHost {
   mode(): GameMode;
+  /** The mission has its result: the banner is up and there is nothing left to pause or steer. */
+  over(): boolean;
   locked(): boolean;
   requestLock(): void;
   pause(): void;
@@ -11,11 +13,12 @@ export interface PointerHost {
 
 /** A click only asks for the lock; held keys and buttons are never touched. */
 export function canvasClicked(host: PointerHost): void {
-  if (!host.locked()) host.requestLock();
+  if (!host.over() && !host.locked()) host.requestLock();
 }
 
-/** A sortie starts once the lock is really held; losing it always pauses. */
+/** A sortie starts once the lock is really held; losing it always pauses, except when the result gave it up. */
 export function pointerLockChanged(host: PointerHost): void {
+  if (host.over()) return;
   if (!host.locked()) host.pause();
   else if (host.mode() !== 'SORTIE') host.resume();
 }

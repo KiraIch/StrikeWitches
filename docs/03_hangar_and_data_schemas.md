@@ -369,7 +369,12 @@
 - 露琪尼的固有魔法採官方名稱「光熱攻撃」，多重護盾的描述僅見日文維基，以護盾倍率呈現 `[設計假設]`。
 - HP、MP、護盾、握力、σ、使魔以外的所有遊戲數值、機體與武器性能皆為遊戲設定 `[設計假設]`；使魔未查證，填「未查證」。
 - 加入條件依 `requiresMissionId`（表見 `01` 增補）`[設計假設]`。`issuedDefaultLoadout: true` 表示預設配裝配發給本人：本人可裝備與改裝，其他角色仍須研發；不寫入全域 `unlocked`，V-06 的初始解鎖要求不適用 `[設計假設]`。
-- 目前的取捨：配發裝備讓部分角色加入時即有高階裝備（例如 Bf109K-4、Fw190D-9；開局的管野即配紫電改），略過科技樹進度。數值與規則暫不調整，由專案擁有者決定。
+- 預設裝備一律為最基本的一級，之後靠研發升級 `[設計假設]`。取代上表與本節 JSON 範例中的預設配裝：
+  - 飛行腳為該國最弱的戰鬥機型，免費且初始解鎖：扶桑 `ki10_type95`、不列顛尼亞 `nimrod`、卡爾斯蘭 `he51`、利貝里昂 `f2f`、高盧 `s510`、羅馬涅 `cr32`、奧拉西亞 `i16`、蘇奧穆斯 `fokker_d21`（該國沒有 1 級戰鬥機，以最低的 2 級代替）。
+  - 主武器為 `type99_2_2_kai`；有 `precision.ballistics` 標籤者為 `boys_at_rifle`。`mp40`（AP 7）打不穿裝甲值 25 的敵人，不作為預設。
+  - 副武器一律無；美緒帶 `fuso_gunto`、佩琳帶 `rapier`（近戰特長）。
+  - 原免費的 `a6m3a_zero22ko`、`spitfire_mk9` 改為研發取得（2000 補給、2 核心），性能數值不變。
+  - 舊存檔已解鎖的裝備與改裝等級保留；配裝用到未研發的裝備時改回預設。
 - 新增 `weapons.kind = rocket_launcher`、`ranged.blastRadiusM`（選填，0–50）、角色標籤 `melee.rapier`。
 
 ## 3.3 `strikers`
@@ -399,7 +404,7 @@
           "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$"},
           "displayName": {"type": "string", "minLength": 1, "maxLength": 40},
           "nationality": {"type": "string", "enum": ["fuso", "karlsland", "britannia", "liberion", "gallia", "orussia", "suomus", "romagna"]},
-          "tier": {"type": "integer", "minimum": 1, "maximum": 4, "default": 1, "description": "科技樹階層，不是稀有度"},
+          "tier": {"type": "integer", "minimum": 1, "maximum": 10, "default": 1, "description": "科技樹階層，不是稀有度"},
           "massKg": {"type": "number", "minimum": 15, "maximum": 60, "default": 26, "description": "kg，一組（雙腳）"},
           "thrustN": {"type": "number", "minimum": 1000, "maximum": 6000, "default": 2000, "description": "N"},
           "refPayloadKg": {"type": "number", "minimum": 5, "maximum": 60, "default": 20, "description": "kg，性能標定時的武器載重"},
@@ -420,7 +425,34 @@
               "coreSalvage": {"type": "integer", "minimum": 0, "maximum": 999, "default": 0}
             }
           },
-          "visualId": {"type": "string", "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"}
+          "visualId": {"type": "string", "pattern": "^(vis|sfx|bgm|ui)\\.[a-z0-9_.]{2,60}$"},
+          "variantOf": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$", "description": "折疊歸屬的母型"},
+          "variantClass": {"type": "string", "enum": ["refit", "unit", "ace", "paper"]},
+          "pilotBonus": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["characterIds", "note", "speedMul", "accelMul", "turnMul", "reqMul"],
+              "properties": {
+                "characterIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+                "note": {"type": "string", "minLength": 1, "maxLength": 60},
+                "speedMul": {"type": "number", "minimum": 1, "maximum": 1.1},
+                "accelMul": {"type": "number", "minimum": 1, "maximum": 1.1},
+                "turnMul": {"type": "number", "minimum": 1, "maximum": 1.1},
+                "reqMul": {"type": "number", "minimum": 0.85, "maximum": 1}
+              }
+            }
+          },
+          "lowSpeed": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ratio", "turnMul"],
+            "properties": {
+              "ratio": {"type": "number", "minimum": 0.2, "maximum": 0.8},
+              "turnMul": {"type": "number", "minimum": 0.3, "maximum": 1}
+            }
+          }
         }
       }
     }
@@ -428,13 +460,18 @@
 }
 ```
 
+`jetEngine` 另有選填 `spoolSec`（0–8）與 `wearPerFault`（0–20），機制見 `02` 增補。上列資料驗證：
+
+- V-05：前置機型 `tier` 須低於本機型；有 `variantOf` 的機體可以同階。
+- V-18（改型）：`variantOf` 須存在、同國，且母型本身沒有 `variantOf`；改型恰有一個前置，且是母型或同母型的改型；任何機體都不得以部隊機／王牌機為前置（它們是母型旁的分支）；非改型可以要求一般改型；`refit`／`unit`／`ace` 必須有 `variantOf`（`paper` 可以沒有）；`pilotBonus.characterIds` 須是已知角色且同一機體內不重複。
+
 ### 科技演進樹
 
 ```text
-扶桑          零戰二二型甲（初始）─→ 零戰五二型 ─→ 紫電改 ─→ 震電 J7W1（另需完成 mission_03）
+扶桑          零戰二二型甲（研發）─→ 零戰五二型 ─→ 紫電改 ─→ 震電 J7W1（另需完成 mission_03）
 卡爾斯蘭      Bf109G-2 ─→ Bf109G-6 ─┬→ Bf109K-4
                                     └→ Fw190D-9
-不列顛尼亞    噴火式 Mk.IX（初始）─→ 噴火式 Mk.XXII
+不列顛尼亞    噴火式 Mk.IX（研發）─→ 噴火式 Mk.XXII
 ```
 
 箭頭即 `prerequisiteStrikerIds`。解鎖條件：所有前置機型已解鎖、`requiresMissionId` 指定的關卡 `clearCount ≥ 1`，且支付 `unlockCost`。解鎖不會消耗前一代機型。Bf109K-4 與 Fw190D-9 可以都研發。所有角色都能使用所有國籍的飛行腳，差別只在補正與魔力門檻。
@@ -456,7 +493,7 @@
 
 | id | boostSpeedMul | boostMpPerSec | reqMpMax | reqMpRegenPerSec | prerequisiteStrikerIds | requiresMissionId | supplyPoints | coreSalvage |
 |---|---|---|---|---|---|---|---|---|
-| `a6m3a_zero22ko` | 1.45 | 5 | 60 | 2.8 | [] | null | 0 | 0 |
+| `a6m3a_zero22ko` | 1.45 | 5 | 60 | 2.8 | [] | null | 2000 | 2 |
 | `a6m5_zero52` | 1.45 | 5.2 | 70 | 3.2 | a6m3a_zero22ko | null | 1500 | 3 |
 | `n1k2j_shidenkai` | 1.5 | 6 | 95 | 4.4 | a6m5_zero52 | null | 4000 | 10 |
 | `j7w1_shinden` | 1.6 | 8.5 | 150 | 7.5 | n1k2j_shidenkai | mission_03 | 9000 | 30 |
@@ -464,7 +501,7 @@
 | `bf109g6` | 1.5 | 5.8 | 85 | 3.9 | bf109g2 | null | 2200 | 4 |
 | `bf109k4` | 1.6 | 7 | 120 | 5.6 | bf109g6 | null | 6000 | 16 |
 | `fw190d9` | 1.55 | 6.6 | 115 | 5.2 | bf109g6 | null | 5800 | 15 |
-| `spitfire_mk9` | 1.5 | 5.5 | 80 | 3.5 | [] | null | 0 | 0 |
+| `spitfire_mk9` | 1.5 | 5.5 | 80 | 3.5 | [] | null | 2000 | 2 |
 | `spitfire_mk22` | 1.55 | 7.2 | 115 | 5.5 | spitfire_mk9 | null | 6000 | 15 |
 
 `visualId` 一律為 `vis.striker.` 加上 `id`。
@@ -526,6 +563,8 @@
 
 ### 各角色的原廠魔力負載率
 
+下表為練度 0；實際出擊另乘練度倍率（`02` §2.6）。
+
 | 飛行腳 | 宮藤芳佳 | 坂本美緒 | 莉涅特・畢曉普 |
 |---|---|---|---|
 | `a6m3a_zero22ko` | 0.36 安全 | 0.60 安全 | 0.56 安全 |
@@ -553,15 +592,16 @@
 | massKg | 19 + M/450（水上 +1.5），限 20–44 |
 | refPayloadKg | 9 + P/120 + (M−E)/250（陸軍單發 +2），限 12–50；缺 P：0.2(M−E) |
 | boostMpPerSec | (3.6 + 0.085×max(0, v−45)) × 類別（噴射與複合機 1.5、火箭 2.6）÷ clamp((R/1200)^0.35, 0.65, 1.55) |
-| reqMpMax | 12 + 1.7(v−40) + 0.022(推力−1500) + 0.25(迴轉−90) + 0.4(載重−18)，限 30–170，蘇穆斯 ×0.95；回復門檻 = ×0.046 |
+| reqMpMax | 12 + 1.7(v−40) + 0.022(推力−1500) + 0.25(迴轉−90) + 0.4(載重−18)，限 30–170，索穆斯 ×0.95；回復門檻 = ×0.046 |
+| 角色加成（選填） `[設計假設]` | `pilotBonus` 除四項倍率外，可有 `boostCostMul`（Boost 耗魔）、`mpRegenMul`（回魔）、`faultMul`（引擎升溫與故障機率）、`searchMul`（鎖定距離，及有雷達機體的搜索距離） |
 | 可靠性 | 1–2 級活塞機與所有噴射／火箭加上 `jetEngine`（Boost 升溫、過熱可能熄火） |
 | radar | 夜戰、各類偵察、飛行艇、連絡機、水上戰鬥機：鎖定距離 ×1.1–1.5，並有常駐偵測 2000–6000 m、2–4 個目標 |
 
 取捨：艦載機迴轉與續航佳；陸軍機推力與載重佳；水偵／夜戰有雷達但慢；噴射／火箭極快但耗魔大且會熄火。
 
-科技樹：`nationality` 為樹、`category` 為分支、`tier` 1–8（依年代，原型機與噴射 +1，且必高於前置）；前置取研究資料的 `predecessorId`（限同國），缺漏時接同國同類的前一代。費用（補給）= [600, 1200, 2200, 3400, 4800, 6400, 8500, 11000][tier−1]（噴射／火箭 ×1.4、連絡 ×0.5）+ 60×(年−1935)；核心 = 補給/450。合計約 90 萬補給、2000 核心。新機型不要求關卡，噴射機不要求 `pilot.jet_test`（以魔力門檻限制）。
+科技樹 `[設計假設]`：`nationality` 為樹、`category` 為分支；`tier` 1–10 只依年代（原型、噴射各 +1），前置年份不得晚於後者，價格隨階級與年份遞增。完整規則、例外（震電）與前置指定表見 `docs/10` §11。純火箭機已移除（存檔版本 3 退還費用）。新機型不要求關卡（震電等例外），噴射機不要求 `pilot.jet_test`（以魔力門檻限制）。
 
-**跨國相容**：蘇穆斯機型帶 `universalAffinity`，任何角色使用都享有同國籍補正；蘇穆斯角色使用任何國籍機型也享有該補正。
+**跨國相容**：索穆斯機型帶 `universalAffinity`，任何角色使用都享有同國籍補正；索穆斯角色使用任何國籍機型也享有該補正。
 
 ## 3.4 `weapons`
 
@@ -691,15 +731,15 @@
 | `dualWieldable` | true | true | true | false | false |
 | `tags` | [] | [] | [] | precision | precision |
 | `massKg` | 22 | 14 | 46 | 17.5 | 52 |
-| `damage` | 24 | 13 | 36 | 220 | 300 |
-| `ap` | 22 | 16 | 34 | 90 | 120 |
-| `coreMul` | 1 | 0.9 | 1.1 | 1.6 | 1.6 |
+| `damage` | 24 | 17 | 36 | 220 | 300 |
+| `ap` | 22 | 18 | 34 | 90 | 120 |
+| `coreMul` | 1 | 1.05 | 1.1 | 1.6 | 1.6 |
 | `fireRateRpm` | 750 | 1200 | 700 | 30 | 45 |
 | `fireMode` | auto | auto | auto | semi | semi |
 | `magSize` | 100 | 200 | 150 | 5 | 10 |
 | `reserveMags` | 9 | 7 | 5 | 9 | 4 |
 | `reloadSec` | 2.8 | 3.4 | 4 | 3 | 4.5 |
-| `heatPerShot` | 2 | 1.6 | 2.9 | 8 | 16 |
+| `heatPerShot` | 2 | 1.4 | 2.9 | 8 | 16 |
 | `coolPerSec` | 13 | 14 | 15 | 10 | 10 |
 | `dispersionDeg` | 0.55 | 0.75 | 0.6 | 0.08 | 0.12 |
 | `recoilDeg` | 0.42 | 0.3 | 0.8 | 4 | 5.5 |
@@ -756,15 +796,15 @@
     "tags": [],
     "massKg": 14,
     "ranged": {
-      "damage": 13,
-      "ap": 16,
-      "coreMul": 0.9,
+      "damage": 17,
+      "ap": 18,
+      "coreMul": 1.05,
       "fireRateRpm": 1200,
       "fireMode": "auto",
       "magSize": 200,
       "reserveMags": 7,
       "reloadSec": 3.4,
-      "heatPerShot": 1.6,
+      "heatPerShot": 1.4,
       "coolPerSec": 14,
       "dispersionDeg": 0.75,
       "recoilDeg": 0.3,
@@ -1011,13 +1051,13 @@
 
 | 改裝 | 目標 | Lv1 補給／殘骸 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---|---|---|---|---|---|
-| `engine_tuning` 引擎調校 | striker | 300／0 | 600／0 | 1000／1 | 1600／2 | 2400／4 |
-| `wing_reinforcement` 翼面強化 | striker | 300／0 | 600／0 | 1000／1 | 1600／2 | 2400／4 |
-| `magic_circuit` 魔力迴路 | striker | 300／0 | 600／0 | 1000／1 | 1600／2 | 2400／4 |
-| `output_amplifier` 出力擴大器 | striker | 300／0 | 600／0 | 1000／1 | 1600／2 | 2400／4 |
+| `engine_tuning` 引擎調校 | striker | 300／0 | 600／0 | 1000／2 | 1600／6 | 2400／12 |
+| `wing_reinforcement` 翼面強化 | striker | 300／0 | 600／0 | 1000／2 | 1600／6 | 2400／12 |
+| `magic_circuit` 魔力迴路 | striker | 300／0 | 600／0 | 1000／2 | 1600／6 | 2400／12 |
+| `output_amplifier` 出力擴大器 | striker | 300／0 | 600／0 | 1000／2 | 1600／6 | 2400／12 |
 | `ammo_conversion` 彈種切換 | weapon | 500／0 | 1500／2 | — | — | — |
-| `feed_system` 供彈系統 | weapon | 200／0 | 400／0 | 700／0 | 1100／1 | 1600／2 |
-| `barrel_cooling` 槍管冷卻 | weapon | 200／0 | 400／0 | 700／0 | 1100／1 | 1600／2 |
+| `feed_system` 供彈系統 | weapon | 200／0 | 400／0 | 700／1 | 1100／3 | 1600／6 |
+| `barrel_cooling` 槍管冷卻 | weapon | 200／0 | 400／0 | 700／1 | 1100／3 | 1600／6 |
 
 | 改裝 | 工程內容 | 取捨 |
 |---|---|---|
@@ -1114,6 +1154,8 @@ u          = min(u_mag, u_heat)
 
 `u` 是比較用估計，不影響戰鬥。面板以主武器與目前彈種計算；副武器近戰另列每次對裝甲與核心的傷害。面板另可顯示極速、加速度、迴轉率、Boost 耗魔、後座與散佈，但上述四項必須在不捲動的情況下可見。狀態除了顏色，也必須有文字與圖示。
 
+**飛行腳 3D 預覽** [設計假設]：配裝的「飛行腳」頁與研發的國家樹，面板最上方顯示目前選看機型（含未解鎖）的左右飛行腳，斜俯視、緩慢旋轉，可左右拖曳（滑鼠另可上下改變仰角）。`render/unitPreview.ts` 使用與出擊相同的 `AssetLibrary` 模型；`ui/screens/unitViewer.ts` 在 3D 模組載入後才開啟，離開該頁或出擊時釋放模型並交還 WebGL context。捲出畫面時不算繪；系統要求減少動態時只在拖曳時重畫；沒有 WebGL 時不顯示。高度 420 px 以下的畫面縮小預覽，使上述四項仍不需捲動。
+
 | 案例 | 配裝 | TWR | L | 破甲 瞬間／持續 | 標準貫穿 AV | 核心 瞬間／持續 |
 |---|---|---|---|---|---|---|
 | TC-A | 芳佳＋零戰二二型甲＋九九式 | 1.81 | 36% 安全 | 235／122 | 22.0 | 300／156 |
@@ -1133,18 +1175,22 @@ u          = min(u_mag, u_heat)
 
 | 頁面 | 欄 | 列 | 連線 |
 |---|---|---|---|
-| 研發・各國飛行腳 | 發展路線（`prerequisiteStrikerIds` 分支另開一欄） | `tier`（羅馬數字） | 每條前置一條 |
+| 研發・各國飛行腳 | 分類（艦載、陸基、重戰・夜戰、噴射、水上、偵察） | 年份，由上到下不遞減；機體少的相鄰年份共用一列，列首標「起–迄」 | 每條前置一條，另加母型到資料夾 |
 | 研發・武器 | `kind` | `weapons[].tier`（選填 1–4，預設 1） | 無（武器沒有前置） |
-| 配裝・飛行腳 | 國籍（組內依發展路線展開） | `tier` | 每條前置一條 |
+| 配裝・飛行腳 | 同研發頁（一次一國） | 同研發頁 | 同研發頁 |
 | 配裝・主武器／副武器 | `kind`（副武器另有「無」欄） | `weapons[].tier` | 無 |
 | 配裝・彈種與雙持 | 分支 | 第一列為裝備中的武器，第二列為彈種與雙持 | 武器到各選項 |
 | 改裝（選定裝備） | 每個 upgrade 一欄 | 等級，I 在最下方 | 由下往上串接 |
 
 節點狀態：裝備中、已解鎖、可研發、資源不足、前置未滿足、任務鎖定。樹可雙向捲動（拖曳或捲軸），欄與階級標頭固定。方向鍵與手把十字鍵優先沿連線移動，走到邊緣時移出樹。研發頁點未研發節點開研發確認；點已擁有或裝備中的節點只顯示資訊並提供「前往配裝」，不直接換裝。出戰角色國籍沒有機型時顯示第一個分頁。
 
+**各國飛行腳版面**：同分類同年有多架時最多並排 2 欄，只在能讓整棵樹變矮時才加欄。有隊長／航空隊機的母型固定在該分類第一欄，隊長機獨占其右側一欄。資料夾卡自成矮列，只有資料夾的欄縮窄。連線走卡片間隙。第一次開啟、或裝備機體已改變時，捲到裝備中的機體；研發頁預設開啟裝備中機體的國家。
+
+**改型折疊**（`10` §3）：樹上平常只列母型與獨立機。有改型的母型正下方有一張資料夾卡（節點 id `family:<母型id>`），顯示「已取得／總數」、裝備中與目前角色專用機；點擊、Enter 或手把 A 展開，改型接在資料夾下方同一欄（依 `tier`、`year`、資料順序），沿用母型的分類與階級帶，卡片自行標階級。一次只展開一個家族。未手動操作過的國家自動展開裝備中改型的家族，換角色時重置；此狀態不寫入存檔。卡片標題以 `【改】【隊】【王】【試】` 區分類別（邊框另有樣式），目前角色有加成者加「★」，詳細面板列出母型、專用加成與噴射缺點。
+
 配裝分頁不再列角色。「角色」分頁不用科技樹，是依國籍分組的卡片清單（組標題為國籍），保留鎖定條件、固有魔法與詳情；右側面板顯示角色詳情。
 
-新增裝備只需改資料：欄、列與連線由 `nationality`、`kind`、`tier`、`prerequisiteStrikerIds`、`slots` 推導。新的國籍或武器類別仍需在 schema 與 `labels.ts` 補名稱；`tier` 上限目前為 4（schema）。
+新增裝備只需改資料：欄、列與連線由 `nationality`、`kind`、`tier`、`prerequisiteStrikerIds`、`slots` 推導。新的國籍或武器類別仍需在 schema 與 `labels.ts` 補名稱；飛行腳 `tier` 上限為 10（schema），武器仍為 4。
 
 ## 3.8 原著考據狀態
 
@@ -1181,3 +1227,30 @@ u          = min(u_mag, u_heat)
 - 配發裝備只在擁有者已加入時視為持有。
 - 驗證：任務 id 必須存在（V-03）；至少一名角色開局可用、`ultimate` 只能在近戰武器（V-06）。
 - 整備庫：未加入角色顯示停用按鈕與「通關某任務後加入」；有 `shieldMpMul < 1` 的角色顯示護盾特長；帶 `ultimate` 的武器顯示次數或解鎖條件。
+
+## 增補：付費機槍定位 `[設計假設]`
+
+免費的九九式不變（前 8 關難度不變），付費機槍調高到至少在一個面向勝過它。數值為單持、普通彈、未改裝，沿用 §3.7 的估算（裝甲以 AV 25 計）；九九式為裝甲瞬 235／續 122、核心瞬 300／續 156、22 kg。
+
+| 武器 | damage | ap | coreMul | 其他變更 | 裝甲 瞬／續 | 核心 瞬／續 | 勝過九九式之處 |
+|---|---|---|---|---|---|---|---|
+| MG42 | 17 | 18 | 1.05 | heatPerShot 1.4 | 169／84 | 357／179 | 露出的核心與輕裝甲、14 kg；攻堅仍弱 |
+| MG131 | 21 | 23 | 0.95 | — | 270／157 | 299／175 | 持續破甲、17 kg；射程較短 |
+| Bren Mk1 | 26 | 26 | 0.9 | reloadSec 2.2 | 232／144 | 195／121 | 精準、不過熱、穿甲、10 kg |
+| M1919A6 | 26 | 25 | 0.95 | — | 217／191 | 206／182 | 機槍中持續火力最高、不過熱 |
+| BAR | 30 | 26 | 0.9 | — | 295／147 | 247／123 | 瞬間破甲、8.8 kg；彈匣小 |
+| DP-28 | 27 | 25 | 0.95 | — | 247／160 | 235／152 | 持續破甲、11.5 kg |
+| Suomi M1931 | 18 | 10 | 1.25 | heatPerShot 1.2 | 26／17 | 319／210 | 近距離核心、4.6 kg |
+| MP40 | 18 | 10 | 1.25 | — | 16／10 | 195／126 | 4 kg、不過熱 |
+| M1911A1 | 30 | 14 | 1.3 | — | 31／15 | 195／91 | 1.1 kg 副武器 |
+
+`02`、`04`、`05` 與 §3.7 的 MG42 黃金表以舊值推導，由 `tests/fixtures/weapons.golden.json` 固定；實際數值以本表與 `data/weapons.json` 為準。
+
+## 增補：整備庫搜尋、任務頁與結算 `[設計假設]`
+
+- **搜尋・篩選**：配裝與研發的飛行腳頁，籌碼列第一項開啟；取代科技樹、跨全部國家。以空白分隔的每個詞都要符合名稱、id、國家、分類、年份、類別或專用角色（忽略全半形、大小寫與標點）。篩選：全部、已擁有、可研發、差資源、專用機；排序：階級、極速、迴轉、推重、負重、費用。先畫 60 張，其餘按「顯示更多」。卡片列出與裝備機的極速（km/h）、迴轉、負重差。
+- 邏輯在純函式 `src/ui/screens/strikerFilter.ts`。輸入時只重畫結果區，不更換輸入框，輸入法不會中斷；Enter 跳到第一張結果，Escape 或手把 B 回科技樹；手把以籌碼操作（無文字輸入）。
+- **研發視窗**：缺前置時有「查看前置」；從搜尋開啟時有「科技樹位置」。
+- **任務頁**：一次一章，預設為下次出擊所在章；卡片顯示獎勵、首次通關加入的角色與開放架數。再按一次已選任務即開簡報。
+- **角色頁**：全部／已加入／未加入篩選、與目前角色的 HP、魔力、回魔、護盾比較，以及目前角色專用機的捷徑。
+- **結算**：成功且有後續任務時「下一關」（開簡報）為預設焦點，並有「再次出擊」；失敗時只有「再次出擊」。再次出擊直接起飛，配裝不合規或過載時改開簡報。出擊時按住未放的 Space／Enter 不會觸發。

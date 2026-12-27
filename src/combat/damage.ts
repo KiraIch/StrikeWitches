@@ -44,7 +44,7 @@ export function createDamagePort(
       }
       const through = magic.absorb(targetId, damage, source.toSource);
       if (through <= 0) return;
-      score?.damaged(Math.min(through, w.hp));
+      if (!source.selfInflicted) score?.damaged(Math.min(through, w.hp));
       w.hp = Math.max(0, w.hp - through);
       bus.emit('combat:actorDamaged', { targetId, sourceId: source.sourceId, amount: through, position: { ...w.position }, toSource: source.ambient ? null : { ...source.toSource } });
       if (w.hp === 0) bus.emit('combat:actorDefeated', { targetId, sourceId: source.sourceId });
@@ -57,6 +57,11 @@ export function createDamagePort(
       w.chillSec = sec;
     },
     heal(targetId, amount) {
+      const ship = convoy.find((s) => s.alive && s.actorId === targetId);
+      if (ship && amount > 0) {
+        ship.hp = Math.min(ship.hpMax, ship.hp + amount);
+        return;
+      }
       if (targetId !== w.actorId || w.hp <= 0 || amount <= 0) return;
       const healed = Math.min(amount, w.hpMax - w.hp);
       if (healed <= 0) return;

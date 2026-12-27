@@ -3,6 +3,7 @@ import type { EventBus } from '../core/eventBus';
 import { formationPoints } from '../core/formation';
 import { add, FORWARD, length, rotate, sub, v3 } from '../core/math';
 import type { DamagePort, EnemyPort } from '../core/ports';
+import { createEventStates, createMissionEvents } from './events';
 import { ratePerformance } from './score';
 import type {
   Difficulty,
@@ -83,6 +84,8 @@ export interface MissionContext {
   /** Performance rank (09 A5); without it the rank is the time tier alone. */
   score?: { state: ScoreState; player: Pick<WitchState, 'hp' | 'hpMax'> };
   difficulty?: Difficulty;
+  /** Drops pickups for the flyer; absent in isolated tests. */
+  supply?(count: number): void;
 }
 
 export interface Mission {
@@ -109,8 +112,12 @@ export function createMission(ctx: MissionContext): Mission {
     reconIndex: 0,
     reconSec: 0,
     huntKills: 0,
+    ...(mission.bounty ? { bounty: { state: 'waiting' as const, actorId: null, timeLeft: mission.bounty.windowSec } } : {}),
     result: null,
   };
+  const eventStates = createEventStates(mission);
+  if (eventStates) state.events = eventStates;
+  const events = createMissionEvents({ mission, state, tuning: ctx.tuning, bus, enemies, supply: (n) => ctx.supply?.(n) });
   /** One resupply per visit: the player has to leave before the zone works again [設計假設]. */
   let served = false;
   let started = false;
@@ -153,6 +160,24 @@ export function createMission(ctx: MissionContext): Mission {
     state.nextWave += 1;
     state.clearedSec = -1;
     bus.emit('mission:waveSpawned', { missionId: mission.id, waveId: `endless_wave_${waveNum}` });
+  }
+
+  /** The side target comes with one wave, stays for a while and leaves without a penalty [設計假設]. */
+  function bountyStep(dt: number): void {
+    const { bounty } = mission;
+    const at = state.bounty;
+    if (!bounty || !at) return;
+    if (at.state === 'waiting' && state.nextWave > bounty.afterWave) {
+      const point = v3(...bounty.centerM);
+      at.actorId = enemies.spawnOptional(bounty.enemyId, point, sub(spawnPoint, point));
+      at.state = 'active';
+    } else if (at.state === 'active') {
+      at.timeLeft = Math.max(0, at.timeLeft - dt);
+      if (at.timeLeft > 0) return;
+      enemies.withdraw(at.actorId!);
+      at.state = 'missed';
+    } else return;
+    bus.emit('mission:bounty', { state: at.state, enemyId: bounty.enemyId });
   }
 
   function end(success: boolean, reason: MissionEndReason): void {
@@ -233,6 +258,8 @@ export function createMission(ctx: MissionContext): Mission {
         if (length(v3(next.x, 0, next.z)) > stop && Math.abs(next.z) > Math.abs(ship.position.z)) continue;
         ship.position = next;
       }
+      bountyStep(dt);
+      events.step(dt);
       const wave = mission.waves[state.nextWave];
       if (!wave) {
         if (mission.objective.type === 'endless') {
@@ -254,6 +281,14 @@ export function createMission(ctx: MissionContext): Mission {
       const { type, targetEnemyId } = mission.objective;
       let coreTaken = false;
       for (const kill of enemies.takeDestroyed()) {
+        if (state.bounty?.state === 'active' && kill.actorId === state.bounty.actorId) {
+          const { reward, enemyId } = mission.bounty!;
+          state.bounty.state = 'won';
+          state.killRewards.supplyPoints += reward.supplyPoints;
+          state.killRewards.coreSalvage += reward.coreSalvage;
+          bus.emit('mission:bounty', { state: 'won', enemyId });
+        }
+        events.destroyed(kill.actorId);
         if (kill.summoned) continue;
         const reward = ctx.rewardsOf(kill.enemyId);
         state.killRewards.supplyPoints += reward.supplyPoints;
@@ -297,7 +332,7 @@ export function createMission(ctx: MissionContext): Mission {
       if (won) return end(true, 'cleared');
       if (player.hp <= 0) end(false, 'defeated');
       else if (survivors() < minShips) end(false, 'convoy_lost');
-      else if (state.timeSec > mission.timeLimitSec + EPS) end(false, 'time_limit');
+      else if (mission.timeLimitSec !== undefined && state.timeSec > mission.timeLimitSec + EPS) end(false, 'time_limit');
     },
 
     finish: (success) => end(success, success ? 'cleared' : 'defeated'),

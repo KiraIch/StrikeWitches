@@ -8,27 +8,59 @@ const json = (p) => JSON.parse(read(p));
 const write = (p, s) => writeFileSync(new URL(p, root), s);
 
 /** Hand-tuned units of the earlier phases: only nationality-independent metadata is added to them. */
+/** Formerly free hand-tuned starters: now researched like any other unit. Performance numbers unchanged. */
+const RESEARCH_COST = { supplyPoints: 2000, coreSalvage: 2 };
 const HAND = {
-  a6m3a_zero22ko: {}, a6m5_zero52: {}, n1k2j_shidenkai: {}, j7w1_shinden: {},
-  bf109g2: {}, bf109g6: {}, bf109k4: {}, fw190d9: {}, spitfire_mk9: {}, spitfire_mk22: {},
+  a6m3a_zero22ko: { unlockCost: RESEARCH_COST }, a6m5_zero52: {}, n1k2j_shidenkai: {}, j7w1_shinden: {},
+  bf109g2: {}, bf109g6: {}, bf109k4: {}, fw190d9: {}, spitfire_mk9: { unlockCost: RESEARCH_COST }, spitfire_mk22: {},
   fw190d6: { category: 'land_single', year: 1944 }, p51d: {}, p51h: {},
   g55_centauro: {}, g55s_strega: { category: 'land_single', year: 1944 },
   vg39: { category: 'land_single', year: 1940 }, vg39bis: { category: 'land_single', year: 1941 },
   mig60: { category: 'land_single', year: 1942 }, i225: { category: 'land_single', year: 1944 },
   p80_jet: {},
 };
+/**
+ * Performance on the same scale as the generated units, so research along a line never goes backwards
+ * (docs/10 §11): speed, turn, thrust, payload, boost cost. Magic demand follows from them [設計假設].
+ */
+const PERF = {
+  a6m3a_zero22ko: [63.5, 119, 2350, 18, 3.9], a6m5_zero52: [66, 116, 2400, 18, 4.2], a6m7_zero63: [67.5, 112, 2520, 24, 4.8],
+  n1k2j_shidenkai: [74.6, 106, 2620, 24, 6.3],
+  bf109g2: [72, 97, 2550, 18, 5.6], bf109g6: [72.5, 94, 2600, 26, 5.8], bf109k4: [79.7, 93, 2850, 24, 7],
+  fw190d9: [77.6, 98, 2900, 34, 6.6], fw190d6: [76, 93, 2600, 30, 6],
+  spitfire_mk9: [74, 108, 2550, 18, 5.5], spitfire_mk22: [81, 102, 2950, 26, 7.2],
+  g55_centauro: [73.2, 97, 2560, 20, 5.6], g55s_strega: [74.5, 98, 2650, 24, 6.3],
+};
+const retune = (s) => {
+  if (!PERF[s.id]) return s;
+  const [maxSpeedMps, turnRateDegPerSec, thrustN, refPayloadKg, boostMpPerSec] = PERF[s.id];
+  const reqMpMax = Math.round(
+    12 + (maxSpeedMps - 40) * 1.7 + (thrustN - 1500) * 0.022 + (turnRateDegPerSec - 90) * 0.25 + (refPayloadKg - 18) * 0.4,
+  );
+  return { ...s, maxSpeedMps, turnRateDegPerSec, thrustN, refPayloadKg, boostMpPerSec, reqMpMax, reqMpRegenPerSec: r1(reqMpMax * 0.046) };
+};
+
 const NATIONS = ['fuso', 'karlsland', 'britannia', 'liberion', 'romagna', 'orussia', 'gallia', 'suomus'];
 /** Heavy multi-engine boats, transports and reconnaissance bombers are not flight units. */
 const BULK = ['flying_boat', 'recon_sea', 'recon_land', 'liaison'];
 const BULK_MTOW_KG = 12000;
 /** Piston fighters with a rocket booster: filed as rockets, but powerHp is the piston's horsepower. */
 const COMPOSITE = ['i250', 'su5'];
+/** Pure rocket interceptors are not in the game for now; research files keep them (composites are jets). */
+const REMOVED = ['me163', 'j8m_shusui', 'bi1'];
+
+/**
+ * Each nation's weakest fighter: free and the default of its witches [設計假設]. Suomus has no
+ * tier 1 fighter, so its lowest one (tier 2) stands in.
+ */
+const STARTERS = ['ki10_type95', 'nimrod', 'he51', 'f2f', 's510', 'cr32', 'i16', 'fokker_d21'];
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const r1 = (v) => Math.round(v * 10) / 10;
 const r2 = (v) => Math.round(v * 100) / 100;
 
 const research = NATIONS.flatMap((n) => json(`docs/research/aircraft_${n}.json`));
+for (const a of research) if (COMPOSITE.includes(a.id)) a.category = 'jet';
 // Ids shorter than the schema allows get a nation prefix.
 for (const a of research) if (a.id.length < 3) a.id = `${a.nation}_${a.id}`;
 for (const a of research) {
@@ -37,7 +69,9 @@ for (const a of research) {
 }
 const byId = new Map(research.map((a) => [a.id, a]));
 const excluded = research.filter((a) => !(a.id in HAND) && BULK.includes(a.category) && a.maxTakeoffKg >= BULK_MTOW_KG);
-const wanted = research.filter((a) => !(a.id in HAND) && !excluded.includes(a));
+const wanted = research.filter((a) => !(a.id in HAND) && !excluded.includes(a) && !REMOVED.includes(a.id));
+const stray = wanted.filter((a) => a.category === 'rocket');
+if (stray.length > 0) throw new Error(`rocket units left: ${stray.map((a) => a.id).join(' ')}`);
 
 const yearTier = (a) => {
   const y = a.firstServiceYear;
@@ -143,6 +177,7 @@ const hand = current.map((s) => {
     ...s,
     category: meta.category ?? src?.category ?? (s.jetEngine ? 'jet' : 'land_single'),
     year: meta.year ?? src.firstServiceYear,
+    ...(meta.unlockCost ? { unlockCost: { ...meta.unlockCost } } : {}),
     ...(s.nationality === 'suomus' ? { universalAffinity: true } : {}),
   };
 });
@@ -159,12 +194,13 @@ function place(a) {
   const data = a.predecessorId;
   if (data && pending.has(data)) place(byId.get(data));
   if (data && placed.get(data)?.nationality === a.nation && placed.get(data).tier < 8) pred = placed.get(data);
-  let tier = Math.max(yearTier(a), pred ? pred.tier + 1 : 1);
+  // The tier follows the year alone; gen-variants relinks a prerequisite that is not below it.
+  const tier = yearTier(a);
   if (!pred) {
     // No usable ancestor in the data: continue the line of the same nation and category.
     pred =
       [...placed.values()]
-        .filter((s) => s.nationality === a.nation && s.category === a.category && s.tier < tier && s.year <= a.firstServiceYear)
+        .filter((s) => s.nationality === a.nation && s.category === a.category && s.tier <= tier && s.year <= a.firstServiceYear)
         .sort((x, y) => y.tier - x.tier || y.year - x.year)[0] ?? null;
   }
   const jet = engine(a);
@@ -179,7 +215,7 @@ function place(a) {
     ...stats(a),
     prerequisiteStrikerIds: pred ? [pred.id] : [],
     requiresMissionId: null,
-    unlockCost: cost(tier, a),
+    unlockCost: STARTERS.includes(a.id) ? { supplyPoints: 0, coreSalvage: 0 } : cost(tier, a),
     visualId: `vis.striker.${a.id}`,
     ...(jet ? { jetEngine: jet } : {}),
     ...(radar ? { radar } : {}),
@@ -201,7 +237,10 @@ const PAINT = {
   gallia: ['#9DB4C0', '#F1C0B9', 'sharp', 0.84],
   suomus: ['#D8DEE4', '#4F6D9A', 'ring', 1],
 };
+// `form` is written in visuals.json by hand; a rebuilt look keeps it.
+const forms = new Map(json('data/visuals.json').strikers.map((l) => [l.assetId, l.form]));
 const look = (s) => {
+  const form = forms.get(s.visualId);
   const [hull, trim, nose, girth] = PAINT[s.nationality];
   const jet = s.category === 'jet' || s.category === 'rocket';
   const heavy = ['land_twin', 'night', 'flying_boat'].includes(s.category);
@@ -219,6 +258,7 @@ const look = (s) => {
     extra: water ? 'floats' : heavy ? 'sidepods' : scout ? 'belly' : 'none',
     pushVanes: false,
     ...(jet ? { isJet: true } : {}),
+    ...(form ? { form } : {}),
   };
 };
 
@@ -226,7 +266,7 @@ const look = (s) => {
 const pretty = (v) =>
   JSON.stringify(v, null, 2).replace(/\[\n\s+([^[\]{}]*?)\n\s*\]/g, (_, body) => `[${body.replace(/,\n\s+/g, ', ')}]`) + '\n';
 
-const items = [...hand, ...made];
+const items = [...hand, ...made].map(retune);
 write('data/strikers.json', pretty({ schemaVersion: 1, items }));
 
 const generated = new Set(made.map((s) => s.visualId));
@@ -246,8 +286,9 @@ assets.items = [
 write('data/assets.json', pretty(assets));
 
 // visuals.json keeps one recipe per line, so only the striker block is replaced.
+// The variant looks stay for gen-variants, which reads their `form` back.
 const text = read('data/visuals.json');
-const lines = [...json('data/visuals.json').strikers.filter((l) => !stale(l.assetId)), ...made.map(look)];
+const lines = [...json('data/visuals.json').strikers.filter((l) => !stale(l.assetId) || l.assetId.startsWith('vis.striker.v_')), ...made.map(look)];
 const block = `"strikers": [\n${lines.map((l) => `    ${JSON.stringify(l)}`).join(',\n')}\n  ]`;
 write('data/visuals.json', text.replace(/"strikers": \[\n[\s\S]*?\n {2}\]/, () => block));
 

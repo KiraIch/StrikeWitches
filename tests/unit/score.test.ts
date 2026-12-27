@@ -66,7 +66,7 @@ describe('waves and survive (09 A4)', () => {
 
   it('survive wins at the target time, and wins a tie with defeat', () => {
     const s = run('mission_05');
-    s.world.mission!.timeSec = 209.999;
+    s.world.mission!.timeSec = 149.999;
     s.world.player.hp = s.world.player.hpMax;
     s.step(input());
     expect(s.world.mission!.result).toMatchObject({ success: true, reason: 'cleared' });
@@ -76,7 +76,7 @@ describe('waves and survive (09 A4)', () => {
     const data = registry.mission(id);
     const s = run(id);
     let idle = 0;
-    while (!s.world.mission!.result && s.world.mission!.timeSec < data.timeLimitSec) {
+    while (!s.world.mission!.result && s.world.mission!.timeSec < (data.timeLimitSec ?? data.rankTimeSec.b)) {
       s.world.player.hp = s.world.player.hpMax;
       for (const ship of s.world.convoy) ship.hp = ship.hpMax;
       // The test input: every enemy is shot down after five seconds in the air.

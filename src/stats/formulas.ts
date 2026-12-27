@@ -99,6 +99,10 @@ export function magicLoad(
   return clamp(Math.max(lMax, lReg), 0, t.magic.loadMax);
 }
 
+/** Share of a unit's magic demand left to a pilot after the given number of cleared campaign missions. */
+export const trainingMul = (t: Tuning, cleared: number): number =>
+  Math.max(t.magic.trainMin, 1 - t.magic.trainPerMission * Math.max(0, cleared));
+
 export interface DeriveInput {
   tuning: Tuning;
   character: CharacterData;
@@ -110,6 +114,8 @@ export interface DeriveInput {
   strikerLevels?: UpgradeLevels;
   mainLevels?: UpgradeLevels;
   secondaryLevels?: UpgradeLevels;
+  /** Campaign missions cleared. */
+  training?: number;
 }
 
 export function deriveStats(input: DeriveInput): DerivedStats {
@@ -141,17 +147,22 @@ export function deriveStats(input: DeriveInput): DerivedStats {
     c.nationality === 'suomus' ||
     !!k.universalAffinity ||
     c.tags.includes('affinity.universal');
+  // Stacks with the same-nation bonus (10 §2).
+  const bonus = k.pilotBonus?.find((b) => b.characterIds.includes(c.id));
   const maxSpeedMps =
     k.maxSpeedMps *
+    (bonus?.speedMul ?? 1) *
     uk.mul('maxSpeedMps') *
     clamp(massRatio ** f.speedExp, f.speedFactorMin, f.speedFactorMax);
-  const accelMps2 = ((f.accelCoef * thrustN) / totalMassKg) * (sameNation ? t.affinity.accelMul : 1);
+  const accelMps2 =
+    ((f.accelCoef * thrustN) / totalMassKg) * (sameNation ? t.affinity.accelMul : 1) * (bonus?.accelMul ?? 1);
   const dualTurn = dualWield ? 1 - (1 - t.combat.dualTurnMul) * (1 - strength) : 1;
   const turnRateDegPerSec =
     k.turnRateDegPerSec *
     uk.mul('turnRateDegPerSec') *
     clamp(handlingRatio ** f.turnExp, f.turnFactorMin, f.turnFactorMax) *
     (sameNation ? t.affinity.turnMul : 1) *
+    (bonus?.turnMul ?? 1) *
     dualTurn;
   const climbFactor = clamp(f.climbBase + f.climbPerTwr * twr, f.climbMin, f.climbMax);
 
@@ -159,12 +170,13 @@ export function deriveStats(input: DeriveInput): DerivedStats {
     t,
     k.reqMpMax,
     k.reqMpRegenPerSec,
-    uk.mul('reqMagic') * (sameNation ? t.affinity.reqMul : 1),
+    uk.mul('reqMagic') * (sameNation ? t.affinity.reqMul : 1) * (bonus?.reqMul ?? 1) * trainingMul(t, input.training ?? 0),
     c.mpMax,
     c.mpRegenPerSec,
   );
   const over = overloadMultipliers(t, load);
-  const mpRegenPerSec = c.mpRegenPerSec * uk.mul('mpRegenPerSec') * over.mpRegenMul;
+  const regen = bonus?.mpRegenMul ?? 1;
+  const mpRegenPerSec = c.mpRegenPerSec * uk.mul('mpRegenPerSec') * over.mpRegenMul * regen;
   const shieldEff = c.shieldStrength * uk.mul('shieldStrength') * over.shieldDecayMul;
 
   const grip = gripPenalty(t, mainMass, c.gripLimitKg);
@@ -188,7 +200,11 @@ export function deriveStats(input: DeriveInput): DerivedStats {
     climbFactor,
     magicLoad: load,
     ...over,
+    mpRegenMul: over.mpRegenMul * regen,
     mpRegenPerSec,
+    ...(bonus?.boostCostMul !== undefined ? { boostCostMul: bonus.boostCostMul } : {}),
+    ...(bonus?.faultMul !== undefined ? { faultMul: bonus.faultMul } : {}),
+    ...(bonus?.searchMul !== undefined ? { searchMul: bonus.searchMul } : {}),
     blockMpPerDamage: t.magic.shieldBlockMpPerDamage / Math.max(shieldEff, 1e-6),
     gripPenalty: grip,
     recoilPerShotDeg: perShot,

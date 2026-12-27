@@ -20,7 +20,9 @@ describe('the eight-nation research tree', () => {
       for (const id of s.prerequisiteStrikerIds) expect(registry.striker(id).nationality, s.id).toBe(s.nationality);
     }
     const free = strikers.filter((s) => s.unlockCost.supplyPoints === 0).map((s) => s.id);
-    expect(free).toHaveLength(2);
+    // One weakest fighter per nation.
+    expect(free).toHaveLength(8);
+    expect(new Set(free.map((id) => registry.striker(id).nationality)).size).toBe(8);
   });
 
   it('gives categories their trade-offs', () => {
@@ -33,24 +35,20 @@ describe('the eight-nation research tree', () => {
   it('reads the thrust of pure jets and rockets whichever field records it', () => {
     // 2700 + 0.6 x kgf, rounded to 10.
     expect(registry.striker('me262').thrustN).toBe(3900);
-    expect(registry.striker('me163').thrustN).toBe(3600);
     expect(registry.striker('he162').thrustN).toBe(3290);
-    expect(registry.striker('bi1').thrustN).toBe(2880);
-    expect(registry.striker('j8m_shusui').thrustN).toBe(3600);
   });
 
-  it('treats piston-plus-rocket composites as piston units with a booster', () => {
+  it('keeps piston-plus-rocket composites as jets with a booster', () => {
     for (const id of ['i250', 'su5']) {
       const s = registry.striker(id);
-      expect(s.thrustN, id).toBeLessThan(registry.striker('me163').thrustN);
+      expect(s.category, id).toBe('jet');
+      expect(s.thrustN, id).toBeLessThan(registry.striker('me262').thrustN);
       expect(s.boostSpeedMul, id).toBe(1.35);
-      expect(s.boostMpPerSec, id).toBeLessThan(registry.striker('me163').boostMpPerSec * 0.7);
     }
   });
 
-  it('turns the Shusui about as well as its Me 163 pattern', () => {
-    const gap = registry.striker('j8m_shusui').turnRateDegPerSec - registry.striker('me163').turnRateDegPerSec;
-    expect(Math.abs(gap)).toBeLessThanOrEqual(5);
+  it('leaves the pure rocket interceptors out', () => {
+    for (const id of ['me163', 'j8m_shusui', 'bi1']) expect(strikers.map((s) => s.id)).not.toContain(id);
   });
 
   it('has no unit that beats every other one', () => {

@@ -3,11 +3,12 @@ import type { EventBus } from '../core/eventBus';
 import { angleBetweenDeg, FORWARD, length, normalize, quatLookAt, rotate, sub, type Vec3 } from '../core/math';
 import { Pool } from '../core/pool';
 import { armorEfficiency, penetration } from '../stats/formulas';
-import type { EnemyPort, ScorePort } from '../core/ports';
+import { WING_PREFIX, type EnemyPort, type ScorePort } from '../core/ports';
 import { formationPoints } from '../core/formation';
 import type { RngState } from '../core/rng';
 import { nextRandom } from '../core/rng';
 import type {
+  Blast,
   ConvoyShip,
   CoreData,
   CoreStateName,
@@ -15,6 +16,7 @@ import type {
   EnemyBolt,
   EnemyData,
   EnemyState,
+  EnemyTactics,
   PlateStateName,
   Tuning,
 } from '../core/types';
@@ -25,9 +27,13 @@ import {
   compareHits,
   coreDataOf,
   cutBeams,
+  focusPoint,
   isMarked,
+  isOpen,
   meleeHit,
   raycastEnemy,
+  toVec,
+  worldPoint,
 } from './hitbox';
 
 /** 01 §1.2 */
@@ -46,6 +52,10 @@ export interface EnemyContext {
   /** Mission multipliers enemyHpMul and enemyDamageMul. */
   hpMul: number;
   damageMul: number;
+  /** Mission multipliers for flight speed, rate of fire and bolt speed; 1 when absent. */
+  speedMul?: number;
+  fireRateMul?: number;
+  boltSpeedMul?: number;
   /** Running counters, kept in plain data so WorldState stays comparable. */
   ids: { actor: number; attack: number };
   /** Ships to protect; empty outside an escort mission. */
@@ -58,7 +68,18 @@ export interface EnemyContext {
   shipDamageMul?: number;
   telegraphMul?: number;
   attackTokens?: number;
+  /** Marked spots about to go off; absent in isolated tests. */
+  blasts?: Pool<Blast>;
+  /** Mines shot down this step, still to hurt what is around them. */
+  detonations?: { position: Vec3; radiusM: number; damage: number; sourceId: string }[];
+  /** Called for every enemy shot down by the player's side. */
+  onKill?(enemy: EnemyState, data: EnemyData): void;
 }
+
+/** Everyone who fights for the player: the flyer herself and her companions. */
+const isAlly = (sourceId: string): boolean => sourceId === 'player' || sourceId.startsWith(WING_PREFIX);
+/** Source id of an enemy that falls with its parent. */
+export const LINK_SOURCE = 'link';
 
 const freshCore = (core: CoreData, hpMul: number) => ({
   state: 'HIDDEN' as const,
@@ -115,14 +136,28 @@ export function spawnEnemy(ctx: EnemyContext, enemyId: string, position: Vec3, f
     phaseIndex: -1,
     summoned,
     split: false,
-    disguised: data.traits.disguise !== null,
+    disguised: data.traits.disguise !== null || !!data.tactics?.cloak,
     cloud: data.traits.cloudShield ? { hp: data.traits.cloudShield.hp * ctx.hpMul, sinceHitSec: 0 } : null,
     attack: null,
     attackCooldowns: {},
     attackLock: 0,
     waitSec: 0,
+    guardedBy: null,
+    tethered: false,
+    optional: false,
+    withdrawn: false,
+    cloakSec: data.tactics?.cloak ? 0 : null,
+    tacticSec: 0,
+    windupSec: 0,
+    fuseSec: -1,
+    recoverSec: 0,
     alive: true,
   };
+  const wander = data.tactics?.shift;
+  if (wander) {
+    const start = wander.plateIds[Math.floor(nextRandom(ctx.rng) * wander.plateIds.length)];
+    enemy.coreSlot = data.plates.findIndex((p) => p.id === start);
+  }
   ctx.list.push(enemy);
   if (!summoned) ctx.score?.spawned(data.threat);
   ctx.bus.emit('enemy:spawned', { actorId: enemy.actorId, enemyId: data.id });
@@ -151,11 +186,48 @@ export function destroyEnemy(ctx: EnemyContext, enemy: EnemyState, sourceId = 'p
   for (const bolt of ctx.bolts.items) {
     if (bolt.active && bolt.ownerId === enemy.actorId && bolt.fadeSec === 0) bolt.fadeSec = BOLT_FADE_SEC;
   }
+  for (const blast of ctx.blasts?.items ?? []) if (blast.active && blast.ownerId === enemy.actorId) ctx.blasts!.release(blast);
   const data = ctx.enemyData(enemy.defId);
   ctx.destroyed.push({ actorId: enemy.actorId, enemyId: enemy.defId, summoned: enemy.summoned });
   // A summon still keeps a chain going; its threat only never entered the total.
   if (sourceId === 'player') ctx.score?.killed(enemy.summoned ? 0 : data.threat);
+  else if (isAlly(sourceId)) ctx.score?.assisted?.(enemy.summoned ? 0 : data.threat);
+  if (isAlly(sourceId)) ctx.onKill?.(enemy, data);
   ctx.bus.emit('enemy:destroyed', { actorId: enemy.actorId, enemyId: enemy.defId, position: { ...enemy.position }, sourceId, sizeClass: data.sizeClass });
+  if (sourceId !== LINK_SOURCE) lastAct(ctx, enemy, data, sourceId);
+  for (const child of ctx.list) if (child.alive && child.tethered && child.parentId === enemy.actorId) destroyEnemy(ctx, child, LINK_SOURCE);
+}
+
+function holdFire(enemy: EnemyState, sec: number): void {
+  enemy.attack = null;
+  enemy.windupSec = 0;
+  if (enemy.mirrorSec) enemy.mirrorSec = 0;
+  enemy.attackLock = Math.max(enemy.attackLock, sec);
+}
+
+/** The small ones near a fallen leader go down with it, credited to whoever shot it; the rest lose the thread. */
+function breakCommand(ctx: EnemyContext, leader: EnemyState, rule: NonNullable<EnemyTactics['command']>, sourceId: string): void {
+  ctx.bus.emit('enemy:tactic', { actorId: leader.actorId, enemyId: leader.defId, kind: 'command_broken' });
+  for (const e of [...ctx.list]) {
+    if (!e.alive || e.optional || length(sub(e.position, leader.position)) > rule.rangeM) continue;
+    const data = ctx.enemyData(e.defId);
+    if (data.tactics?.fuse) continue;
+    if (data.sizeClass === 'small') destroyEnemy(ctx, e, sourceId);
+    else holdFire(e, rule.stunSec);
+  }
+}
+
+/** What some types leave behind when they are shot down (11 §1). */
+function lastAct(ctx: EnemyContext, enemy: EnemyState, data: EnemyData, sourceId: string): void {
+  const { pods, fuse, command } = data.tactics ?? {};
+  if (command) breakCommand(ctx, enemy, command, sourceId);
+  if (fuse) ctx.detonations?.push({ position: { ...enemy.position }, radiusM: fuse.blastRadiusM, damage: fuse.enemyDamage, sourceId });
+  if (!pods) return;
+  data.plates.forEach((plate, i) => {
+    if (!pods.plateIds.includes(plate.id) || enemy.plates[i]!.state === 'BROKEN') return;
+    const at = worldPoint(enemy, toVec(plate.offsetM));
+    spawnEnemy(ctx, pods.childEnemyId, at, sub(at, enemy.position), true).parentId = enemy.actorId;
+  });
 }
 
 /** Every plate and the cloud come back at full strength. */
@@ -166,6 +238,22 @@ function restoreShell(ctx: EnemyContext, enemy: EnemyState, data: EnemyData): vo
     setPlate(ctx, enemy, i, 'INTACT');
   });
   if (enemy.cloud && data.traits.cloudShield) enemy.cloud.hp = data.traits.cloudShield.hp * ctx.hpMul;
+}
+
+/** Hit points left in the whole shell, as a share; an open plate counts as nothing. */
+export function shellShare(ctx: EnemyContext, enemy: EnemyState, data: EnemyData): number {
+  const full = data.plates.reduce((sum, p) => sum + p.hp * ctx.hpMul, 0);
+  return enemy.plates.reduce((sum, p) => sum + (isOpen(p) ? 0 : p.hp), 0) / full;
+}
+
+/** Every plate gains this share of its strength, and an open one closes again. */
+export function knitShell(ctx: EnemyContext, enemy: EnemyState, data: EnemyData, share: number): void {
+  enemy.plates.forEach((plate, i) => {
+    const max = data.plates[i]!.hp * ctx.hpMul;
+    plate.hp = Math.min(max, (isOpen(plate) ? 0 : plate.hp) + share * max);
+    plate.timer = 0;
+    setPlate(ctx, enemy, i, plate.hp <= max * ctx.tuning.combat.crackedRatio ? 'CRACKED' : 'INTACT');
+  });
 }
 
 /** The first core falls but the true core takes over and the body re-forms (04 §4.0) [設計假設]. */
@@ -202,40 +290,82 @@ function split(ctx: EnemyContext, enemy: EnemyState, data: EnemyData): void {
 }
 
 /** Posing ends when the player comes close, or on the first hit or mark (04 §4.0). */
-export function reveal(enemy: EnemyState): void {
+export function reveal(enemy: EnemyState, data: EnemyData): void {
   enemy.disguised = false;
+  if (data.tactics?.cloak) enemy.cloakSec = data.tactics.cloak.visibleSec;
+}
+
+/** Share of the damage that gets through a hull sealed by a boss stage [設計假設]. */
+const SEALED_MUL = 0.1;
+
+/** Share of the damage that reaches an enemy: sealed, behind mirrors, covered by a guard, or hanging still. */
+function takenMul(ctx: EnemyContext, enemy: EnemyState, data: EnemyData): number {
+  const open = (enemy.recoverSec > 0 ? (data.tactics?.recover?.damageMul ?? 1) : 1) * (enemy.sealSec ? SEALED_MUL : 1) * (enemy.mirrorSec ? (data.tactics?.mirror?.damageMul ?? 1) : 1);
+  if (enemy.guardedBy === null || isMarked(enemy, ctx.bus.simTime)) return open;
+  const guard = ctx.list.find((e) => e.alive && e.actorId === enemy.guardedBy);
+  return open * (guard ? (ctx.enemyData(guard.defId).tactics?.guard?.damageMul ?? 1) : 1);
+}
+
+/** What a shot does besides its damage: it heats raised mirrors and shakes a mending thread. */
+function feelHit(enemy: EnemyState, data: EnemyData, damage: number, sourceId: string): void {
+  // Mirrors answer the flyer alone; companions and friendly guns only see their shots glance off.
+  if (enemy.mirrorSec ? sourceId === 'player' : data.tactics?.mend && enemy.windupSec > 0) enemy.stress = (enemy.stress ?? 0) + damage;
 }
 
 export function createEnemyPort(ctx: EnemyContext): EnemyPort {
   const find = (actorId: string) => ctx.list.find((e) => e.alive && e.actorId === actorId);
   const living = () => ctx.list.filter((e) => e.alive);
   const inRange = (center: Vec3, rangeM: number) =>
-    living().filter((e) => e.core && length(sub(e.position, center)) <= rangeM);
+    living().filter((e) => e.core && length(sub(e.position, center)) - boundingRadius(ctx.enemyData(e.defId)) <= rangeM);
   const markMul = (actorId: string) => {
     const e = find(actorId);
     return e && isMarked(e, ctx.bus.simTime) ? e.core!.markMul : 1;
   };
   return {
     spawn: (enemyId, position, facing) => spawnEnemy(ctx, enemyId, position, facing).actorId,
-    aliveCount: () => living().length,
+    spawnOptional(enemyId, position, facing) {
+      const enemy = spawnEnemy(ctx, enemyId, position, facing, true);
+      enemy.optional = true;
+      return enemy.actorId;
+    },
+    withdraw(actorId) {
+      const enemy = find(actorId);
+      if (enemy) Object.assign(enemy, { alive: false, withdrawn: true, attack: null });
+    },
+    jam(sec, shellCut) {
+      for (const enemy of living().filter((e) => !e.optional)) {
+        const data = ctx.enemyData(enemy.defId);
+        reveal(enemy, data);
+        holdFire(enemy, sec);
+        enemy.plates.forEach((plate, i) => {
+          if (plate.state === 'BROKEN') return;
+          const max = data.plates[i]!.hp * ctx.hpMul;
+          // It cracks the shell and leaves the breaking to the player.
+          plate.hp = Math.max(Math.min(1, plate.hp), plate.hp - shellCut * max);
+          if (plate.state === 'INTACT' && plate.hp <= max * ctx.tuning.combat.crackedRatio) setPlate(ctx, enemy, i, 'CRACKED');
+        });
+      }
+    },
+    aliveCount: () => living().filter((e) => !e.optional).length,
     takeDestroyed: () => ctx.destroyed.splice(0),
     countAlive: (ids) =>
       living().filter((e) => !e.summoned && (ids.includes(e.actorId) || (e.parentId !== null && ids.includes(e.parentId)))).length,
-    // A disguised enemy is not yet something to lock on to.
+    // A disguised enemy is not yet something to lock on to, and a mine would only steal the lock.
     targets: () =>
-      living().filter((e) => !e.disguised).map((e) => ({
+      living().filter((e) => !e.disguised && !ctx.enemyData(e.defId).tactics?.fuse).map((e) => ({
         actorId: e.actorId,
-        position: e.position,
+        position: focusPoint(ctx.enemyData(e.defId), e),
         velocity: e.velocity,
         radiusM: boundingRadius(ctx.enemyData(e.defId)),
         hasCore: e.core !== null,
+        ...(e.sealSec ? { sealed: true } : {}),
       })),
     countMarkable: (center, rangeM) => inRange(center, rangeM).length,
     markCores(center, rangeM, until, mul, reveals, skipDisguised = false) {
-      const marked = inRange(center, rangeM).filter((e) => !skipDisguised || !e.disguised);
+      const marked = inRange(center, rangeM).filter((e) => !skipDisguised || !e.disguised || e.cloakSec !== null);
       for (const e of marked) {
         Object.assign(e.core!, { markedUntil: until, markMul: mul, markReveals: reveals });
-        if (reveals) reveal(e);
+        if (reveals) reveal(e, ctx.enemyData(e.defId));
       }
       return marked.length;
     },
@@ -274,6 +404,13 @@ export function createEnemyPort(ctx: EnemyContext): EnemyPort {
       const [hit] = raycastEnemy(ctx.enemyData(e.defId), e, from, direction, Number.MAX_SAFE_INTEGER);
       return hit?.distance ?? length(sub(e.position, from));
     },
+    aimPoint(actorId) {
+      const e = find(actorId);
+      if (!e) return null;
+      const data = ctx.enemyData(e.defId);
+      const core = coreDataOf(data, e);
+      return core && e.core && anySectorOpen(data, e) ? worldPoint(e, toVec(core.offsetM)) : { ...focusPoint(data, e) };
+    },
     clearBolts(center, radiusM) {
       let count = 0;
       for (const bolt of ctx.bolts.items) {
@@ -299,22 +436,28 @@ export function createEnemyPort(ctx: EnemyContext): EnemyPort {
 
     applyPlateDamage(actorId, plateId, damage, efficiency, position, sourceId = 'player') {
       const enemy = find(actorId);
-      if (!enemy) return;
-      reveal(enemy);
+      if (!enemy) return false;
       const data = ctx.enemyData(enemy.defId);
-      const kind = efficiency >= 1 ? 'pierce' : efficiency <= 0.35 ? 'glance' : 'normal';
+      reveal(enemy, data);
+      const taken = takenMul(ctx, enemy, data);
+      damage *= taken;
+      const kind = taken < 1 || efficiency <= 0.35 ? 'glance' : efficiency >= 1 ? 'pierce' : 'normal';
       const hit = { actorId, plateId, damage, efficiency, position, sourceId, kind } as const;
       if (plateId === CLOUD_ID) {
-        if (!enemy.cloud) return;
+        if (!enemy.cloud) return false;
+        feelHit(enemy, data, damage, sourceId);
+        const held = enemy.cloud.hp > 0;
         enemy.cloud.hp = Math.max(0, enemy.cloud.hp - damage);
         enemy.cloud.sinceHitSec = 0;
         if (sourceId === 'player') ctx.score?.hit();
         ctx.bus.emit('enemy:plateHit', hit);
-        return;
+        return held && enemy.cloud.hp === 0;
       }
       const index = data.plates.findIndex((p) => p.id === plateId);
       const plate = enemy.plates[index];
-      if (!plate || plate.state === 'BROKEN') return;
+      if (!plate || plate.state === 'BROKEN') return false;
+      // A shot into a hole neither heats the mirrors nor breaks the knitting.
+      feelHit(enemy, data, damage, sourceId);
       const max = data.plates[index]!.hp * ctx.hpMul;
       plate.hp = Math.max(0, plate.hp - damage);
       if (sourceId === 'player') ctx.score?.hit();
@@ -331,14 +474,17 @@ export function createEnemyPort(ctx: EnemyContext): EnemyPort {
       } else if (plate.state === 'INTACT' && plate.hp <= max * ctx.tuning.combat.crackedRatio) {
         setPlate(ctx, enemy, index, 'CRACKED');
       }
+      return plate.hp === 0;
     },
 
     applyCoreDamage(actorId, damage, position, sourceId = 'player') {
       const enemy = find(actorId);
       const core = enemy?.core;
       if (!enemy || !core || damage <= 0) return;
-      reveal(enemy);
       const data = ctx.enemyData(enemy.defId);
+      reveal(enemy, data);
+      damage *= takenMul(ctx, enemy, data);
+      feelHit(enemy, data, damage, sourceId);
       const hidden = !anySectorOpen(data, enemy);
       // One hit never carries past the next boss stage that has not been entered [設計假設].
       const next = data.phases?.[enemy.phaseIndex + 1];
@@ -372,8 +518,9 @@ function enterPhase(ctx: EnemyContext, enemy: EnemyState, data: EnemyData): void
   if (core.lowestHp > next.coreHpBelow * coreData.hp * ctx.hpMul + 1e-6) return;
   enemy.phaseIndex += 1;
   enemy.attack = null;
-  enemy.attackLock = next.staggerSec;
+  enemy.attackLock = Math.max(enemy.attackLock, next.staggerSec);
   if (next.restoreShell) restoreShell(ctx, enemy, data);
+  if (next.sealSec) enemy.sealSec = next.sealSec;
   const s = next.summon;
   if (s) {
     for (const at of formationPoints(s.formation, s.count, enemy.position, s.spacingM)) {
@@ -395,6 +542,7 @@ export function updateEnemyParts(ctx: EnemyContext, dt: number): void {
   for (const enemy of ctx.list) {
     if (!enemy.alive) continue;
     const data = ctx.enemyData(enemy.defId);
+    if (enemy.sealSec) enemy.sealSec = Math.max(0, enemy.sealSec - dt);
     enterPhase(ctx, enemy, data);
     enemy.plates.forEach((plate, i) => {
       const max = data.plates[i]!.hp * ctx.hpMul;

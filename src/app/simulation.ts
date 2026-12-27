@@ -1,5 +1,6 @@
 /** WorldState and the fixed step, in the order of 01 §1.5 (modules of later phases are absent). */
 import { createAbilities } from '../ability/ability';
+import { dashGuardMul, stepDash } from '../stats/dash';
 import { stepLock } from '../combat/lock';
 import { stepMelee } from '../combat/melee';
 import { stepUltimate } from '../combat/ultimate';
@@ -24,6 +25,9 @@ import type { DamagePort,  EnemyPort, MagicPort, ModifierPort } from '../core/po
 import { createRng, type RngState } from '../core/rng';
 import {
   emptyInput,
+  type Blast,
+  type Pickup,
+  type Wingman,
   type AmmoType,
   type Difficulty,
   type ScoreState,
@@ -41,6 +45,9 @@ import {
 import type { Registry } from '../data/registry';
 import { stepEnemyAi } from '../enemy/ai';
 import { resolveEnemyHits } from '../enemy/attacks';
+import { createBlastPool, stepTactics } from '../enemy/tactics';
+import { createWingmen, stepWingmen } from '../combat/wingmen';
+import { createPickupPool, createRewards } from '../mission/pickups';
 import { createBoltPool, createEnemyPort, spawnEnemy, updateEnemyParts, type EnemyContext } from '../enemy/enemies';
 import { beginEvade, stepFlight } from '../flight/flight';
 import { updateLook, type LookState } from '../flight/look';
@@ -61,6 +68,10 @@ export interface WorldState {
   projectiles: ProjectilePool;
   enemies: EnemyState[];
   bolts: Pool<EnemyBolt>;
+  /** Marked spots about to go off. */
+  blasts: Pool<Blast>;
+  pickups: Pool<Pickup>;
+  wingmen: Wingman[];
   triggers: Record<Slot, Trigger>;
   /** Time scale of this step, for effects drawn outside the simulation. */
   timeScale: number;
@@ -88,6 +99,8 @@ export interface SimulationOptions {
   mission?: MissionData;
   /** Fixed for the whole sortie; missions only. */
   difficulty?: Difficulty;
+  /** Character ids of the companions, at most three; none by default. */
+  wingmen?: readonly string[];
 }
 
 export interface Simulation {
@@ -102,13 +115,13 @@ export interface Simulation {
   damage: DamagePort;
 }
 
-const passiveSense = (radar: RadarData) => ({ rangeM: radar.senseRangeM, count: radar.senseCount, leadSec: 0 });
+const passiveSense = (radar: RadarData, searchMul = 1) => ({ rangeM: radar.senseRangeM * searchMul, count: radar.senseCount, leadSec: 0 });
 
 export function createSimulation(
   registry: Registry,
   selection: Selection,
   bus: EventBus,
-  { magic: magicOverride, spawns = [], respawnSec, seed = RANDOM_SEED, mission: missionData, difficulty = 'normal' }: SimulationOptions = {},
+  { magic: magicOverride, spawns = [], respawnSec, seed = RANDOM_SEED, mission: missionData, difficulty = 'normal', wingmen = [] }: SimulationOptions = {},
 ): Simulation {
   const { tuning } = registry;
   const { loadout } = selection;
@@ -169,6 +182,8 @@ export function createSimulation(
     shieldLock: 0,
     abilityActiveTimer: 0,
     abilityCooldown: 0,
+    abilityCooldownCutSec: 0,
+    dash: null,
     recoilPitchDeg: 0,
     recoilYawDeg: 0,
     lockTargetId: null,
@@ -180,8 +195,8 @@ export function createSimulation(
       selection.ultimate && secondary?.ultimate
         ? { usesLeft: secondary.ultimate.usesPerSortie, chargeSec: 0, cooldownSec: 0 }
         : null,
-    sense: striker.radar ? passiveSense(striker.radar) : null,
-    baseSense: striker.radar ? passiveSense(striker.radar) : null,
+    sense: striker.radar ? passiveSense(striker.radar, derived.searchMul) : null,
+    baseSense: striker.radar ? passiveSense(striker.radar, derived.searchMul) : null,
     sniperMode: false,
     jetHeat: 0,
     jetFaultSec: 0,
@@ -207,6 +222,9 @@ export function createSimulation(
     projectiles: createProjectilePool(),
     enemies: [],
     bolts: createBoltPool(),
+    blasts: createBlastPool(),
+    pickups: createPickupPool(),
+    wingmen: createWingmen(wingmen, player),
     triggers: { main: createTrigger(), secondary: createTrigger() },
     timeScale: 1,
   };
@@ -240,9 +258,12 @@ export function createSimulation(
     applyToActor(targetId, amount, source) {
       // Foresight dodges attacks aimed at the caster; the sea cannot be foreseen away.
       const mul = targetId === player.actorId && source.sourceId !== 'sea' ? modifiers.damageTakenMul() : 1;
-      if (mul > 0) rawDamage.applyToActor(targetId, amount * mul, source);
+      const guard = targetId === player.actorId && !source.ambient ? dashGuardMul(player, source.toSource) : 1;
+      if (mul * guard > 0) rawDamage.applyToActor(targetId, amount * mul * guard, source);
     },
   };
+  const arenaRadiusM = missionData?.arenaRadiusM ?? ARENA_RADIUS_M;
+  const rewards = createRewards({ player, arenaRadiusM, mpMax: character.mpMax, pool: world.pickups, tuning, bus, damage, magic, score: world.score });
   const enemyContext: EnemyContext = {
     tuning,
     bus,
@@ -254,12 +275,18 @@ export function createSimulation(
     hpMul: (missionData?.enemyHpMul ?? 1) * level.hpMul,
     damageMul: (missionData?.enemyDamageMul ?? 1) * level.damageMul,
     shipDamageMul: missionData?.enemyDamageMul ?? 1,
+    speedMul: missionData?.enemySpeedMul ?? 1,
+    fireRateMul: missionData?.enemyFireRateMul ?? 1,
+    boltSpeedMul: missionData?.enemyBoltSpeedMul ?? 1,
     telegraphMul: level.telegraphMul,
     attackTokens: tuning.ai.attackTokenCount + level.attackTokens - tuning.difficulty.normal.attackTokens,
     score,
     ids: { actor: 0, attack: 0 },
     convoy: world.convoy,
     destroyed: [],
+    blasts: world.blasts,
+    detonations: [],
+    onKill: (enemy, data) => rewards.drop(enemy, data),
   };
   const enemyPort = createEnemyPort(enemyContext);
   const spawnAll = () => {
@@ -270,7 +297,7 @@ export function createSimulation(
   spawnAll();
   let respawnTimer = 0;
 
-  abilities = createAbilities({ character, mainWeapon: main, magic, damage, enemies: enemyPort, bus, tuning });
+  abilities = createAbilities({ character, mainWeapon: main, magic, damage, enemies: enemyPort, bus, tuning, convoy: world.convoy });
 
   const combat: CombatContext = {
     enemies: enemyPort,
@@ -287,19 +314,26 @@ export function createSimulation(
     gripLimitKg: character.gripLimitKg,
     strengthOffset: character.strengthOffset,
   };
-  const lockRangeMul = striker.radar?.lockRangeMul ?? 1;
+  const guns = new Map(wingmen.map((id) => [id, registry.weapon(registry.character(id).defaultLoadout.mainWeaponId).ranged!]));
+  const wing = {
+    tuning, enemies: enemyPort, projectiles: world.projectiles, registry,
+    rng: createRng(seed ^ 0x5a17),
+    gun: (id: string) => guns.get(id)!,
+  };
+  const lockRangeMul = (striker.radar?.lockRangeMul ?? 1) * (derived.searchMul ?? 1);
   const boostMpPerSec = striker.boostMpPerSec * upgradeMods(registry.upgrades, levels.striker, 'striker').mul('boostMpPerSec');
   const flight = {
     speedMul: modifiers.speedMul,
     accelMul: modifiers.accelMul,
     jetEngine: striker.jetEngine,
+    lowSpeed: striker.lowSpeed,
     rng: world.rng,
     tuning,
     magic,
     damage,
     bus,
     boostMpPerSec,
-    arenaRadiusM: missionData?.arenaRadiusM ?? ARENA_RADIUS_M,
+    arenaRadiusM,
   };
   let mission: Mission | null = null;
   if (missionData) {
@@ -311,9 +345,10 @@ export function createSimulation(
       damage,
       convoy: world.convoy,
       rewardsOf: (id) => registry.enemy(id).rewards,
-      ammoCost: () => ammoCost(player, setups),
+      ammoCost: () => ammoCost(player, setups, registry.tuning.combat.infiniteReserve),
       score: { state: world.score!, player },
       difficulty,
+      supply: (count) => rewards.supply(count),
     });
     world.mission = mission.state;
     // The only event that changes the simulation (01 §1.6); it takes effect on the next step.
@@ -384,18 +419,22 @@ export function createSimulation(
       player.derived = strengthBonus > 0 ? boostedDerived(strengthBonus) : derived;
       combat.strengthOffset = Math.min(1, character.strengthOffset + strengthBonus);
       beginEvade(player, world.look.orientation, acting, flight, worldDt);
-      abilities!.update(player, acting, dt);
+      abilities!.update(player, acting, dt, world.look.orientation);
+      stepDash(player, { enemies: enemyPort, tuning }, worldDt);
       if (!magicOverride) ownMagic.update(acting, dt);
       stepFlight(player, world.look.orientation, acting, flight, dt, worldDt);
       stepLock(player, world.look.orientation, acting, enemyPort, tuning, lockRangeMul);
       stepWeapons(player, world.look.orientation, acting, combat, weaponDt);
       const charging = !!secondary?.ultimate && stepUltimate(player, world.look.orientation, acting, { bus, enemies: enemyPort, weapon: secondary }, weaponDt);
-      if (secondary?.melee && !charging) stepMelee(player, acting, { tuning, bus, magic, enemies: enemyPort, weapon: secondary }, weaponDt);
+      if (secondary?.melee && !charging && !player.dash) stepMelee(player, acting, { tuning, bus, magic, enemies: enemyPort, weapon: secondary }, weaponDt);
+      stepWingmen(world.wingmen, player, wing, worldDt);
       stepProjectiles(world.projectiles, world.targets, tuning, bus, player.actorId, world.simTime, worldDt, enemyPort);
       resolveEnemyHits(enemyContext, player, damage, character.shieldHalfAngleDeg, worldDt);
+      stepTactics(enemyContext, player, enemyPort, damage, worldDt);
       updateEnemyParts(enemyContext, worldDt);
       abilities!.sync(player);
       score?.step(worldDt);
+      rewards.step(worldDt);
       mission?.stepObjective(player, worldDt);
       for (let i = world.enemies.length - 1; i >= 0; i--) if (!world.enemies[i]!.alive) world.enemies.splice(i, 1);
       if (respawnSec !== undefined && spawns.length > 0 && world.enemies.length === 0) {

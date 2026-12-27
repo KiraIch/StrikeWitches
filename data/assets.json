@@ -992,6 +992,16 @@
       "source": null
     },
     {
+      "id": "vis.enemy.neuroi_sovereign_xl",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#2b2650",
+        "sizeM": [80, 80, 80]
+      },
+      "source": null
+    },
+    {
       "id": "vis.weapon.s18_at_rifle",
       "kind": "mesh",
       "placeholder": {
@@ -1138,6 +1148,196 @@
         "primitive": "cone",
         "color": "#cfd6dc",
         "sizeM": [0.32, 1.2, 0.32]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_behemoth_l",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14161c",
+        "sizeM": [90, 40, 70]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_leviathan_xl",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14161c",
+        "sizeM": [90, 40, 70]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_spire_xl",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14161c",
+        "sizeM": [90, 40, 70]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_shard_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [18, 11.5, 11]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_mote_s",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [2.6, 2.6, 2.6]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_aegis_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [12, 8, 9]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_minelayer_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [9, 5, 14]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_mine_s",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [5, 5, 5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_diver_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [8, 4, 15]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_halo_l",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [30, 9, 30]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_hive_l",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [28, 11, 32]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_phantom_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [14, 2.5, 12]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_siege_l",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [10, 8, 22]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_courier_s",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [5, 2.5, 9]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_captain_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [7, 4.5, 12]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_drifter_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [6, 5, 26]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_mirror_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [15, 10, 10]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_mender_m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [5, 12, 5]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.enemy.neuroi_relay_s",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "box",
+        "color": "#14151b",
+        "sizeM": [8, 8, 8]
       },
       "source": null
     },
@@ -2632,16 +2832,6 @@
       "source": null
     },
     {
-      "id": "vis.striker.bi1",
-      "kind": "mesh",
-      "placeholder": {
-        "primitive": "cone",
-        "color": "#4a6a4a",
-        "sizeM": [0.3, 1, 0.3]
-      },
-      "source": null
-    },
-    {
       "id": "vis.striker.n1k1_kyofu",
       "kind": "mesh",
       "placeholder": {
@@ -3012,16 +3202,6 @@
       "source": null
     },
     {
-      "id": "vis.striker.me163",
-      "kind": "mesh",
-      "placeholder": {
-        "primitive": "cone",
-        "color": "#4a6a4a",
-        "sizeM": [0.3, 1, 0.3]
-      },
-      "source": null
-    },
-    {
       "id": "vis.striker.meteor_f1",
       "kind": "mesh",
       "placeholder": {
@@ -3112,16 +3292,6 @@
       "source": null
     },
     {
-      "id": "vis.striker.j8m_shusui",
-      "kind": "mesh",
-      "placeholder": {
-        "primitive": "cone",
-        "color": "#4a6a4a",
-        "sizeM": [0.3, 1, 0.3]
-      },
-      "source": null
-    },
-    {
       "id": "vis.striker.r2y_keiun",
       "kind": "mesh",
       "placeholder": {
@@ -3163,6 +3333,2306 @@
     },
     {
       "id": "vis.striker.vl_pyorremyrsky",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_b6n2_tenzan",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_b7a2_ryusei",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_nc900",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_vampire_fb52",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_kikka",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki201_karyu",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ho229",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p1101",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ta183",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_vampire_f1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_mb5",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_xf5u",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_mig9",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_re2007",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_so6000_triton",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_vl_puuska",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_vb10",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_so8000_narval",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m2_zero21_tainan",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m3_zero32_tainan",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m8_zero54",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_n1k2j_343_301",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_n1k2j_343_701",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_n1k3j_shidenkai1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_n1k5j_shidenkai5",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j2m4_raiden32",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki106_hayate",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki100_2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a7m3_reppukai",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j1n1s_gekko_251",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j7w1_shinden_kai",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j7w2_shinden_kai2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j7w3_shinden_kai3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_r2y2_keiun",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_r2y2_keiun_kai",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_kikka_kai",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109f4_jg52_8",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109g6_jg52",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109g6_jg52_9",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109g6_jg52_barkhorn",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109g6_jg3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109g6_lelv24",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109g6_lelv34",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109k14",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_fw190d9_jg6",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ta152c",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_me262a1a_jv44",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_me262b1a_u1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_me262c1a",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_me262hg3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_he162a8",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_he162c",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ar234b2n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ar234c3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_spitfire_mk9_341",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_spitfire_mk9_rcaf",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_tempest_v_3sqn",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p51b_363",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p51d_363",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_xp47j",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f2g_corsair",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f6f5n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_yak1b_73giap",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_yak3_nn",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_yak3u",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_yak15",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_mig3_16giap",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p39_16giap",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c202_4stormo",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c205n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_cr42_10gruppo",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_cr42db",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_g56_centauro",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_re2006",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_d520z",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_vg50",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_mb157",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_b239_lelv24_eila",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_b239_lelv24_nikka",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a7m3j_reppukai2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a7m2_reppu_302",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_n1k1_kyofu_934",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c6n1_t4",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c6n1s_saiun_night",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c6n3_saiun",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c6n1_343",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_e16a1_634",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_e16a2_zuiun12",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_e16a1_301",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_d4y2s_suisei_night",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_d4y2s_fuyo",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_d4y3_601",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j1n1s_gekko_302",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j2m3_raiden_302",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j2m3_raiden_332",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki43_2_64th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki44_2_47th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki61_1hei_244th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki84_47th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki100_59th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki45_toryu_kai",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki46_3kai",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109g6_jg77",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109g14_jg52",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_fw190a8_jg300",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ta152h_301",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_me262a1a_ekdo262",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_spitfire_mk9_303",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_tempest_v_486",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_typhoon_609",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_beaufighter_tfx",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p40_avg",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f6f_vf15",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u_vmf214",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p38j_475th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p47d_56fg",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c202_ec51",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c205v_1gruppo",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_g55_montefusco",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_re2001cn",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_re2005_sm",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_yak3_iap91",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_la7_176giap",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_d520_gc3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_mb152_gc2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_morko_lelv28",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_myrsky_lelv26",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_vl_myrsky_3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_b239_lelv24",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_fr_d21_lelv32",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_b6n2_tenzan_931",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_b7a2_ryusei_752",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a5m4_tainan",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m2_zero11_12ku",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m2_zero21_tainan_ldr",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m2_zero21_akagi",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m3_zero22_251",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m3_zero22_251_ldr",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m3_zero22ko_251",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m5_zero52_601",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m5_zero52_253",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m5_zero52_night",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m5_night_302",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_a6m2n_rufe_802",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j1n1r_recon",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j1n1r_tainan",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j1n1c_kai_251",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j1n1s_gekko_251_ldr",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c5m2_tainan",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki27_11th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki43_1_64th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki44_2_85th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki61_1tei_244th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki45_toryu_4th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki84_11th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki100_244th",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki102_hei",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_n1k1j_341",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_n1k2j_343_407",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u1a_vf17",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u1c_vf85",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u1d_vf84",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u2_vf75n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u2_vf101n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u2_vmf532n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f6f3n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f6f5p",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f6f5_cag15",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f6f3n_vfn76",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f6f5n_vfn41",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f6f5n_vmfn542",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4f3_vf3",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4f4_vmf223",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f7f3n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f8f1n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p38m",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p38g_339",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p38j_9fs",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p38l_431",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p51b_4fg",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p51d_332",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p51d_352",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_xp82",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p47d_61fs",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p47m_56fg",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p47n_318",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_hurricane_mk2c_1sqn",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_defiant_nf2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_spitfire_mk1_610",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_spitfire_mk9_602",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_firefly_nf1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_mosquito_fb6",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_mosquito_nf30_85",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_fw190a5_jg54",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_fw190a6_n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_fw190d9_jv44",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109e4_jg26",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109f4_jg27",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109g6_n",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf110g4",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf110g4_njg1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_me262b1a_njg11",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_la7_176giap_ldr",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_yak1_586",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_cr42cn",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_potez631_cn",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_fr_d21_lelv24",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u1p",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u1a_vf17_ldr",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f4u1a_vmf214_ldr",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p40f_325fg",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_p61a_422",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_f2a3_vmf221",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bf109g2_lelv34",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_fw190a8_jg26",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_he219_njg1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_do335a6",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_hurricane_mk2d_6sqn",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_spitfire_mk5_tangmere",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_spitfire_mk14_41",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_meteor_f3_616",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_la5fn_240iap",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c205v_51stormo",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_re2002_5stormo",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c200_54stormo",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_h75_gc25",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ms406_gc12",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_c714_gc145",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_b239_lelv24_bw393",
       "kind": "mesh",
       "placeholder": {
         "primitive": "cone",

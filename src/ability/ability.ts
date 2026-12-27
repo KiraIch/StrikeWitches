@@ -4,9 +4,10 @@
  */
 import type { EventBus } from '../core/eventBus';
 import type { DamagePort, EnemyPort, MagicPort, ModifierPort } from '../core/ports';
-import type { CharacterData, InputSnapshot, Tuning, WeaponData, WitchState } from '../core/types';
+import type { CharacterData, ConvoyShip, DashData, InputSnapshot, Tuning, WeaponData, WitchState } from '../core/types';
+import { startDash } from '../stats/dash';
 import { areaDamage } from '../stats/areaDamage';
-import { rotate, scale } from '../core/math';
+import { clampLength, length, rotate, scale, sub, type Quat } from '../core/math';
 
 const EPS = 1e-9;
 /** Area magic lands in pulses so hit events stay countable. */
@@ -21,6 +22,8 @@ export interface AbilityContext {
   enemies: EnemyPort;
   bus: EventBus;
   tuning: Tuning;
+  /** Escorted ships, healed by the healing magics. */
+  convoy?: readonly ConvoyShip[];
 }
 
 type Params = Record<string, unknown>;
@@ -41,7 +44,7 @@ const num = (p: Params, key: string): number => p[key] as number;
 
 /** A detection magic never senses less than the unit's own passive radar. */
 function setSense(w: WitchState, rangeM: number, count: number, leadSec = 0): void {
-  w.sense = { rangeM: Math.max(rangeM, w.baseSense?.rangeM ?? 0), count: Math.max(count, w.baseSense?.count ?? 0), leadSec };
+  w.sense = { rangeM: Math.max(rangeM, w.baseSense?.rangeM ?? 0), count: Math.max(count, w.baseSense?.count ?? 0), leadSec, searching: true };
 }
 
 /** A type without a handler is refused. */
@@ -55,6 +58,14 @@ function clearBolts(w: WitchState, ctx: AbilityContext, p: Params, radiusM: numb
   if (p['clearsBolts'] === true) ctx.enemies.clearBolts(w.position, radiusM);
 }
 
+function healAround(w: WitchState, ctx: AbilityContext, p: Params, dt: number): void {
+  const amount = num(p, 'healHpPerSec') * dt;
+  ctx.damage.heal(w.actorId, amount);
+  for (const ship of ctx.convoy ?? []) {
+    if (ship.alive && length(sub(ship.position, w.position)) <= num(p, 'radiusM')) ctx.damage.heal(ship.actorId, amount);
+  }
+}
+
 /** Damage per second in a sphere around the caster. `timer` is the time left before this step. */
 function aura(w: WitchState, ctx: AbilityContext, p: Params, dt: number): void {
   const left = w.abilityActiveTimer;
@@ -65,8 +76,7 @@ function aura(w: WitchState, ctx: AbilityContext, p: Params, dt: number): void {
 
 const HANDLERS: Record<string, Handler> = {
   heal_aura: {
-    // Allies and convoy ships arrive with missions; the radius then applies to them.
-    tick: (w, ctx, p, dt) => ctx.damage.heal(w.actorId, num(p, 'healHpPerSec') * dt),
+    tick: healAround,
     modifiers: (p) => ({ shieldStrengthMul: num(p, 'shieldStrengthMul') }),
   },
   core_mark: {
@@ -152,6 +162,7 @@ const HANDLERS: Record<string, Handler> = {
           sourceId: 'magic_backlash',
           toSource: scale(rotate(w.orientation, FORWARD), -1),
           ambient: true,
+          selfInflicted: true,
         });
       }
     },
@@ -165,7 +176,7 @@ const HANDLERS: Record<string, Handler> = {
     }),
   },
   compressed_shield: {
-    tick: aura,
+    tick: (w, ctx, p) => clearBolts(w, ctx, p, num(p, 'clearRadiusM')),
     modifiers: (p) => ({
       speedMul: num(p, 'speedMul'),
       accelMul: num(p, 'speedMul'),
@@ -199,7 +210,7 @@ const HANDLERS: Record<string, Handler> = {
     }),
   },
   warmth_heal: {
-    tick: (w, ctx, p, dt) => ctx.damage.heal(w.actorId, num(p, 'healHpPerSec') * dt),
+    tick: healAround,
     modifiers: (p) => ({
       shieldStrengthMul: num(p, 'shieldStrengthMul'),
       speedMul: num(p, 'speedMul'),
@@ -244,7 +255,7 @@ const HANDLERS: Record<string, Handler> = {
 export interface Abilities {
   modifiers: ModifierPort;
   /** Step 4 of 01 §1.5. `dt` is never time-scaled. */
-  update(w: WitchState, input: InputSnapshot, dt: number): void;
+  update(w: WitchState, input: InputSnapshot, dt: number, look?: Quat): void;
   /** Ends the effect at once when the caster ran out of MP or fell during the step. */
   sync(w: WitchState): void;
 }
@@ -262,8 +273,14 @@ export function createAbilities(ctx: AbilityContext): Abilities {
 
   function end(w: WitchState): void {
     w.abilityActiveTimer = 0;
+    if (down(w) && w.dash) {
+      // A cancelled dash does not keep its speed.
+      w.velocity = clampLength(w.velocity, w.derived.maxSpeedMps);
+      w.dash = null;
+    }
     // The cooldown counts from the end of the effect.
-    w.abilityCooldown = ability.cooldownSec;
+    w.abilityCooldown = Math.max(0, ability.cooldownSec - w.abilityCooldownCutSec);
+    w.abilityCooldownCutSec = 0;
     active = {};
     w.sense = w.baseSense ?? null;
     handler.end?.(w, ctx);
@@ -295,7 +312,7 @@ export function createAbilities(ctx: AbilityContext): Abilities {
       aimAssistMul: read('aimAssistMul'),
     },
 
-    update(w, input, dt) {
+    update(w, input, dt, look) {
       if (w.abilityActiveTimer > 0) {
         if (down(w)) end(w);
         else {
@@ -316,6 +333,9 @@ export function createAbilities(ctx: AbilityContext): Abilities {
       w.abilityActiveTimer = ability.durationSec;
       active = handler.modifiers?.(ability.params) ?? {};
       handler.start?.(w, ctx, ability.params, ability.durationSec);
+      // Any magic with a dash block is a close-range assault.
+      const dash = ability.params['dash'] as DashData | undefined;
+      if (dash) startDash(w, look ?? w.orientation, dash, ctx.enemies);
       ctx.bus.emit('ability:activated', { actorId: w.actorId, abilityType: ability.type, durationSec: ability.durationSec });
       // Spending the last MP exhausts the caster, which ends the effect right away.
       if (down(w)) end(w);

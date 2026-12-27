@@ -1,0 +1,94 @@
+[
+  {
+    "families": "^(f4u|f2g|b7a)",
+    "form": {
+      "wing": "gull"
+    }
+  },
+  {
+    "families": "^(cr32|cr42|he51|i15|gladiator|sea_gladiator|ki10_|po2|nimrod|gauntlet|f2f|f3f|ar68|ar197|soc_|fokker_cx|walrus|sea_otter|f1m|e7k|e8n|seafox|he60|he114|ro37|ro43|ro44|orussia_r5|s510|be2)",
+    "form": {
+      "wing": "biplane"
+    }
+  },
+  {
+    "families": "^(hs126|fi156|lysander|l4_|l5_|auster|be4|do18|mbr2|z501|ki76)",
+    "form": {
+      "wing": "parasol"
+    }
+  },
+  {
+    "families": "^xf5u",
+    "form": {
+      "wing": "disc",
+      "tail": "twin"
+    }
+  },
+  {
+    "families": "^(ta183|p1101|me262hg3|j7w|so8000)",
+    "form": {
+      "wing": "swept"
+    }
+  },
+  {
+    "families": "^ho229",
+    "form": {
+      "wing": "flying",
+      "tail": "none"
+    }
+  },
+  {
+    "families": "^(p38|f4_lightning|f5_lightning|fw189|p61|vampire|xp82|so8000)",
+    "form": {
+      "tail": "booms"
+    }
+  },
+  {
+    "families": "^(bf110|he219|do217|pe2|pe3|potez63|he162|j7w)",
+    "form": {
+      "tail": "twin"
+    }
+  },
+  {
+    "families": "^(p51|a36|f6_mustang|xp82|ki61|mb5|vb10|vl_puuska)",
+    "form": {
+      "scoop": "belly"
+    }
+  },
+  {
+    "families": "^(typhoon|tempest_v|p40)",
+    "form": {
+      "scoop": "chin"
+    }
+  },
+  {
+    "families": "^j7w",
+    "form": {
+      "canard": true
+    }
+  },
+  {
+    "families": "^do335",
+    "form": {
+      "pushPull": true
+    }
+  },
+  {
+    "families": "^(me262|ar234|meteor|kikka|ki201|r2y2|p59)",
+    "form": {
+      "jets": "wing"
+    }
+  },
+  {
+    "families": "^he162",
+    "form": {
+      "jets": "back"
+    }
+  },
+  {
+    "families": "^(ju88|me210|me410)",
+    "form": {
+      "tail": "single"
+    }
+  }
+]

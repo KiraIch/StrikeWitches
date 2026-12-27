@@ -5,6 +5,9 @@ import {
   researchPage,
   moduleTree,
   optionTree,
+  FAMILY,
+  isFolder,
+  SQUAD,
   STRIKER_GROUPS,
   strikerCategoryTree,
   strikerForest,
@@ -13,11 +16,13 @@ import {
   weaponTree,
   type TreeLayout,
 } from '../../src/hangar/tree';
-import { edgePath } from '../../src/ui/screens/treeView';
+import { edgePath, GAP, treeMetrics } from '../../src/ui/screens/treeView';
 import { registry } from './helpers';
 
 const cells = (t: TreeLayout) => new Set(t.nodes.map((n) => `${n.col},${n.row}`));
 const nations = [...new Set(registry.strikers.map((s) => s.nationality))];
+// Refits may share their prerequisite's tier and fold under it; variants.test.ts covers them.
+const bases = registry.strikers.filter((s) => !s.variantOf);
 const trees = (): TreeLayout[] => [
   ...nations.map((n) => strikerTree(registry, n)),
   ...nations.map((n) => strikerCategoryTree(registry, n)),
@@ -35,9 +40,9 @@ describe('hangar tree layout', () => {
 
   it('shows every striker and weapon once', () => {
     const ids = (t: TreeLayout[]) => t.flatMap((x) => x.nodes.map((n) => n.id)).sort();
-    expect(ids(nations.map((n) => strikerTree(registry, n)))).toEqual(registry.strikers.map((s) => s.id).sort());
+    expect(ids(nations.map((n) => strikerTree(registry, n)))).toEqual(bases.map((s) => s.id).sort());
     expect(ids([weaponTree(registry)])).toEqual(registry.weapons.map((w) => w.id).sort());
-    expect(ids([strikerForest(registry)])).toEqual(registry.strikers.map((s) => s.id).sort());
+    expect(ids([strikerForest(registry)])).toEqual(bases.map((s) => s.id).sort());
     const inSlot = (slot: 'main' | 'secondary') => registry.weapons.filter((w) => w.slots.includes(slot)).map((w) => w.id);
     expect(ids([weaponTree(registry, 'main')])).toEqual(inSlot('main').sort());
     expect(ids([weaponTree(registry, 'secondary')])).toEqual([...inSlot('secondary'), 'none'].sort());
@@ -50,7 +55,7 @@ describe('hangar tree layout', () => {
       for (const e of t.edges) expect(row(e.from)).toBeLessThan(row(e.to));
       return t.edges.map((e) => `${e.from}>${e.to}`);
     });
-    const wanted = registry.strikers.flatMap((s) => s.prerequisiteStrikerIds.map((p) => `${p}>${s.id}`));
+    const wanted = bases.flatMap((s) => s.prerequisiteStrikerIds.map((p) => `${p}>${s.id}`));
     expect(edges.sort()).toEqual(wanted.sort());
   });
 
@@ -64,47 +69,91 @@ describe('hangar tree layout', () => {
 });
 
 describe('category technology tree', () => {
-  it('groups every striker of a nation once, by tier, with its prerequisite links', () => {
+  it('groups every striker of a nation once, by year, with its prerequisite links', () => {
     for (const nation of nations) {
       const t = strikerCategoryTree(registry, nation);
-      const own = registry.strikers.filter((s) => s.nationality === nation);
-      expect(t.nodes.map((n) => n.id).sort()).toEqual(own.map((s) => s.id).sort());
-      expect(cells(t).size).toBe(own.length);
+      const own = bases.filter((s) => s.nationality === nation);
+      // Folder cards are extra nodes; variants.test.ts checks them.
+      const folder = (id: string) => id.startsWith(FAMILY) || id.startsWith(SQUAD);
+      const units = t.nodes.filter((n) => !folder(n.id));
+      expect(units.map((n) => n.id).sort()).toEqual(own.map((s) => s.id).sort());
+      expect(cells(t).size).toBe(t.nodes.length);
       for (const s of own) {
         const node = t.nodes.find((n) => n.id === s.id)!;
-        const key = t.columns[node.col]!.key;
+        const key = t.columns.find((c) => node.col >= c.start && node.col < c.start + c.span)!.key;
         expect(STRIKER_GROUPS.find(([g]) => g === key)![1]).toContain(s.category);
-        const band = t.tiers.find((x) => x.tier === s.tier)!;
-        expect(node.row).toBeGreaterThanOrEqual(band.start);
-        expect(node.row).toBeLessThan(band.start + band.span);
+        // Thin years share a row, so a band names the years from `tier` to `last`.
+        const band = t.tiers.find((x) => node.row >= x.start && node.row < x.start + x.span)!;
+        expect(s.year).toBeGreaterThanOrEqual(band.tier);
+        expect(s.year).toBeLessThanOrEqual(band.last!);
       }
-      expect(t.edges).toHaveLength(own.reduce((sum, s) => sum + s.prerequisiteStrikerIds.length, 0));
+      const links = t.edges.filter((e) => !folder(e.to));
+      expect(links).toHaveLength(own.reduce((sum, s) => sum + s.prerequisiteStrikerIds.length, 0));
+    }
+  });
+
+  it('leaves no empty row and stays a good deal shorter than one row per card', () => {
+    for (const nation of nations) {
+      const t = strikerCategoryTree(registry, nation);
+      const rows = new Set(t.nodes.map((n) => n.row));
+      expect(Math.max(...rows)).toBe(rows.size - 1);
+      // Rows of units: every one but the thin folder rows. The busiest nation once took 29 full rows.
+      const full = new Set(t.nodes.filter((n) => !isFolder(n.id)).map((n) => n.row)).size;
+      expect(full, nation).toBeLessThanOrEqual(13);
+    }
+  });
+
+  it('gives rows and columns of folders only the small size, and nothing overlaps', () => {
+    const cell = { width: 148, height: 70 };
+    const small = { width: 116, height: 30, is: isFolder };
+    for (const nation of nations) {
+      const t = strikerCategoryTree(registry, nation);
+      const m = treeMetrics(t, cell, small);
+      for (const n of t.nodes) {
+        expect(m.rows[n.row]!.size).toBe(isFolder(n.id) ? small.height : cell.height);
+        if (!isFolder(n.id)) expect(m.cols[n.col]!.size).toBe(cell.width);
+      }
+      for (const lines of [m.rows, m.cols]) {
+        for (let i = 1; i < lines.length; i++) expect(lines[i]!.at).toBe(lines[i - 1]!.at + lines[i - 1]!.size + GAP);
+      }
     }
   });
 });
 
 describe('tree connectors', () => {
-  const cell = { width: 152, height: 80 };
-  const [stepX, stepY] = [cell.width + 16, cell.height + 16];
+  const cell = { width: 148, height: 70 };
+  const small = { width: 116, height: 30, is: isFolder };
 
   it('never run through a card', () => {
-    for (const nation of nations) {
-      const t = strikerCategoryTree(registry, nation);
+    const families = registry.strikers.filter((s) => !s.variantOf);
+    const states = nations.flatMap((nation) =>
+      [null, ...families.filter((s) => s.nationality === nation).map((s) => s.id)].flatMap((open) => [
+        { nation, open, squad: null },
+        { nation, open, squad: open },
+        { nation, open: null, squad: open },
+      ]),
+    );
+    for (const { nation, open, squad } of states) {
+      const t = strikerCategoryTree(registry, nation, open, squad);
       const node = (id: string) => t.nodes.find((n) => n.id === id)!;
+      const metrics = treeMetrics(t, cell, small);
+      const filled = cells(t);
+      const taken = (col: number, row: number) => filled.has(`${col},${row}`);
       for (const e of t.edges) {
-        const steps = [...edgePath(node(e.from), node(e.to), cell).matchAll(/([MVH])([\d.]+)(?: ([\d.]+))?/g)];
+        const steps = [...edgePath(node(e.from), node(e.to), metrics, taken).matchAll(/([MVH])([\d.]+)(?: ([\d.]+))?/g)];
         let [x, y] = [Number(steps[0]![2]), Number(steps[0]![3])];
         for (const [, command, value] of steps.slice(1)) {
           const [nx, ny] = command === 'H' ? [Number(value), y] : [x, Number(value)];
           for (const n of t.nodes) {
-            const left = n.col * stepX + 8;
-            const top = n.row * stepY + 8;
+            const { at: left, size: width } = metrics.cols[n.col]!;
+            const { at: top, size: height } = metrics.rows[n.row]!;
             const hit =
               Math.max(x, nx) > left &&
-              Math.min(x, nx) < left + cell.width &&
+              Math.min(x, nx) < left + width &&
               Math.max(y, ny) > top &&
-              Math.min(y, ny) < top + cell.height;
-            expect(hit, `${e.from}>${e.to} crosses ${n.id}`).toBe(false);
+              Math.min(y, ny) < top + height;
+            // Asserting only on a hit keeps the pass over every family state quick.
+            if (hit) expect.fail(`${e.from}>${e.to} crosses ${n.id}`);
           }
           [x, y] = [nx, ny];
         }
@@ -200,10 +249,11 @@ describe('focus steps in a tree', () => {
   });
 
   it('moves sideways between branches and leaves at the edge', () => {
-    expect(treeStep(tree, 'bf109k4', 'right')).toBe('fw190d9');
-    expect(treeStep(tree, 'fw190d9', 'left')).toBe('bf109k4');
-    expect(treeStep(tree, 'bf109g2', 'up')).toBeNull();
-    expect(treeStep(tree, 'bf109g2', 'left')).toBeNull();
+    expect(treeStep(tree, 'bf109k4', 'right')).toBe('do335');
+    expect(treeStep(tree, 'do335', 'left')).toBe('bf109k4');
+    expect(treeStep(tree, 'bf109g2', 'up')).toBe('bf109f');
+    expect(treeStep(tree, 'ar68', 'up')).toBeNull();
+    expect(treeStep(tree, strikerTree(registry, 'karlsland').nodes.reduce((a, b) => (b.col < a.col ? b : a)).id, 'left')).toBeNull();
   });
 
   it('reaches every node from the first one', () => {

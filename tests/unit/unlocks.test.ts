@@ -11,7 +11,8 @@ import { loadoutErrors, selectionOf } from '../../src/hangar/rules';
 import { buildSnapshot } from '../../src/input/mapping';
 import { touchLayout, TouchControls, NO_INSETS } from '../../src/input/touch';
 import { createMagic } from '../../src/magic/magic';
-import { defaultSavedLoadout, newSave, repairSave } from '../../src/save/save';
+import { unlock } from '../../src/hangar/transactions';
+import { defaultSavedLoadout, newSave, repairSave, SaveStore, SLOT_KEYS } from '../../src/save/save';
 import { input, registry } from './helpers';
 
 const START = ['karibuchi_hikari', 'kanno_naoe', 'nikka_katajainen'];
@@ -78,6 +79,106 @@ describe('characters join through missions', () => {
     expect(save.loadouts['sanya_litvyak']).toEqual(kept);
     // Issued gear does nothing for someone who has not joined.
     expect(loadoutErrors(registry, save, 'sanya_litvyak', kept)).toContain('E_NOT_UNLOCKED');
+  });
+});
+
+describe('basic default gear', () => {
+  const STARTERS: Record<string, string> = {
+    fuso: 'ki10_type95', britannia: 'nimrod', karlsland: 'he51', liberion: 'f2f',
+    gallia: 's510', romagna: 'cr32', orussia: 'i16', suomus: 'fokker_d21',
+  };
+  const ADVANCED = ['reppumaru', 's18_at_rifle', 'lahti_l39', 'fliegerhammer', 'mg151_20', 'mg42'];
+
+  it("gives every witch her nation's starter, a basic gun and only her own blade", () => {
+    for (const c of registry.characters) {
+      const l = c.defaultLoadout;
+      expect(l.strikerId, c.id).toBe(STARTERS[c.nationality]);
+      expect(l.mainWeaponId, c.id).toBe(c.tags.includes('precision.ballistics') ? 'boys_at_rifle' : 'type99_2_2_kai');
+      expect(l.dualWield, c.id).toBe(false);
+      const blade = { sakamoto_mio: 'fuso_gunto', perrine_clostermann: 'rapier' }[c.id] ?? null;
+      expect(l.secondaryWeaponId, c.id).toBe(blade);
+    }
+  });
+
+  it('leaves the advanced gear behind research with a reachable chain', () => {
+    const save = fresh();
+    for (const id of ADVANCED) {
+      expect(save.unlocked.weaponIds, id).not.toContain(id);
+      expect(registry.weapon(id).unlockCost.supplyPoints, id).toBeGreaterThan(0);
+    }
+    const reachable = (id: string): boolean => {
+      const s = registry.striker(id);
+      return s.prerequisiteStrikerIds.every(reachable) && (s.requiresMissionId === null || !!registry.mission(s.requiresMissionId));
+    };
+    for (const id of ['a6m3a_zero22ko', 'spitfire_mk9', 'n1k2j_shidenkai', 'bf109k4', 'fw190d9', 'i225', 'p51d']) {
+      expect(save.unlocked.strikerIds, id).not.toContain(id);
+      expect(registry.striker(id).unlockCost.supplyPoints, id).toBeGreaterThan(0);
+      expect(reachable(id), id).toBe(true);
+    }
+  });
+
+  it('drops formerly issued gear from an old loadout and keeps what was paid for', () => {
+    const old = fresh();
+    old.missions['mission_22'] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
+    old.unlocked.strikerIds.push('a6m3a_zero22ko');
+    old.resources = { supplyPoints: 123, coreSalvage: 4 };
+    old.upgradeLevels.strikers['bf109k4'] = { ...old.upgradeLevels.strikers['ki10_type95']!, engine_tuning: 2 };
+    old.loadouts['minna_wilcke'] = { ...old.loadouts[START[0]!]!, strikerId: 'bf109k4', mainWeaponId: 'mg42' };
+    old.loadouts[START[0]!] = { ...old.loadouts[START[0]!]!, strikerId: 'a6m3a_zero22ko' };
+    const { save } = repairSave(registry, old);
+    expect(save.loadouts['minna_wilcke']).toEqual(defaultSavedLoadout(registry, 'minna_wilcke'));
+    // Already owned, so it stays equipped.
+    expect(save.loadouts[START[0]!]!.strikerId).toBe('a6m3a_zero22ko');
+    expect(save.upgradeLevels.strikers['bf109k4']!.engine_tuning).toBe(2);
+    expect(save.unlocked.strikerIds).toContain('a6m3a_zero22ko');
+    expect(save.resources).toEqual(old.resources);
+  });
+
+  it('takes the former gifts out of a version 1 save once, and not after they are researched', () => {
+    const GIFTS = ['a6m3a_zero22ko', 'spitfire_mk9'];
+    const old = fresh();
+    old.saveVersion = 1;
+    old.revision = 4;
+    old.resources = { supplyPoints: 5000, coreSalvage: 50 };
+    old.unlocked.strikerIds.push(...GIFTS);
+    old.upgradeLevels.strikers['spitfire_mk9'] = { ...old.upgradeLevels.strikers['ki10_type95']!, engine_tuning: 3 };
+    old.loadouts[START[0]!] = { ...old.loadouts[START[0]!]!, strikerId: 'a6m3a_zero22ko' };
+    const map = new Map([[SLOT_KEYS[0] as string, JSON.stringify(old)]]);
+    const store = new SaveStore(
+      {
+        getItem: (k) => map.get(k) ?? null,
+        setItem: (k, v) => void map.set(k, v),
+        removeItem: (k) => void map.delete(k),
+      },
+      registry,
+      saveSchema,
+    );
+
+    const loaded = store.load();
+    expect(loaded.status).toBe('ok');
+    expect(loaded.save.saveVersion).toBe(3);
+    for (const id of GIFTS) expect(loaded.save.unlocked.strikerIds).not.toContain(id);
+    expect(loaded.save.loadouts[START[0]!]).toEqual(defaultSavedLoadout(registry, START[0]!));
+    expect(loaded.save.upgradeLevels.strikers['spitfire_mk9']!.engine_tuning).toBe(3);
+    expect(loaded.save.resources).toEqual(old.resources);
+
+    // Since the timeline pass the Mk IX is researched from the Mk V.
+    loaded.save.unlocked.strikerIds.push(...registry.striker('spitfire_mk9').prerequisiteStrikerIds);
+    const bought = unlock(registry, loaded.save, 'striker', 'spitfire_mk9');
+    if (!bought.ok) throw new Error(bought.reason);
+    store.write(bought.save);
+    // The version 1 slot is still there; the newer one wins and keeps the purchase.
+    const again = store.load().save;
+    expect(again.unlocked.strikerIds).toContain('spitfire_mk9');
+    expect(again.upgradeLevels.strikers['spitfire_mk9']!.engine_tuning).toBe(3);
+  });
+
+  it('can pay for a first upgrade from the starting supplies', () => {
+    const first = registry.upgrades.filter((u) => u.target === 'striker').map((u) => u.costByLevel[0]!);
+    for (const cost of first) {
+      expect(cost.supplyPoints).toBeLessThanOrEqual(fresh().resources.supplyPoints);
+      expect(cost.coreSalvage).toBe(0);
+    }
   });
 });
 

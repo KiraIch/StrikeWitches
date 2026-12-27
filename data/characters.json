@@ -33,10 +33,14 @@
           "healHpPerSec": 12,
           "radiusM": 60,
           "shieldStrengthMul": 1.25
+        },
+        "guide": {
+          "effect": "持續回復自己的 HP 並強化護盾；範圍內的護衛船也會一起回復。",
+          "timing": "受傷後或護送任務中護衛船受損時，靠近船隊施放。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "a6m3a_zero22ko",
+        "strikerId": "ki10_type95",
         "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
@@ -74,10 +78,14 @@
           "rangeM": 1500,
           "coreDamageMul": 1.2,
           "revealHiddenCore": true
+        },
+        "guide": {
+          "effect": "以魔眼標記範圍內敵人的核心，看穿隱藏核心，打在核心上的傷害提高。",
+          "timing": "遇到大型或帶核心的涅洛伊，剝開裝甲前先施放，再集中射擊核心。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "a6m3a_zero22ko",
+        "strikerId": "ki10_type95",
         "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": "fuso_gunto"
@@ -117,10 +125,14 @@
           "apMul": 1.45,
           "requiredWeaponTag": "precision",
           "aimAssistMul": 2.5
+        },
+        "guide": {
+          "effect": "敵人與世界變慢，彈道幾乎不散布、穿甲提高、瞄準輔助增強。需裝備精密射擊武器。",
+          "timing": "裝甲開口或核心露出時，拉開距離瞄準狙擊。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "spitfire_mk9",
+        "strikerId": "nimrod",
         "mainWeaponId": "boys_at_rifle",
         "dualWield": false,
         "secondaryWeaponId": null
@@ -155,11 +167,15 @@
           "rangeM": 2500,
           "revealHiddenCore": true,
           "spreadMul": 0.7
+        },
+        "guide": {
+          "effect": "掌握周遭敵人的位置並揭露隱藏核心，射擊散布縮小。",
+          "timing": "開戰時或敵人分散、躲藏時施放，確認目標位置與核心。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "bf109k4",
-        "mainWeaponId": "mg42",
+        "strikerId": "he51",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
       },
@@ -195,13 +211,17 @@
         "params": {
           "strengthOffsetBonus": 0.3,
           "fireRateMul": 1.2
+        },
+        "guide": {
+          "effect": "怪力提高：射速上升，後座力與重武器的負擔減輕。",
+          "timing": "貼近大型敵人全力輸出、拆裝甲時施放。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "fw190d9",
-        "mainWeaponId": "mg151_20",
+        "strikerId": "he51",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
-        "secondaryWeaponId": "mg131"
+        "secondaryWeaponId": null
       },
       "issuedDefaultLoadout": true,
       "visualId": "vis.character.gertrud_barkhorn"
@@ -237,14 +257,32 @@
           "damagePerSec": 160,
           "ap": 30,
           "clearsBolts": true,
-          "speedMul": 1.2
+          "speedMul": 1.2,
+          "dash": {
+            "speedMps": 220,
+            "maxDistanceM": 350,
+            "hitRadiusM": 5,
+            "damage": 480,
+            "ap": 60,
+            "coreMul": 1.0,
+            "pierceDepthM": 15,
+            "coneDeg": 20,
+            "guardHalfAngleDeg": 60,
+            "guardDamageMul": 0.4,
+            "boltClearRadiusM": 0,
+            "recoilMps": 20
+          }
+        },
+        "guide": {
+          "effect": "纏繞疾風衝向敵人撞擊，之後身邊持續形成風暴傷害敵人、清除敵彈，飛行加速。",
+          "timing": "敵人成群或彈幕密集時，鎖定中心的敵人衝進去。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "bf109k4",
-        "mainWeaponId": "mg42",
+        "strikerId": "he51",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
-        "secondaryWeaponId": "mp40"
+        "secondaryWeaponId": null
       },
       "issuedDefaultLoadout": true,
       "visualId": "vis.character.erica_hartmann"
@@ -278,13 +316,17 @@
         "params": {
           "speedMul": 1.75,
           "accelMul": 2.8
+        },
+        "guide": {
+          "effect": "大幅提高最高速度與加速度。",
+          "timing": "追擊、脫離危險、趕往補給區或偵察點。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "p51d",
-        "mainWeaponId": "bar_m1918",
+        "strikerId": "f2f",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
-        "secondaryWeaponId": "m1911a1"
+        "secondaryWeaponId": null
       },
       "issuedDefaultLoadout": true,
       "visualId": "vis.character.charlotte_yeager"
@@ -315,15 +357,33 @@
         "cooldownSec": 20,
         "params": {
           "radiusM": 12,
-          "damagePerSec": 700,
+          "damagePerSec": 450,
           "ap": 180,
           "speedMul": 1.3,
-          "shieldStrengthMul": 1.6
+          "shieldStrengthMul": 1.6,
+          "dash": {
+            "speedMps": 220,
+            "maxDistanceM": 400,
+            "hitRadiusM": 4,
+            "damage": 800,
+            "ap": 180,
+            "coreMul": 1.3,
+            "pierceDepthM": 25,
+            "coneDeg": 20,
+            "guardHalfAngleDeg": 70,
+            "guardDamageMul": 0.25,
+            "boltClearRadiusM": 10,
+            "recoilMps": 25
+          }
+        },
+        "guide": {
+          "effect": "以護盾裹住光熱高速突撞敵人，之後身邊持續灼燒近距離目標，護盾增強。",
+          "timing": "裝甲厚的目標或核心露出時，鎖定後直接撞上去。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "g55s_strega",
-        "mainWeaponId": "m1919a6",
+        "strikerId": "cr32",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
       },
@@ -361,11 +421,15 @@
           "damage": 260,
           "ap": 60,
           "clearsBolts": true
+        },
+        "guide": {
+          "effect": "瞬間向四周放出雷擊，傷害範圍內敵人並清除敵彈。",
+          "timing": "被小型敵人包圍或敵彈逼近時施放。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "vg39bis",
-        "mainWeaponId": "bren_mk1",
+        "strikerId": "s510",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": "rapier"
       },
@@ -401,11 +465,15 @@
         "params": {
           "rangeM": 5000,
           "lockCount": 6
+        },
+        "guide": {
+          "effect": "以魔導針做廣域探查，在極遠距離顯示多個敵人接觸點。",
+          "timing": "開戰時找敵人位置，或敵人超出視距時。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "i225",
-        "mainWeaponId": "fliegerhammer",
+        "strikerId": "i16",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
       },
@@ -440,13 +508,17 @@
           "rangeM": 2000,
           "leadSec": 1,
           "damageTakenMul": 0
+        },
+        "guide": {
+          "effect": "預知未來：完全迴避敵人的攻擊，並顯示偵測到的敵人與預判位置。海面撞擊無法迴避。",
+          "timing": "大招或密集彈幕即將來襲時施放，趁機貼近輸出。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "bf109k4",
-        "mainWeaponId": "mg42",
+        "strikerId": "fokker_d21",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
-        "secondaryWeaponId": "suomi_m31"
+        "secondaryWeaponId": null
       },
       "issuedDefaultLoadout": true,
       "visualId": "vis.character.eila_juutilainen"
@@ -479,11 +551,29 @@
         "params": {
           "rangeM": 80,
           "coreDamageMul": 1.6,
-          "revealHiddenCore": true
+          "revealHiddenCore": true,
+          "dash": {
+            "speedMps": 180,
+            "maxDistanceM": 100,
+            "hitRadiusM": 3,
+            "damage": 310,
+            "ap": 80,
+            "coreMul": 1.2,
+            "pierceDepthM": 10,
+            "coneDeg": 30,
+            "guardHalfAngleDeg": 60,
+            "guardDamageMul": 0.4,
+            "boltClearRadiusM": 0,
+            "recoilMps": 20
+          }
+        },
+        "guide": {
+          "effect": "接觸魔眼：標記近距離敵人的核心並看穿隱藏核心，同時衝向敵人做接觸撞擊。附近沒有帶核心的敵人時無法施放。",
+          "timing": "靠近帶核心的涅洛伊時施放，撞上去後緊接著射擊核心。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "a6m3a_zero22ko",
+        "strikerId": "ki10_type95",
         "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
@@ -513,20 +603,36 @@
       "ability": {
         "type": "compressed_shield",
         "displayName": "壓縮超硬度護盾",
-        "mpCost": 45,
-        "durationSec": 4,
-        "cooldownSec": 20,
+        "mpCost": 35,
+        "durationSec": 3,
+        "cooldownSec": 12,
         "params": {
-          "radiusM": 18,
-          "damagePerSec": 650,
-          "ap": 200,
           "clearsBolts": true,
+          "clearRadiusM": 8,
           "speedMul": 1.35,
-          "shieldStrengthMul": 2.0
+          "shieldStrengthMul": 2.0,
+          "dash": {
+            "speedMps": 240,
+            "maxDistanceM": 600,
+            "hitRadiusM": 4,
+            "damage": 1150,
+            "ap": 200,
+            "coreMul": 1.4,
+            "pierceDepthM": 40,
+            "coneDeg": 20,
+            "guardHalfAngleDeg": 75,
+            "guardDamageMul": 0.1,
+            "boltClearRadiusM": 12,
+            "recoilMps": 30
+          }
+        },
+        "guide": {
+          "effect": "將超硬度護盾壓縮在前方，高速衝向敵人撞擊，造成高傷害與高穿甲，可打穿到已露出的核心；衝刺中大幅減少正面傷害並清除敵彈，結束後護盾仍然增強。",
+          "timing": "鎖定大型敵人的裝甲或露出的核心後衝撞；撞擊後會反彈拉開距離。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "n1k2j_shidenkai",
+        "strikerId": "ki10_type95",
         "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
@@ -563,11 +669,15 @@
           "healHpPerSec": 25,
           "speedMul": 0.85,
           "mpDrainPerSec": 2.5
+        },
+        "guide": {
+          "effect": "持續快速回復自己的 HP，期間額外消耗魔力且速度下降。",
+          "timing": "HP 偏低且附近威脅不大時。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "bf109g6",
-        "mainWeaponId": "mg42",
+        "strikerId": "fokker_d21",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
       },
@@ -603,13 +713,17 @@
           "accelMul": 2.4,
           "mpDrainPerSec": 7,
           "shieldStrengthMul": 0.5
+        },
+        "guide": {
+          "effect": "用大量魔力提高速度與加速度，但護盾變弱且持續耗魔。",
+          "timing": "快速接近或脫離；注意魔力耗盡。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "bf109k4",
-        "mainWeaponId": "mg42",
+        "strikerId": "he51",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
-        "secondaryWeaponId": "mp40"
+        "secondaryWeaponId": null
       },
       "issuedDefaultLoadout": true,
       "visualId": "vis.character.waltrud_krupinski"
@@ -644,11 +758,15 @@
           "rangeM": 2200,
           "spreadMul": 0.55,
           "fireRateMul": 1.2
+        },
+        "guide": {
+          "effect": "回想影像紀錄掌握周遭敵人，射擊散布縮小、射速提高。",
+          "timing": "中距離持續纏鬥時。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "i225",
-        "mainWeaponId": "dp28",
+        "strikerId": "i16",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
       },
@@ -686,11 +804,15 @@
           "radiusM": 50,
           "shieldStrengthMul": 1.15,
           "speedMul": 0.82
+        },
+        "guide": {
+          "effect": "持續回復自己的 HP 並略微強化護盾，期間速度下降；範圍內的護衛船也會一起回復。",
+          "timing": "需要邊守船邊回復時。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "vg39bis",
-        "mainWeaponId": "dp28",
+        "strikerId": "s510",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
       },
@@ -730,10 +852,14 @@
           "spreadMul": 0.45,
           "apMul": 1.15,
           "revealHiddenCore": true
+        },
+        "guide": {
+          "effect": "超遠距離偵測敵人並揭露隱藏核心，射擊散布縮小、穿甲提高。",
+          "timing": "遠距離狙擊或夜間、敵人尚遠時。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "n1k2j_shidenkai",
+        "strikerId": "ki10_type95",
         "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
@@ -770,11 +896,15 @@
           "accelMul": 1.35,
           "spreadMul": 0.45,
           "apMul": 1.25
+        },
+        "guide": {
+          "effect": "一擊離脫：速度與加速度提高，射擊散布縮小、穿甲提高。",
+          "timing": "高速切入打一輪後脫離。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "bf109g6",
-        "mainWeaponId": "mg42",
+        "strikerId": "he51",
+        "mainWeaponId": "type99_2_2_kai",
         "dualWield": false,
         "secondaryWeaponId": null
       },
@@ -815,13 +945,17 @@
           "fireRateMul": 1.15,
           "accelMul": 0.75,
           "shieldStrengthMul": 0.7
+        },
+        "guide": {
+          "effect": "偏差射擊：顯示敵人預判位置，散布大幅縮小、穿甲與射速提高，但加速與護盾變弱。",
+          "timing": "在安全距離攻擊高機動敵人。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "bf109k4",
-        "mainWeaponId": "s18_at_rifle",
+        "strikerId": "he51",
+        "mainWeaponId": "boys_at_rifle",
         "dualWield": false,
-        "secondaryWeaponId": "mp40"
+        "secondaryWeaponId": null
       },
       "issuedDefaultLoadout": true,
       "visualId": "vis.character.gundula_rall"
@@ -864,11 +998,15 @@
           "shieldStrengthMul": 0.25,
           "selfHpDrainPerSec": 4,
           "mpDrainPerSec": 6
+        },
+        "guide": {
+          "effect": "絕對魔眼：標記並看穿核心、世界變慢、射擊精度與穿甲提高；持續消耗魔力與 HP，護盾大幅減弱。",
+          "timing": "遠距離、周圍安全時，對大型敵人的核心集中射擊。"
         }
       },
       "defaultLoadout": {
-        "strikerId": "n1k2j_shidenkai",
-        "mainWeaponId": "s18_at_rifle",
+        "strikerId": "ki10_type95",
+        "mainWeaponId": "boys_at_rifle",
         "dualWield": false,
         "secondaryWeaponId": null
       },

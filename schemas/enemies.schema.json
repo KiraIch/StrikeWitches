@@ -69,7 +69,10 @@
               "strafe_pass",
               "bomber_run",
               "fortress",
-              "bomb_run"
+              "bomb_run",
+              "dive",
+              "static",
+              "evasive"
             ]
           },
           "speedMps": {
@@ -130,6 +133,10 @@
                   "maximum": 3,
                   "default": 0,
                   "description": "0 為最外層"
+                },
+                "offPath": {
+                  "type": "boolean",
+                  "default": false
                 },
                 "shape": {
                   "type": "string",
@@ -368,7 +375,7 @@
                 }
               }
             },
-            "minItems": 1,
+            "minItems": 0,
             "maxItems": 6
           },
           "rewards": {
@@ -445,6 +452,12 @@
                 "restoreShell": {
                   "type": "boolean"
                 },
+                "sealSec": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 20,
+                  "description": "階段開始時外殼封閉的秒數，期間只承受一成傷害 [設計假設]"
+                },
                 "attackCooldownMul": {
                   "type": "number",
                   "minimum": 0.3,
@@ -504,6 +517,384 @@
                 }
               }
             }
+          },
+          "tactics": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "後期敵人的特殊行為（11 §1）",
+            "properties": {
+              "pods": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "childEnemyId",
+                  "plateIds"
+                ],
+                "properties": {
+                  "childEnemyId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                  },
+                  "plateIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  }
+                }
+              },
+              "guard": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "rangeM",
+                  "count",
+                  "damageMul"
+                ],
+                "properties": {
+                  "rangeM": {
+                    "type": "number",
+                    "minimum": 50,
+                    "maximum": 1500
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8
+                  },
+                  "damageMul": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 1
+                  }
+                }
+              },
+              "layer": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "enemyId",
+                  "intervalSec",
+                  "maxAlive"
+                ],
+                "properties": {
+                  "enemyId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                  },
+                  "intervalSec": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "maxAlive": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16
+                  }
+                }
+              },
+              "launcher": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "enemyId",
+                  "count",
+                  "intervalSec",
+                  "windupSec",
+                  "maxAlive",
+                  "hatchPlateIds"
+                ],
+                "properties": {
+                  "enemyId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8
+                  },
+                  "intervalSec": {
+                    "type": "number",
+                    "minimum": 2,
+                    "maximum": 120
+                  },
+                  "windupSec": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 10
+                  },
+                  "maxAlive": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16
+                  },
+                  "hatchPlateIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  }
+                }
+              },
+              "fuse": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "triggerM",
+                  "armSec",
+                  "fuseSec",
+                  "blastRadiusM",
+                  "damage",
+                  "enemyDamage",
+                  "lifeSec"
+                ],
+                "properties": {
+                  "triggerM": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 300
+                  },
+                  "armSec": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  },
+                  "fuseSec": {
+                    "type": "number",
+                    "minimum": 0.4,
+                    "maximum": 5
+                  },
+                  "blastRadiusM": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 300
+                  },
+                  "damage": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 300
+                  },
+                  "enemyDamage": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 5000
+                  },
+                  "lifeSec": {
+                    "type": "number",
+                    "minimum": 5,
+                    "maximum": 300
+                  }
+                }
+              },
+              "cloak": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "visibleSec",
+                  "nearM"
+                ],
+                "properties": {
+                  "visibleSec": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "nearM": {
+                    "type": "number",
+                    "minimum": 20,
+                    "maximum": 1000
+                  }
+                }
+              },
+              "recover": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sec",
+                  "damageMul"
+                ],
+                "properties": {
+                  "sec": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 15
+                  },
+                  "damageMul": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 3
+                  }
+                }
+              },
+              "fade": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sec"
+                ],
+                "properties": {
+                  "sec": {
+                    "type": "number",
+                    "minimum": 3,
+                    "maximum": 300
+                  }
+                }
+              },
+              "command": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "rangeM",
+                  "stunSec"
+                ],
+                "description": "被擊落時，範圍內小型機一併墜落、其餘停火",
+                "properties": {
+                  "rangeM": {
+                    "type": "number",
+                    "minimum": 50,
+                    "maximum": 3000
+                  },
+                  "stunSec": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 30
+                  }
+                }
+              },
+              "shift": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "plateIds",
+                  "intervalSec",
+                  "warnSec"
+                ],
+                "description": "核心在這些外殼區段間移動；被標記時不動",
+                "properties": {
+                  "plateIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                    },
+                    "minItems": 2,
+                    "maxItems": 12
+                  },
+                  "intervalSec": {
+                    "type": "number",
+                    "minimum": 3,
+                    "maximum": 60
+                  },
+                  "warnSec": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 10
+                  }
+                }
+              },
+              "mirror": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "intervalSec",
+                  "warnSec",
+                  "holdSec",
+                  "damageMul",
+                  "heatPerBolt",
+                  "attackId"
+                ],
+                "description": "定時展開鏡面：減傷，並把玩家的射擊以光彈送回",
+                "properties": {
+                  "intervalSec": {
+                    "type": "number",
+                    "minimum": 3,
+                    "maximum": 60
+                  },
+                  "warnSec": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 10
+                  },
+                  "holdSec": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 8
+                  },
+                  "damageMul": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 1
+                  },
+                  "heatPerBolt": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "attackId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                  }
+                }
+              },
+              "mend": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "rangeM",
+                  "intervalSec",
+                  "warnSec",
+                  "shellShare",
+                  "uses",
+                  "stopDamage"
+                ],
+                "description": "修補受損友機的外殼，不修核心；預警中受到足夠傷害會中斷",
+                "properties": {
+                  "rangeM": {
+                    "type": "number",
+                    "minimum": 50,
+                    "maximum": 2000
+                  },
+                  "intervalSec": {
+                    "type": "number",
+                    "minimum": 3,
+                    "maximum": 120
+                  },
+                  "warnSec": {
+                    "type": "number",
+                    "minimum": 0.5,
+                    "maximum": 10
+                  },
+                  "shellShare": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 1
+                  },
+                  "uses": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6
+                  },
+                  "stopDamage": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 5000
+                  }
+                }
+              }
+            }
+          },
+          "hint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
           }
         }
       }

@@ -48,6 +48,8 @@ export interface Settings {
   quality: 'low' | 'medium' | 'high';
   difficulty: Difficulty;
   showTips: boolean;
+  /** Companions fly along on missions. */
+  wingmen: boolean;
 }
 
 export type Difficulty = 'relaxed' | 'normal' | 'hard' | 'ace';
@@ -94,6 +96,8 @@ export interface Selection {
   /** The ultimate of the secondary weapon is open. */
   ultimate?: boolean;
   levels?: { striker: Levels; main: Levels; secondary: Levels };
+  /** Campaign missions cleared: practice eases the magic demand of every unit (02 §2.6). Absent means none. */
+  training?: number;
   /** Chosen and unlocked ammunition; absent means ball with every listed type open. */
   ammo?: {
     main: AmmoType;
@@ -128,6 +132,8 @@ export interface CharacterData {
     durationSec: number;
     cooldownSec: number;
     params: Record<string, unknown>;
+    /** Player-facing text; numbers come from the fields above. */
+    guide?: { effect: string; timing: string };
   };
   defaultLoadout: Loadout;
   /** The default loadout is issued to this character without a global unlock. */
@@ -152,6 +158,25 @@ export interface JetEngineData {
   faultDurationSec: number;
   faultSpeedMul: number;
   superAccelBonusMul: number;
+  /** Seconds from idle to full thrust; absent means instant. */
+  spoolSec?: number;
+  /** Each flame-out lowers the overheat threshold by this much for the rest of the sortie. */
+  wearPerFault?: number;
+}
+
+export interface PilotBonus {
+  characterIds: string[];
+  note: string;
+  speedMul: number;
+  accelMul: number;
+  turnMul: number;
+  reqMul: number;
+  /** Optional: magic spent boosting, magic regeneration, and engine heat and fault chance. */
+  boostCostMul?: number;
+  mpRegenMul?: number;
+  faultMul?: number;
+  /** Optional: lock range, and the search range of a unit that carries a radar. */
+  searchMul?: number;
 }
 
 export type StrikerCategory =
@@ -201,6 +226,14 @@ export interface StrikerData {
   radar?: RadarData;
   /** Gives any pilot the same-nation bonus. */
   universalAffinity?: boolean;
+  /** Folds this unit under a base unit of the same nation; the base itself has no variantOf. */
+  variantOf?: string;
+  /** Badge. Absent means an ordinary unit. */
+  variantClass?: 'refit' | 'unit' | 'ace' | 'paper';
+  /** Pilots who get more out of this unit. Ids live in data only. */
+  pilotBonus?: PilotBonus[];
+  /** Turning suffers below this share of top speed. */
+  lowSpeed?: { ratio: number; turnMul: number };
 }
 
 export interface RangedData {
@@ -326,7 +359,7 @@ export interface Tuning {
   >;
   affinity: Record<'turnMul' | 'accelMul' | 'reqMul', number>;
   magic: Record<
-    | 'senseMaxContacts' | 'loadWarn' | 'loadOver' | 'loadMax' | 'overMpLinear' | 'overMpQuad' | 'overMpMax'
+    | 'senseMaxContacts' | 'loadWarn' | 'loadOver' | 'loadMax' | 'trainPerMission' | 'trainMin' | 'overMpLinear' | 'overMpQuad' | 'overMpMax'
     | 'overShieldSlope' | 'overShieldMin' | 'overRegenSlope' | 'overRegenMin' | 'shieldBlockMpPerDamage'
     | 'regenDelaySec' | 'shieldUpkeepMpPerSec' | 'shieldMinMp' | 'shieldDeploySec' | 'shieldRedeployLockSec'
     | 'exhaustRegenRatioPerSec' | 'exhaustRecoverRatio',
@@ -339,7 +372,10 @@ export interface Tuning {
     | 'adsSpeedMul' | 'recoilPitchShare' | 'penStart' | 'penSlope' | 'penFloor' | 'penMax' | 'overpenStart'
     | 'overpenRange' | 'overpenMax' | 'crackedRatio' | 'meleeLungeSpeedMps' | 'refArmorValue',
     number
-  >;
+  > & {
+    /** Spare magazines never run out and ammunition costs nothing. */
+    infiniteReserve?: boolean;
+  };
   camera: Record<
     | 'distanceM' | 'heightM' | 'fovDeg' | 'boostFovDeg' | 'mouseDegPerPx' | 'stickDegPerSec'
     | 'stickDeadzone' | 'stickAimSlowdown' | 'lockRangeM' | 'lockConeDeg',
@@ -358,6 +394,13 @@ export interface Tuning {
     number
   >;
   reward: Record<'perfectEvadeMp' | 'perfectEvadeCooldownCutSec', number>;
+  /** Every `every` links of a chain pay MP; every `bigEvery` also HP and a shorter ability cooldown. */
+  chainReward: Record<'every' | 'mp' | 'bigEvery' | 'hp' | 'cooldownCutSec', number>;
+  pickup: Record<'hp' | 'mp' | 'lifeSec' | 'magnetM' | 'magnetMps' | 'collectM' | 'smallKillsPerDrop', number>;
+  wingman: Record<
+    'count' | 'damageMul' | 'rangeM' | 'burstRounds' | 'burstGapSec' | 'spreadDeg' | 'aimConeDeg' | 'catchUpMps' | 'turnRateDegPerSec',
+    number
+  >;
   score: Record<
     | 'chainWindowSec' | 'hitKeepSec' | 'lossCooldownSec' | 'chainMulStep' | 'chainMulCap' | 'platePoints'
     | 'killPointsPerThreat' | 'evadePoints' | 'timeS' | 'timeA' | 'timeB' | 'timeC' | 'chainMax' | 'survivalMax'
@@ -391,6 +434,10 @@ export interface DerivedStats {
   shieldDecayMul: number;
   mpRegenMul: number;
   mpRegenPerSec: number;
+  /** Pilot bonus on this unit; absent means 1. */
+  boostCostMul?: number;
+  faultMul?: number;
+  searchMul?: number;
   blockMpPerDamage: number;
   gripPenalty: number;
   recoilPerShotDeg: number;
@@ -444,6 +491,40 @@ export interface Lunge {
   timeLeft: number;
 }
 
+/** Parameters of an assault dash, from `ability.params.dash`. */
+export interface DashData {
+  speedMps: number;
+  maxDistanceM: number;
+  /** Contact distance from the witch to a part of the enemy. */
+  hitRadiusM: number;
+  damage: number;
+  ap: number;
+  coreMul: number;
+  /** How far past the contact point an opened core is still punched through. */
+  pierceDepthM: number;
+  /** Crosshair assist when nothing is locked. */
+  coneDeg: number;
+  guardHalfAngleDeg: number;
+  /** Damage taken from inside the guard arc while dashing. */
+  guardDamageMul: number;
+  /** Enemy bolts this close are cleared while dashing; 0 for none. */
+  boltClearRadiusM: number;
+  /** Speed away from the target after the impact. */
+  recoilMps: number;
+}
+
+/** An assault dash in progress: ability starts it, combat steers and hits, flight moves. */
+export interface Dash {
+  data: DashData;
+  targetId: string | null;
+  /** Steer toward the target each step; false dashes straight along the crosshair. */
+  homing: boolean;
+  direction: Vec3;
+  traveledM: number;
+  /** Distance to move this step. */
+  stepM: number;
+}
+
 export interface WitchState extends ActorState {
   flightState: FlightState;
   flightTimer: number;
@@ -456,8 +537,13 @@ export interface WitchState extends ActorState {
   shieldLock: number;
   abilityActiveTimer: number;
   abilityCooldown: number;
-  /** Set while a detection or foresight magic runs; the HUD draws these contacts. */
-  sense?: { rangeM: number; count: number; leadSec: number } | null;
+  /** Seconds earned while the effect runs, taken off the cooldown that starts when it ends. */
+  abilityCooldownCutSec: number;
+  /**
+   * The passive radar, or a detection or foresight magic while it runs (`searching`);
+   * the HUD draws these contacts.
+   */
+  sense?: { rangeM: number; count: number; leadSec: number; searching?: true } | null;
   /** The striker's passive radar; `sense` returns to it when a magic ends. */
   baseSense?: { rangeM: number; count: number; leadSec: number } | null;
   recoilPitchDeg: number;
@@ -468,6 +554,7 @@ export interface WitchState extends ActorState {
   chillSec: number;
   chillMul: number;
   lunge: Lunge | null;
+  dash?: Dash | null;
   /** A perfect evade was already rewarded during the current EVADE. */
   evadeRewarded: boolean;
   /** Null without an open ultimate; chargeSec > 0 while it is being drawn. */
@@ -475,12 +562,18 @@ export interface WitchState extends ActorState {
   sniperMode: boolean;
   jetHeat: number;
   jetFaultSec: number;
+  /** 0-1 thrust build-up; only written for engines with spoolSec. */
+  jetSpool?: number;
+  /** Overheat threshold lost to flame-outs; only written for engines with wearPerFault. */
+  jetWear?: number;
   aimAssistActive: boolean;
   weapons: { main: WeaponState; secondary: WeaponState | null };
   derived: DerivedStats;
 }
 
 export interface PlateData {
+  /** Outside every path to the core (wings, fins): breaking or keeping it never changes exposure. */
+  offPath?: boolean;
   id: string;
   sector: string;
   layer: number;
@@ -506,7 +599,7 @@ export interface EnemyData {
   displayName: string;
   sizeClass: 'small' | 'medium' | 'large' | 'fortress';
   threat: number;
-  behavior: 'swarm' | 'strafe_pass' | 'bomber_run' | 'bomb_run' | 'fortress';
+  behavior: 'swarm' | 'strafe_pass' | 'bomber_run' | 'bomb_run' | 'fortress' | 'dive' | 'static' | 'evasive';
   speedMps: number;
   accelMps2: number;
   turnRateDegPerSec: number;
@@ -527,6 +620,38 @@ export interface EnemyData {
   visualId: string;
   /** Boss stages, entered in order and never left (09 A6). */
   phases?: PhaseData[];
+  /** Special behaviour of the later types (11 §1); absent for the plain ones. */
+  tactics?: EnemyTactics;
+  /** One line of advice, shown when the type makes its debut. */
+  hint?: string;
+}
+
+/** Every block is optional and independent; a type normally has one. */
+export interface EnemyTactics {
+  /** Each of these plates still whole at death releases one child. */
+  pods?: { childEnemyId: string; plateIds: string[] };
+  /** Lowers the damage its nearest companions take. A marked enemy is not covered. */
+  guard?: { rangeM: number; count: number; damageMul: number };
+  /** Drops children behind it at a steady beat; they die with it. */
+  layer?: { enemyId: string; intervalSec: number; maxAlive: number };
+  /** Opens its hatches and launches children; they die with it. Breaking every hatch stops it. */
+  launcher?: { enemyId: string; count: number; intervalSec: number; windupSec: number; maxAlive: number; hatchPlateIds: string[] };
+  /** Goes off a moment after the player comes close; shot down, it hurts other enemies instead. */
+  fuse?: { triggerM: number; armSec: number; fuseSec: number; blastRadiusM: number; damage: number; enemyDamage: number; lifeSec: number };
+  /** Fades from sight unless it attacks, is hit, is marked, is searched for or is approached. */
+  cloak?: { visibleSec: number; nearM: number };
+  /** Crumbles by itself after this long. */
+  fade?: { sec: number };
+  /** Hangs still after a ram and takes this much more damage meanwhile. */
+  recover?: { sec: number; damageMul: number };
+  /** Leads the others: shot down, the small ones around it fall with it and the rest hold their fire. */
+  command?: { rangeM: number; stunSec: number };
+  /** Its core wanders between these sections; a marked core stays where it is. Only its own section covers it. */
+  shift?: { plateIds: string[]; intervalSec: number; warnSec: number };
+  /** Raises mirrors for a while: it takes little damage and answers the player's fire: one bolt per `heatPerBolt`, at most the count of the attack. */
+  mirror?: { intervalSec: number; warnSec: number; holdSec: number; damageMul: number; heatPerBolt: number; attackId: string };
+  /** Knits the shell of a damaged companion, never its core, a few times. Enough damage during the warning stops it. */
+  mend?: { rangeM: number; intervalSec: number; warnSec: number; shellShare: number; uses: number; stopDamage: number };
 }
 
 export interface PhaseData {
@@ -536,6 +661,8 @@ export interface PhaseData {
   coreHpBelow: number;
   staggerSec: number;
   restoreShell: boolean;
+  /** Seconds the hull stays sealed while the escorts of the stage hold the player off. */
+  sealSec?: number;
   attackCooldownMul: number;
   turnRateMul: number;
   plateRegenDelayMul: number;
@@ -549,7 +676,10 @@ export type AttackPattern =
   | 'burst'
   | 'radial'
   | 'rocket_salvo'
-  | 'freeze_cone';
+  | 'freeze_cone'
+  | 'ring_spokes'
+  | 'ram'
+  | 'barrage';
 export type AttackPhase = 'TELEGRAPH' | 'CHARGE' | 'ACTIVE';
 
 export interface EnemyAttackData {
@@ -576,6 +706,50 @@ export interface EnemyAttackData {
   /** freeze_cone only: thrust multiplier and how long it lasts. */
   thrustMul?: number;
   slowSec?: number;
+  /** barrage only: seconds between the mark and the blast, and the radius of the blast. */
+  fuseSec?: number;
+  blastRadiusM?: number;
+  /** barrage only: how far the later shells scatter around the target. */
+  scatterM?: number;
+}
+
+/** A marked spot that is about to go off. */
+export interface Blast {
+  active: boolean;
+  order: number;
+  ownerId: string;
+  position: Vec3;
+  radiusM: number;
+  /** Seconds left and at the start. */
+  timer: number;
+  totalSec: number;
+  damage: number;
+}
+
+export type PickupKind = 'hp' | 'mp';
+
+/** What a downed enemy leaves behind; it drifts and flies to a flyer who comes close. */
+export interface Pickup {
+  active: boolean;
+  order: number;
+  kind: PickupKind;
+  position: Vec3;
+  lifeSec: number;
+}
+
+/** A companion who keeps formation and fires; she is never a target [設計假設]. */
+export interface Wingman {
+  actorId: string;
+  characterId: string;
+  position: Vec3;
+  previous: Vec3;
+  orientation: Quat;
+  velocity: Vec3;
+  targetId: string | null;
+  /** Until the next choice of target, the next round, and the next burst. */
+  thinkSec: number;
+  shotSec: number;
+  roundsLeft: number;
 }
 
 export type PlateStateName = 'INTACT' | 'CRACKED' | 'BROKEN' | 'REGENERATING';
@@ -641,6 +815,8 @@ export interface EnemyState extends ActorState {
   coreStage: 0 | 1;
   /** Index of the boss stage entered, -1 before the first. */
   phaseIndex: number;
+  /** Seconds the hull still shrugs off most damage; only written by stages with `sealSec`. */
+  sealSec?: number;
   /** Called in by a boss stage: no reward and no part in wave counting. */
   summoned: boolean;
   /** Already split once. */
@@ -653,6 +829,36 @@ export interface EnemyState extends ActorState {
   attackLock: number;
   /** Seconds spent ready and waiting for an attack token. */
   waitSec: number;
+  /** The guard covering this enemy at the moment. */
+  guardedBy: string | null;
+  /** Falls together with its parent. */
+  tethered: boolean;
+  /** A side target: never holds up a wave or a victory. */
+  optional: boolean;
+  /** Left the area instead of being shot down. */
+  withdrawn: boolean;
+  /** Seconds a cloaking type stays visible; 0 while hidden, null for every other type. */
+  cloakSec: number | null;
+  /** Beat of the layer and launcher tactics, and what is left of a launch warning. */
+  tacticSec: number;
+  windupSec: number;
+  /** Seconds until a proximity fuse goes off, -1 while it is quiet. */
+  fuseSec: number;
+  /** Seconds left of hanging still after a ram, a spent mirror or a broken thread. */
+  recoverSec: number;
+  /** `shift` only: the plate that holds the core, and where it goes next while the warning runs. */
+  coreSlot?: number;
+  coreNext?: number;
+  /** `mirror` only: seconds the mirrors stay up, and the bolts already sent back. */
+  mirrorSec?: number;
+  mirrorShots?: number;
+  /** The mirrors throw the next bolt once `mirrorSec` has run down to this. */
+  mirrorNextSec?: number;
+  /** `mirror` and `mend`: damage taken since the mirrors rose or the warning began. */
+  stress?: number;
+  /** `mend` only: who is being mended, and how often it has tried. */
+  mendTargetId?: string | null;
+  mendUses?: number;
   alive: boolean;
 }
 
@@ -731,9 +937,13 @@ export interface MissionData {
   environment: Environment;
   arenaRadiusM: number;
   playerSpawnM: [number, number, number];
-  timeLimitSec: number;
+  /** Absent: the sortie never fails on time. */
+  timeLimitSec?: number;
   enemyHpMul: number;
   enemyDamageMul: number;
+  enemySpeedMul?: number;
+  enemyFireRateMul?: number;
+  enemyBoltSpeedMul?: number;
   objective: {
     type: ObjectiveType;
     targetEnemyId: string | null;
@@ -774,8 +984,34 @@ export interface MissionData {
   rankTimeSec: { s: number; a: number; b: number };
   bgmId: string;
   chainPar?: number;
+  /** An optional target that shows up once and leaves again. */
+  bounty?: { enemyId: string; afterWave: number; centerM: [number, number, number]; windowSec: number; reward: Cost };
+  /** Turns in the middle of the sortie, each after one wave (11 §2). */
+  events?: MissionEvent[];
   bonusObjectives?: BonusObjective[];
   tutorial?: TutorialStep[];
+}
+
+export type MissionEvent = {
+  id: string;
+  /** Index of the wave it follows, and the wait after that wave appears. */
+  afterWave: number;
+  delaySec: number;
+  callout: string;
+} & (
+  | /** Friendly guns shell the largest enemy in the air. */
+    { kind: 'support_strike'; shots: number; intervalSec: number; radiusM: number; damage: number; ap: number }
+  | /** A few pickups ahead of the flyer. */
+    { kind: 'supply_drop'; count: number }
+  | /** An optional target: shot down in time, every enemy stops firing and its shell loses this share. */
+    { kind: 'relay'; enemyId: string; centerM: [number, number, number]; windowSec: number; jamSec: number; shellCut: number }
+);
+
+export interface MissionEventState {
+  state: 'waiting' | 'active' | 'done' | 'won' | 'missed';
+  timer: number;
+  shotsLeft: number;
+  actorId: string | null;
 }
 
 export interface BonusObjective {
@@ -846,6 +1082,10 @@ export interface MissionState {
   reconSec: number;
   /** hunt: targets shot down. */
   huntKills: number;
+  /** Only in missions with an optional target. */
+  bounty?: { state: 'waiting' | 'active' | 'won' | 'missed'; actorId: string | null; timeLeft: number };
+  /** In the order of the mission's events; only in missions that have some. */
+  events?: MissionEventState[];
   result: MissionResult | null;
 }
 
@@ -885,6 +1125,16 @@ export interface CharacterLook {
   leanDeg: number;
 }
 
+/** Outline of a family that category, nation and layout cannot tell; each field overrides the default. */
+export interface StrikerForm {
+  wing?: 'plain' | 'gull' | 'biplane' | 'parasol' | 'disc' | 'swept' | 'flying';
+  tail?: 'single' | 'twin' | 'booms' | 'none';
+  scoop?: 'none' | 'belly' | 'chin';
+  canard?: boolean;
+  jets?: 'nose' | 'wing' | 'back';
+  pushPull?: boolean;
+}
+
 export interface StrikerLook {
   assetId: string;
   tier: number;
@@ -896,7 +1146,14 @@ export interface StrikerLook {
   finScale: number;
   extra: string;
   pushVanes: boolean;
+  /** Fittings: hook, floats, second engines, radar, camera. Mirrors the unit's own category. */
+  role: StrikerCategory;
+  /** Wing plan. */
+  nation: Nationality;
+  /** Identification paint of unit, ace and drawing-board machines. */
+  mark?: 'unit' | 'ace' | 'paper';
   isJet?: boolean;
+  form?: StrikerForm;
 }
 
 export interface WeaponLook {
@@ -909,7 +1166,19 @@ export interface WeaponLook {
   accent: string;
 }
 
+export type OrnamentKind = 'spikes' | 'hexring' | 'racks' | 'lance' | 'halo' | 'veil' | 'tubes' | 'barrel' | 'studs' | 'banner'
+  | 'ribs' | 'prism' | 'loom'
+  | 'pylons' | 'flukes' | 'blades' | 'mast' | 'bays' | 'pods' | 'seraph' | 'orbit' | 'corona';
+
 export interface EnemyLook {
+  /** Red hexagonal panels on the hull, for the giant types. */
+  redPanels?: boolean;
+  /** Glow mask of the hull; the facet seams by default. */
+  pattern?: 'facet' | 'hex';
+  /** Thin parts outside the collision boxes that give a type its outline. */
+  ornament?: OrnamentKind;
+  /** More such parts that turn slowly about the long axis of the body. */
+  rotors?: { ornament: OrnamentKind; degPerSec: number }[];
   assetId: string;
   noseX: number;
   tailX: number;
@@ -941,8 +1210,27 @@ export interface QualityLook {
   seaDetail: boolean;
 }
 
+export type Landmark = 'none' | 'peaks' | 'ruins' | 'volcano' | 'islands';
+
+/** What lies under and around a group of missions. Looks only: the ground stays at Y = 0. */
+export interface TheaterLook {
+  id: string;
+  missions: string[];
+  /** 0 is open sea, 1 is land everywhere. */
+  landCover: number;
+  lowland: string;
+  upland: string;
+  /** Strength of the field pattern. */
+  patchwork: number;
+  landmark: Landmark;
+  landmarkColor: string;
+  /** Missions of the group with a nest cloud on the horizon. */
+  nest: string[];
+}
+
 export interface VisualData {
   schemaVersion: number;
+  theaters: TheaterLook[];
   environments: Record<Environment, EnvironmentLook>;
   characters: CharacterLook[];
   strikers: StrikerLook[];

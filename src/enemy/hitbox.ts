@@ -12,7 +12,8 @@ export const CLOUD_ID = '@cloud';
 
 /** The core in charge now: the true core once the first one has fallen (04 §4.0). */
 export const coreDataOf = (data: EnemyData, state: EnemyState): CoreData | null =>
-  state.coreStage === 1 ? data.traits.trueCore : data.core;
+  state.coreStage === 1 ? data.traits.trueCore
+    : state.coreSlot !== undefined && data.core ? { ...data.core, offsetM: data.plates[state.coreSlot]!.offsetM } : data.core;
 
 /** The cloud reaches one core diameter from the core centre [設計假設]. */
 export const cloudRadius = (core: CoreData): number => core.diameterM;
@@ -64,9 +65,12 @@ export const isOpen = (p: PlateState): boolean => p.state === 'BROKEN' || p.stat
 
 /** A sector is open when every plate on that path to the core is broken or regrowing. */
 export function anySectorOpen(data: EnemyData, state: EnemyState): boolean {
+  // A wandering core is covered by the section it sits in and by nothing else.
+  if (state.coreSlot !== undefined) return isOpen(state.plates[state.coreSlot]!);
   const closed = new Set<string>();
   const sectors = new Set<string>();
   data.plates.forEach((plate, i) => {
+    if (plate.offPath) return;
     sectors.add(plate.sector);
     if (!isOpen(state.plates[i]!)) closed.add(plate.sector);
   });
@@ -151,6 +155,10 @@ export const compareHits = (a: EnemyHit, b: EnemyHit): number =>
 
 export const worldPoint = (state: EnemyState, offset: Vec3): Vec3 =>
   add(state.position, rotate(state.orientation, offset));
+
+/** Where to aim: the middle of the body, or the glowing section that hides a wandering core. */
+export const focusPoint = (data: EnemyData, state: EnemyState): Vec3 =>
+  state.coreSlot === undefined ? state.position : worldPoint(state, toVec(data.plates[state.coreSlot]!.offsetM));
 
 export const isMarked = (state: EnemyState, simTime: number): boolean =>
   state.core !== null && state.core.markedUntil > simTime;

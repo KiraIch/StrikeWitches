@@ -59,9 +59,9 @@ function playThrough(s: Simulation, after: number) {
 
 describe('mission flow', () => {
   it.each([
-    [FIRST.id, FIRST, 1260, 3],
-    [ESCORT.id, ESCORT, 2460, 9],
-    [SIEGE.id, SIEGE, 4540, 22],
+    [FIRST.id, FIRST, 1240, 3],
+    [ESCORT.id, ESCORT, 2420, 9],
+    [SIEGE.id, SIEGE, 4480, 22],
   ])('a rank B clear of %s through the real step pays the figures of 04 §4.6', (_id, mission, supply, salvage) => {
     const result = playThrough(missionSim(mission), mission.rankTimeSec.a + 1);
     expect([result.success, result.ammoCost]).toEqual([true, 0]);

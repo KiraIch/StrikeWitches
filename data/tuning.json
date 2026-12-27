@@ -52,6 +52,8 @@
     "loadWarn": 0.85,
     "loadOver": 1.0,
     "loadMax": 3.0,
+    "trainPerMission": 0.014,
+    "trainMin": 0.6,
     "overMpLinear": 1.5,
     "overMpQuad": 1.0,
     "overMpMax": 4.0,
@@ -96,7 +98,8 @@
     "adsTurnMul": 0.6,
     "adsSpeedMul": 0.8,
     "recoilPitchShare": 0.8,
-    "meleeLungeSpeedMps": 140
+    "meleeLungeSpeedMps": 140,
+    "infiniteReserve": true
   },
   "camera": {
     "distanceM": 6,
@@ -196,5 +199,32 @@
       "attackTokens": 6,
       "supplyMul": 1.4
     }
+  },
+  "chainReward": {
+    "every": 5,
+    "mp": 10,
+    "bigEvery": 10,
+    "hp": 6,
+    "cooldownCutSec": 3
+  },
+  "pickup": {
+    "hp": 12,
+    "mp": 20,
+    "lifeSec": 22,
+    "magnetM": 160,
+    "magnetMps": 240,
+    "collectM": 12,
+    "smallKillsPerDrop": 4
+  },
+  "wingman": {
+    "count": 2,
+    "damageMul": 0.3,
+    "rangeM": 700,
+    "burstRounds": 6,
+    "burstGapSec": 1.4,
+    "spreadDeg": 1.4,
+    "aimConeDeg": 14,
+    "catchUpMps": 140,
+    "turnRateDegPerSec": 140
   }
 }

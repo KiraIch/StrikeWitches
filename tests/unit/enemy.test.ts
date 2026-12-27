@@ -16,6 +16,7 @@ import {
   type EnemyContext,
 } from '../../src/enemy/enemies';
 import { stepEnemyAi } from '../../src/enemy/ai';
+import { createBlastPool, stepTactics } from '../../src/enemy/tactics';
 import { armorEfficiency, overpenRatio, penetration } from '../../src/stats/formulas';
 import { input, registry, sim } from './helpers';
 
@@ -85,7 +86,7 @@ describe('damage values (05 §5.3)', () => {
   it.each([
     ['DM-1', 'type99_2_2_kai', 'ball', 25, 0.784, 18.816],
     ['DM-2', 'type99_2_2_kai', 'api', 36, 0.685, 18.084],
-    ['DM-3', 'mg42', 'ball', 36, 0.1, 1.3],
+    ['DM-3', 'mg42', 'ball', 36, 0.1, 1.7],
     ['DM-4', 'boys_at_rifle', 'ball', 36, 1.25, 275],
   ])('%s', (_n, weapon, ammo, av, eta, damage) => {
     const s = armourTarget(av);
@@ -208,19 +209,21 @@ describe('plates and core (04 §4.2)', () => {
     spawnEnemy(s.ctx, FIGHTER.id, v3(0, 600, 0), v3(0, 0, -1));
     const enemy = s.ctx.list[0]!;
     s.port.applyCoreDamage(enemy.actorId, 1000, v3());
-    for (let i = 0; i < 60 * 5; i++) updateEnemyParts(s.ctx, 1 / 60);
-    // 4 s delay, then about 1 s at 30 x 2 HP/s from 200.
-    expect(enemy.core!.hp).toBeGreaterThan(258);
-    expect(enemy.core!.hp).toBeLessThan(263);
+    const { regenDelaySec, regenPerSec } = FIGHTER.core!;
+    for (let i = 0; i < 60 * (regenDelaySec + 1); i++) updateEnemyParts(s.ctx, 1 / 60);
+    // The delay, then about 1 s at regenPerSec x 2 from 200.
+    expect(enemy.core!.hp).toBeGreaterThan(200 + regenPerSec * 2 - 2);
+    expect(enemy.core!.hp).toBeLessThan(200 + regenPerSec * 2 + 3);
   });
 
   it('core regeneration stops at lowestHp + regenCapRatio x max', () => {
     const s = setup([FIGHTER.id]);
     s.port.applyCoreDamage(s.enemy.actorId, 500, v3());
-    steps(s, 3.9);
+    const { regenDelaySec, regenCapRatio } = FIGHTER.core!;
+    steps(s, regenDelaySec - 0.1);
     expect(s.enemy.core!.hp).toBe(100);
     steps(s, 30);
-    expect(s.enemy.core!.hp).toBeCloseTo(100 + 0.25 * 600, 6);
+    expect(s.enemy.core!.hp).toBeCloseTo(100 + regenCapRatio * 600, 6);
   });
 
   it('destroying the core ends the enemy, its beams and its collision in the same step', () => {
@@ -284,11 +287,24 @@ describe('attacks (04 §4.4)', () => {
     // Rockets need room to steer in from their wide cone.
     const rockets = data.pattern === 'rocket_salvo';
     const d = duel(id, rockets ? 300 : 50);
+    d.foe.ctx.blasts = createBlastPool();
     expect(playAttack(d, data.telegraphSec + data.chargeSec - 0.02)).toBe(0);
     expect(d.foe.enemy.attack!.phase).toBe('CHARGE');
     const hp = d.w.hp;
+    // A ram hurts by its own movement, which playAttack holds still: let the hull sweep one step.
+    if (data.pattern === 'ram') {
+      playAttack(d, 0.05);
+      d.foe.enemy.position = { ...d.w.position };
+      d.foe.enemy.velocity = v3(0, 0, 60);
+      resolveEnemyHits(d.foe.ctx, d.w, d.damage, 90, 1 / 60);
+    }
     playAttack(d, data.activeSec + 0.1);
     expect(d.foe.enemy.attack).toBeNull();
+    // Marked spots only go off after their fuse, not while they are being marked.
+    if (data.pattern === 'barrage') {
+      expect(d.w.hp).toBe(hp);
+      for (let t = 0; t < data.fuseSec! + 0.1; t += 1 / 60) stepTactics(d.foe.ctx, d.w, d.foe.port, d.damage, 1 / 60);
+    }
     // Rockets already in the air keep flying without their owner doing anything else.
     if (rockets) for (let i = 0; i < 240; i++) resolveEnemyHits(d.foe.ctx, d.w, d.damage, 90, 1 / 60);
     expect(hp - d.w.hp).toBeGreaterThan(0);

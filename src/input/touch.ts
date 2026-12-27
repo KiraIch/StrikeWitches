@@ -31,40 +31,47 @@ const STICK_ZONE = 0.45;
 /** Extra touch slop around a button, in CSS px. */
 const HIT_SLOP = 6;
 
-/** 02 §2.3 touch layout. The cluster is anchored to the bottom-right safe corner: [left of it, above it, radius]. */
-const CLUSTER: Record<Exclude<TouchButton, 'pause' | 'lock' | 'ultimate'>, readonly [number, number, number]> = {
-  fire: [58, 100, 42],
-  aim: [58, 188, 28],
-  brake: [58, 28, 26],
-  reload: [130, 188, 28],
-  boost: [142, 108, 28],
-  evade: [142, 36, 30],
-  down: [214, 36, 28],
-  up: [214, 108, 28],
-  secondary: [214, 180, 28],
-  // Left of the cluster, clear of the weapon readouts in the top right.
-  shield: [286, 108, 28],
-  ability: [286, 36, 28],
-  ammo: [286, 180, 26],
+/**
+ * 02 §2.3 touch layout. The cluster is anchored to the bottom-right safe corner: [left of it, above it, radius].
+ * Actions used in every fight are large and near the thumb; the rest are small symbols in one row above [設計假設].
+ */
+const CLUSTER: Record<Exclude<TouchButton, 'pause' | 'ultimate'>, readonly [number, number, number]> = {
+  fire: [56, 96, 40],
+  aim: [60, 170, 26],
+  boost: [140, 58, 27],
+  evade: [56, 26, 26],
+  shield: [138, 120, 27],
+  ability: [138, 174, 24],
+  up: [204, 92, 23],
+  down: [204, 36, 23],
+  secondary: [204, 150, 24],
+  reload: [22, 219, 18],
+  ammo: [66, 219, 18],
+  brake: [110, 219, 18],
+  lock: [154, 219, 18],
 };
 
-export function touchLayout(width: number, height: number, insets: Insets, stickRadiusPx: number, ultimate = false): TouchLayout {
+/** `hidden` leaves out what the loadout cannot use. */
+export function touchLayout(
+  width: number,
+  height: number,
+  insets: Insets,
+  stickRadiusPx: number,
+  ultimate = false,
+  hidden: readonly TouchButton[] = [],
+): TouchLayout {
   const right = width - insets.right - 12;
   const bottom = height - insets.bottom - 12;
-  // Lock sits under pause: the bottom corner cluster is full on a 667 px wide screen.
-  const buttons = {
-    pause: { x: width / 2, y: insets.top + 26, r: 22 },
-    lock: { x: width / 2, y: insets.top + 76, r: 22 },
-  } as Record<TouchButton, Circle>;
-  for (const [name, [dx, dy, r]] of Object.entries(CLUSTER)) {
-    buttons[name as TouchButton] = { x: right - dx, y: bottom - dy, r };
+  const buttons = { pause: { x: width / 2, y: insets.top + 26, r: 20 } } as Record<TouchButton, Circle>;
+  for (const [name, [dx, dy, r]] of Object.entries(CLUSTER) as [TouchButton, readonly [number, number, number]][]) {
+    if (!hidden.includes(name)) buttons[name] = { x: right - dx, y: bottom - dy, r };
   }
-  // Only there for a sortie that has the strike; left of the cluster, above the stick [設計假設].
-  if (ultimate) buttons.ultimate = { x: right - 358, y: bottom - 108, r: 26 };
+  // Only there for a sortie that has the strike, above the blade it belongs to [設計假設].
+  if (ultimate) buttons.ultimate = { x: right - 204, y: bottom - 199, r: 20 };
   return {
     buttons,
     stickZoneX: width * STICK_ZONE,
-    stickHome: { x: insets.left + 100, y: bottom - 80, r: stickRadiusPx },
+    stickHome: { x: insets.left + 100, y: bottom - 64, r: stickRadiusPx },
   };
 }
 

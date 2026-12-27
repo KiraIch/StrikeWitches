@@ -35,6 +35,10 @@
 .hg-error { color: var(--danger); margin-top: var(--space-1); }
 .hg-message { color: var(--warn); margin-top: var(--space-1); }
 .hg-extra { font-size: var(--fs-xs); color: var(--dim); margin-top: 3px; }
+/* The page's own canvases cover the screen (index.html); this one sits in the panel. */
+.hg-unit-view { height: 190px; margin-bottom: var(--space-2); overflow: hidden; background: radial-gradient(80% 80% at 50% 45%, #41586f 0%, var(--surface-2) 100%); border: 1px solid var(--line); border-radius: var(--radius-s); }
+.hg-unit-view canvas { position: static; touch-action: pan-y; cursor: grab; }
+.hg-unit-view canvas:active { cursor: grabbing; }
 .hg-spec { margin-top: var(--space-3); }
 #hangar .hg-spec h2 { margin-bottom: 2px; font-size: var(--fs-l); color: var(--text); }
 .hg-spec-row { display: grid; grid-template-columns: 1fr auto 56px; gap: var(--space-2); padding: 3px 0; border-bottom: 1px solid var(--line); }
@@ -47,14 +51,26 @@
 .hg-loss { color: var(--danger); }
 .hg-same { color: var(--dim); }
 .hg-slider { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-height: 40px; margin-bottom: var(--space-3); }
-.hg-slider input { flex: 0 1 240px; touch-action: none; }
+.hg-slider input { flex: 0 1 240px; height: 40px; margin: 0; touch-action: none; }
 .hg-dialog { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--space-2); background: rgba(4, 8, 14, 0.76); }
 .hg-box { display: flex; flex-direction: column; width: min(460px, 100%); max-height: 100%; box-sizing: border-box; padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); }
 .hg-body { min-height: 0; }
-.hg-buttons { display: flex; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-2); }
+.hg-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-2); }
 .hg-nation-bar { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-2); }
+/* One sideways row, so the list below keeps the height. */
+.hg-one-row { flex-wrap: nowrap; overflow-x: auto; touch-action: pan-x; }
+#hangar .hg-one-row button { flex: none; }
 .hg-quick-up { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); }
 #hangar .hg-quick-up button { min-height: 30px; font-size: var(--fs-xs); padding: 2px 6px; }
+#hangar .hg-primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); font-weight: 700; }
+/* Search over the units: a field in the chip bar and a grid of cards in place of the tree. */
+#hangar .hg-search { flex: 1 0 200px; min-width: 0; min-height: 36px; box-sizing: border-box; padding: 0 var(--space-3); font: inherit; font-size: 16px; color: var(--text); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-s); }
+#hangar .hg-search::placeholder { color: var(--dim); }
+.hg-count { flex: none; align-self: center; padding-inline: var(--space-1); }
+.hg-results { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); grid-auto-rows: max-content; gap: var(--space-2); align-content: start; }
+#hangar .hg-result { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: var(--space-1) var(--space-2); text-align: left; line-height: 1.3; overflow: hidden; }
+.hg-result > span { flex: none; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hg-results > p, #hangar [data-key="find:more"] { grid-column: 1 / -1; }
 /* Trees: loadout, research and modules; roster cards share their status styles. */
 #hangar .hg-content.hg-tree-view { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 .hg-tree-view .hg-nation-bar { flex: none; flex-wrap: nowrap; margin: 0; overflow-x: auto; touch-action: pan-x; }
@@ -65,7 +81,9 @@
 .tt-head { position: sticky; top: 0; z-index: 2; height: 28px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
 .tt-side { position: sticky; left: 0; z-index: 1; background: var(--surface-2); border-right: 1px solid var(--line); }
 .tt-column, .tt-tier { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--fs-s); }
-.tt-column { color: var(--accent); }
+.tt-column { color: var(--accent); box-sizing: border-box; border-right: 1px solid var(--line); }
+/* The caption of a wide group stays in view while the tree scrolls sideways. */
+.tt-column > span { position: sticky; left: 64px; right: 8px; }
 .tt-tier { box-sizing: border-box; color: var(--warn); border-bottom: 1px solid var(--line); white-space: pre-line; text-align: center; line-height: 1.3; font-size: var(--fs-xs); }
 .tt-body { position: relative; }
 .tt-lines { position: absolute; left: 0; top: 0; fill: none; stroke: var(--line-strong); stroke-width: 2; }
@@ -78,13 +96,22 @@
 #hangar button[data-status="researchable"] { border: 2px solid var(--warn); }
 #hangar button[data-status="poor"] { border-color: var(--danger); }
 #hangar button[data-status="prereq"], #hangar button[data-status="mission"] { background: var(--bg); border-style: dashed; color: var(--dim); }
+/* Refit classes; after the status rules so their borders win. The title also carries a text badge. */
+#hangar button[data-class="unit"] { border-style: double; border-width: 3px; }
+#hangar button[data-class="ace"] { border-style: double; border-width: 5px; }
+#hangar button[data-class="paper"] { border-style: dashed; }
+#hangar button[data-class="family"] { align-items: center; text-align: center; background: var(--surface-2); min-height: 0; padding: 0 var(--space-1); }
+.hg-spec-text > span:last-child { white-space: pre-line; }
 #hangar .hg-card { flex: 0 1 180px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; }
 .hg-detail { margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); }
 /* Short landscape phones: give the tree the height. */
 @media (max-height: 420px) {
   .hg-header { padding-block: var(--space-1); gap: var(--space-1); }
   #hangar .hg-tabs button { padding-inline: var(--space-2); }
-  #hangar .hg-tree-view .hg-nation-bar button { min-height: 30px; }
+  #hangar .hg-tree-view .hg-nation-bar button, #hangar .hg-search { min-height: 30px; }
+  /* The four figures stay in view under the unit (03 §3.7). */
+  .hg-unit-view { height: 126px; }
+  .hg-metric { padding: 2px 0; line-height: 1.3; }
 }
 @media (orientation: portrait) and (pointer: coarse) { body.in-hangar #rotate { display: flex; } }
 @media (prefers-reduced-motion: reduce) { #hangar button { transition: none; } }

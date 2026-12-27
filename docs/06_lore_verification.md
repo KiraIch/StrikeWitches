@@ -128,7 +128,7 @@
 | 莉涅特使用噴火系與博伊斯反戰車步槍 | 確認 | 官方角色頁（Spitfire Mk.22、Boys Mk.1）；日文維基（ST 為 Mk.IX，ST2 改為 Mk22） |
 | 莉涅特「子彈時間」為遊戲化呈現 | 確認 | 原著固有魔法為「彈道安定」，不是子彈時間 |
 | 三人使魔（豆柴、杜賓犬、蘇格蘭摺耳貓） | 查無可靠來源（本次未核對） | 官方頁未列使魔；需另查官方資料 |
-| 莉涅特機型 | 注意（與 defaultLoadout 不同） | 官方 ST2 頁為 Spitfire Mk.22，`defaultLoadout` 為 `spitfire_mk9`（ST 第 1 期設定）。建議於說明註明「第 1 期為 Mk.IX，第 2 期為 Mk.22」 |
+| 莉涅特機型 | 注意（與 defaultLoadout 不同） | 官方 ST2 頁為 Spitfire Mk.22，`defaultLoadout` 為 `spitfire_mk9`（ST 第 1 期設定）。建議於說明註明「第 1 期為 Mk.IX，第 2 期為 Mk.22」；現行 `defaultLoadout` 全員改為各國基本機（見 `03` §3.2）`[設計假設]` |
 
 ## 4. 應修改的檔案與位置（僅建議，本次未修改）
 

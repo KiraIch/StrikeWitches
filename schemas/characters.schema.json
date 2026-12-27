@@ -1,6 +1,28 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "sw/characters.schema.json",
+  "$defs": {
+    "dash": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "突擊衝刺 [設計假設]",
+      "required": ["speedMps", "maxDistanceM", "hitRadiusM", "damage", "ap", "coreMul", "pierceDepthM", "coneDeg", "guardHalfAngleDeg", "guardDamageMul", "boltClearRadiusM", "recoilMps"],
+      "properties": {
+        "speedMps": { "type": "number", "minimum": 50, "maximum": 400 },
+        "maxDistanceM": { "type": "number", "minimum": 20, "maximum": 1500 },
+        "hitRadiusM": { "type": "number", "minimum": 1, "maximum": 20 },
+        "damage": { "type": "number", "minimum": 0, "maximum": 5000 },
+        "ap": { "type": "number", "minimum": 1, "maximum": 300 },
+        "coreMul": { "type": "number", "minimum": 0.1, "maximum": 3 },
+        "pierceDepthM": { "type": "number", "minimum": 0, "maximum": 100 },
+        "coneDeg": { "type": "number", "minimum": 0, "maximum": 60 },
+        "guardHalfAngleDeg": { "type": "number", "minimum": 0, "maximum": 180 },
+        "guardDamageMul": { "type": "number", "minimum": 0, "maximum": 1 },
+        "boltClearRadiusM": { "type": "number", "minimum": 0, "maximum": 60 },
+        "recoilMps": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    }
+  },
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -218,6 +240,15 @@
                 "default": 20,
                 "description": "s，自效果結束起算"
               },
+              "guide": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["effect", "timing"],
+                "properties": {
+                  "effect": { "type": "string", "minLength": 1, "maxLength": 200 },
+                  "timing": { "type": "string", "minLength": 1, "maxLength": 200 }
+                }
+              },
               "params": {
                 "type": "object"
               }
@@ -287,6 +318,7 @@
                         "revealHiddenCore"
                       ],
                       "properties": {
+                        "dash": { "$ref": "#/$defs/dash" },
                         "rangeM": {
                           "type": "number",
                           "minimum": 30,
@@ -465,6 +497,7 @@
                         "speedMul"
                       ],
                       "properties": {
+                        "dash": { "$ref": "#/$defs/dash" },
                         "radiusM": {
                           "type": "number",
                           "minimum": 5,
@@ -596,6 +629,7 @@
                         "shieldStrengthMul"
                       ],
                       "properties": {
+                        "dash": { "$ref": "#/$defs/dash" },
                         "radiusM": {
                           "type": "number",
                           "minimum": 2,
@@ -775,17 +809,15 @@
                       "type": "object",
                       "additionalProperties": false,
                       "required": [
-                        "radiusM",
-                        "damagePerSec",
-                        "ap",
+                        "clearRadiusM",
+                        "dash",
                         "clearsBolts",
                         "speedMul",
                         "shieldStrengthMul"
                       ],
                       "properties": {
-                        "radiusM": { "type": "number", "minimum": 5, "maximum": 60, "default": 18 },
-                        "damagePerSec": { "type": "number", "minimum": 0, "maximum": 2000, "default": 650 },
-                        "ap": { "type": "number", "minimum": 1, "maximum": 300, "default": 200 },
+                        "clearRadiusM": { "type": "number", "minimum": 0, "maximum": 60, "default": 8 },
+                        "dash": { "$ref": "#/$defs/dash" },
                         "clearsBolts": { "type": "boolean", "default": true },
                         "speedMul": { "type": "number", "minimum": 1, "maximum": 2, "default": 1.35 },
                         "shieldStrengthMul": { "type": "number", "minimum": 1, "maximum": 2.5, "default": 2.0 }

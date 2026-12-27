@@ -17,7 +17,10 @@
     "economy",
     "reward",
     "score",
-    "difficulty"
+    "difficulty",
+    "chainReward",
+    "pickup",
+    "wingman"
   ],
   "properties": {
     "schemaVersion": {
@@ -342,6 +345,8 @@
         "loadWarn",
         "loadOver",
         "loadMax",
+        "trainPerMission",
+        "trainMin",
         "overMpLinear",
         "overMpQuad",
         "overMpMax",
@@ -376,6 +381,18 @@
           "minimum": 2,
           "maximum": 5,
           "default": 3.0
+        },
+        "trainPerMission": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.05,
+          "default": 0.014
+        },
+        "trainMin": {
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 1,
+          "default": 0.6
         },
         "overMpLinear": {
           "type": "number",
@@ -509,6 +526,11 @@
         "meleeLungeSpeedMps"
       ],
       "properties": {
+        "infiniteReserve": {
+          "type": "boolean",
+          "default": false,
+          "description": "true：備用彈匣無限，且不收彈藥費"
+        },
         "recoilRefMassKg": {
           "type": "number",
           "minimum": 50,
@@ -1181,6 +1203,156 @@
               "type": "number"
             }
           }
+        }
+      }
+    },
+    "chainReward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "every",
+        "mp",
+        "bigEvery",
+        "hp",
+        "cooldownCutSec"
+      ],
+      "properties": {
+        "every": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "mp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "bigEvery": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "hp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "cooldownCutSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        }
+      }
+    },
+    "pickup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hp",
+        "mp",
+        "lifeSec",
+        "magnetM",
+        "magnetMps",
+        "collectM",
+        "smallKillsPerDrop"
+      ],
+      "properties": {
+        "hp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "mp": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "lifeSec": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "magnetM": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "magnetMps": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "collectM": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "smallKillsPerDrop": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      }
+    },
+    "wingman": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "damageMul",
+        "rangeM",
+        "burstRounds",
+        "burstGapSec",
+        "spreadDeg",
+        "aimConeDeg",
+        "catchUpMps",
+        "turnRateDegPerSec"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "damageMul": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "rangeM": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 2000
+        },
+        "burstRounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "burstGapSec": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 30
+        },
+        "spreadDeg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "aimConeDeg": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 90
+        },
+        "catchUpMps": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 400
+        },
+        "turnRateDegPerSec": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 720
         }
       }
     }

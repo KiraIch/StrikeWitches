@@ -15,7 +15,7 @@ import type {
 import { checkForbiddenKeys, crossCheck, type CheckResult, type RequiredAssets } from './crossCheck';
 import { checkSchema, DATA_NAMES, type RawData, type Schemas } from './schemaCheck';
 
-/** V-01 to V-12, V-16 and V-17 over data and schemas. Reports every error at once. */
+/** V-01 to V-12 and V-16 to V-18 over data and schemas. Reports every error at once. */
 export function validateData(raw: RawData, schemas: Schemas, required?: RequiredAssets): CheckResult {
   const errors = DATA_NAMES.flatMap((name) => [
     ...checkSchema(name, raw[name], schemas[name]),

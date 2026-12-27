@@ -8,7 +8,7 @@ import { Hangar, patchLoadout } from '../../src/hangar/hangar';
 import { panelOf, savedPanel } from '../../src/hangar/panel';
 import { deriveLoadout, loadoutErrors, selectionOf, unlockedAmmo } from '../../src/hangar/rules';
 import { unlock, upgrade, zeroLevels } from '../../src/hangar/transactions';
-import { CORRUPT_KEY, newSave, repairSave, Saver, SaveStore, SLOT_KEYS, type StorageLike } from '../../src/save/save';
+import { MIGRATIONS, CORRUPT_KEY, newSave, repairSave, Saver, SaveStore, SLOT_KEYS, type StorageLike } from '../../src/save/save';
 import { GHOST_CLICK_MS, isGhostClick } from '../../src/ui/screens/dom';
 import { CASES, input, registry, testRegistry, type Case } from './helpers';
 
@@ -20,7 +20,14 @@ const SWORD = 'sakamoto_mio';
 function fresh(reg = registry): SaveData {
   const save = newSave(reg, saveSchema, NOW);
   save.missions[reg.character(HEALER).requiresMissionId!] = { clearCount: 1, bestRank: 'B', bestTimeSec: 60 };
-  return repairSave(reg, save).save;
+  const repaired = repairSave(reg, save).save;
+  // The cases below were written for the former free starters; they are researched units now.
+  for (const id of ['a6m3a_zero22ko', 'spitfire_mk9']) {
+    repaired.unlocked.strikerIds.push(id);
+    repaired.upgradeLevels.strikers[id] = zeroLevels(reg, 'striker');
+  }
+  repaired.loadouts[HEALER]!.strikerId = 'a6m3a_zero22ko';
+  return repaired;
 }
 
 const memory = () => {
@@ -57,13 +64,15 @@ const HAND_TUNED =
   'a6m3a_zero22ko a6m5_zero52 n1k2j_shidenkai j7w1_shinden bf109g2 bf109g6 bf109k4 fw190d9 spitfire_mk9 spitfire_mk22 ' +
   'fw190d6 p51d p51h g55_centauro g55s_strega vg39 vg39bis mig60 i225 p80_jet';
 
+const STARTERS = ['ki10_type95', 'nimrod', 'he51', 'f2f', 's510', 'cr32', 'i16', 'fokker_d21'];
+
 describe('new save', () => {
   it('equals the initial content of 01 §1.8', () => {
     const save = newSave(registry, saveSchema, NOW);
     expect(save.resources).toEqual({ supplyPoints: 1000, coreSalvage: 0 });
     expect(save.unlocked).toEqual({
       characterIds: registry.characters.filter((c) => c.availability === 'mvp' && !c.requiresMissionId).map((c) => c.id),
-      strikerIds: ['a6m3a_zero22ko', 'spitfire_mk9'],
+      strikerIds: registry.strikers.filter((s) => STARTERS.includes(s.id)).map((s) => s.id),
       weaponIds: ['type99_2_2_kai', 'boys_at_rifle', 'fuso_gunto'],
     });
     expect(Object.keys(save.upgradeLevels.weapons)).toEqual(['type99_2_2_kai', 'boys_at_rifle']);
@@ -71,7 +80,7 @@ describe('new save', () => {
     expect(Object.keys(save.loadouts)).toEqual(['karibuchi_hikari', 'kanno_naoe', 'nikka_katajainen']);
     for (const id of save.unlocked.characterIds) expect(loadoutErrors(registry, save, id, save.loadouts[id]!), id).toEqual([]);
     expect(fresh().loadouts[SWORD]).toEqual({
-      strikerId: 'a6m3a_zero22ko',
+      strikerId: 'ki10_type95',
       mainWeaponId: 'type99_2_2_kai',
       dualWield: false,
       mainAmmoType: 'ball',
@@ -90,6 +99,7 @@ describe('new save', () => {
       quality: 'medium',
       difficulty: 'normal',
       showTips: true,
+      wingmen: true,
     });
     expect(repairSave(registry, save)).toEqual({ save, repairs: [] });
     expect(checkForbiddenKeys('save.schema.json', saveSchema)).toEqual([]);
@@ -113,6 +123,21 @@ describe('save file', () => {
     store.write(second);
     expect(JSON.parse(map.get(SLOT_KEYS[0])!).revision).toBe(3);
     expect(JSON.parse(map.get(SLOT_KEYS[1])!).revision).toBe(2);
+  });
+
+  it('fills in the companion setting for a save from before it, and keeps a choice', () => {
+    const { map, storage } = memory();
+    const old = JSON.parse(JSON.stringify(storeOn(storage).write(fresh())));
+    delete old.settings.wingmen;
+    map.set(SLOT_KEYS[0], JSON.stringify(old));
+    const loaded = storeOn(storage).load();
+    expect(loaded.status).toBe('ok');
+    expect(loaded.repairs).toEqual([]);
+    expect(loaded.save.settings.wingmen).toBe(true);
+    const store = storeOn(storage);
+    store.load();
+    store.write({ ...loaded.save, settings: { ...loaded.save.settings, wingmen: false } });
+    expect(storeOn(storage).load().save.settings.wingmen).toBe(false);
   });
 
   it.each(['{', 'null', '[]', '{"saveVersion":1}'])('reads the other slot when one holds %s', (junk) => {
@@ -157,7 +182,7 @@ describe('save file', () => {
 
   it('refuses a newer version and leaves it in place', () => {
     const { map, storage } = memory();
-    const newer = JSON.stringify({ ...fresh(), saveVersion: 2 });
+    const newer = JSON.stringify({ ...fresh(), saveVersion: 4 });
     map.set(SLOT_KEYS[0], newer);
     const store = storeOn(storage);
     expect(store.load()).toMatchObject({ status: 'future', writable: false });
@@ -170,6 +195,7 @@ describe('save file', () => {
     const { resources, ...rest } = fresh();
     map.set(SLOT_KEYS[0], JSON.stringify({ ...rest, saveVersion: 0, money: resources.supplyPoints }));
     const store = new SaveStore(storage, registry, saveSchema, () => NOW, {
+      ...MIGRATIONS,
       0: ({ money, ...old }) => ({ ...old, saveVersion: 1, resources: { supplyPoints: money, coreSalvage: 0 } }),
     });
     expect(store.load().save.resources.supplyPoints).toBe(1000);
@@ -198,12 +224,13 @@ describe('save file', () => {
   });
 
   it('keeps a loadout that is only too heavy', () => {
-    const save = everything();
+    // testRegistry: the golden striker numbers, under which this loadout is too heavy.
+    const save = everything(testRegistry);
     save.loadouts[HEALER] = loadoutOf({ mainWeaponId: 'mg151_20', dualWield: true, secondaryWeaponId: 'type99_2_2_kai', secondaryAmmoType: 'ball' });
-    for (const record of Object.values(save.upgradeLevels.weapons)) Object.assign(record, zeroLevels(registry, 'weapon'));
-    Object.assign(save.upgradeLevels.strikers.a6m3a_zero22ko!, zeroLevels(registry, 'striker'));
-    expect(loadoutErrors(registry, save, HEALER, save.loadouts[HEALER]!)).toEqual(['E_TWR_TOO_LOW']);
-    expect(repairSave(registry, save).save.loadouts[HEALER]).toEqual(save.loadouts[HEALER]);
+    for (const record of Object.values(save.upgradeLevels.weapons)) Object.assign(record, zeroLevels(testRegistry, 'weapon'));
+    Object.assign(save.upgradeLevels.strikers.a6m3a_zero22ko!, zeroLevels(testRegistry, 'striker'));
+    expect(loadoutErrors(testRegistry, save, HEALER, save.loadouts[HEALER]!)).toEqual(['E_TWR_TOO_LOW']);
+    expect(repairSave(testRegistry, save).save.loadouts[HEALER]).toEqual(save.loadouts[HEALER]);
   });
 
   it('reports a quota error, keeps the memory state and can retry', () => {
@@ -245,7 +272,7 @@ describe('save file', () => {
     const { map, storage } = memory();
     const store = storeOn(storage);
     const mine = store.write(store.load().save);
-    const newer = JSON.stringify({ ...mine, saveVersion: 2 });
+    const newer = JSON.stringify({ ...mine, saveVersion: 4 });
     map.set(SLOT_KEYS[1], newer);
     expect(() => store.write(mine)).toThrow('readonly');
     map.delete(SLOT_KEYS[1]);
@@ -280,7 +307,7 @@ describe('transactions', () => {
     return save;
   };
   /** The last striker of the longest tree, with its requirements met and exactly its price. */
-  const top = registry.strikers.find((s) => s.requiresMissionId !== null)!;
+  const top = registry.striker('j7w1_shinden');
   const ready = () => {
     const save = fresh();
     save.unlocked.strikerIds.push(...top.prerequisiteStrikerIds);
@@ -337,7 +364,7 @@ describe('transactions', () => {
     expect(events.filter((e) => e.startsWith('ok'))).toHaveLength(5);
     expect(writes).toEqual([true, true, true, true, true]);
     expect(hangar.save.upgradeLevels.strikers.a6m3a_zero22ko!.engine_tuning).toBe(5);
-    expect(hangar.save.resources).toEqual({ supplyPoints: 99999 - 5900, coreSalvage: 999 - 7 });
+    expect(hangar.save.resources).toEqual({ supplyPoints: 99999 - 5900, coreSalvage: 999 - 20 });
   });
 
   it('research of a gun creates its records; of a melee weapon none', () => {
@@ -421,8 +448,8 @@ describe('sortie checks (03 §3.7)', () => {
     const heavy = loadoutOf({ mainWeaponId: 'mg151_20', dualWield: true });
     expect(check(heavy, save)).toEqual([]);
     const tooHeavy = { ...heavy, secondaryWeaponId: 'type99_2_2_kai', secondaryAmmoType: 'ball' as AmmoType };
-    expect(deriveLoadout(registry, selectionOf(registry, save, HEALER, tooHeavy)).twr).toBeCloseTo(0.9218, 3);
-    expect(check(tooHeavy, save)).toEqual(['E_TWR_TOO_LOW']);
+    expect(deriveLoadout(testRegistry, selectionOf(testRegistry, save, HEALER, tooHeavy)).twr).toBeCloseTo(0.9218, 3);
+    expect(loadoutErrors(testRegistry, save, HEALER, tooHeavy)).toEqual(['E_TWR_TOO_LOW']);
   });
 
   it('P-01: every combination with upgrades at 0 or maximum stays finite and positive', () => {

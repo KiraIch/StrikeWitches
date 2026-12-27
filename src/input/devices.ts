@@ -3,7 +3,7 @@ import type { EventBus } from '../core/eventBus';
 import type { InputSnapshot, Tuning } from '../core/types';
 import { applyDeadzone, buildSnapshot } from './mapping';
 import { readPad } from './padNav';
-import { NO_INSETS, TouchControls, touchLayout, type Insets, type TouchLayout } from './touch';
+import { NO_INSETS, TouchControls, touchLayout, type Insets, type TouchButton, type TouchLayout } from './touch';
 
 export type Device = 'kbm' | 'gamepad' | 'touch';
 
@@ -29,6 +29,8 @@ export class InputDevices {
   private aimLatched = false;
   /** The sortie has a limited strike, so touch shows its button. */
   ultimate = false;
+  /** Touch buttons with nothing behind them in this loadout. */
+  hidden: readonly TouchButton[] = [];
   private shieldLatched = false;
   private shieldWasDown = false;
 
@@ -104,7 +106,7 @@ export class InputDevices {
   }
 
   layout(): TouchLayout {
-    return touchLayout(window.innerWidth, window.innerHeight, this.insets, this.tuning.touch.stickRadiusPx, this.ultimate);
+    return touchLayout(window.innerWidth, window.innerHeight, this.insets, this.tuning.touch.stickRadiusPx, this.ultimate, this.hidden);
   }
 
   private setDevice(device: Device): void {

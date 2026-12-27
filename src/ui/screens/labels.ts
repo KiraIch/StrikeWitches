@@ -1,9 +1,25 @@
 /** Player-facing wording of the hangar. */
-import type { BonusObjective, LoadState, MissionData, MissionEndReason, MissionResult, Nationality, RejectReason, StrikerCategory, UpgradeData, WeaponData } from '../../core/types';
+import type { BonusObjective, LoadState, PilotBonus, StrikerData, MissionData, MissionEndReason, MissionResult, Nationality, RejectReason, StrikerCategory, UpgradeData, WeaponData } from '../../core/types';
 import type { NodeStatus, StrikerGroup } from '../../hangar/tree';
 import { isCostEffect } from '../../data/crossCheck';
 import type { TwrGrade } from '../../hangar/panel';
 import type { LoadoutError } from '../../hangar/rules';
+import type { Loaded } from '../../save/save';
+
+/** What to tell the player about the save after loading; empty when all is well. */
+export function loadNoticeLines({ status, repairs, damaged, writable }: Loaded): string[] {
+  const kept = '原文保留在瀏覽器儲存鍵 sw.save.corrupt。';
+  const locked = ['損毀的存檔無法移到備份，原檔保留不動。', '為避免覆蓋它，這次的進度不會寫入。'];
+  const notices: Record<Loaded['status'], string[]> = {
+    ok: !damaged ? [] : writable ? [`兩份存檔中有一份已損毀，${kept}`, '已改用另一份。'] : ['兩份存檔中有一份已損毀，已改用另一份。', ...locked],
+    new: [],
+    corrupt: writable ? [`存檔已損毀，${kept}`, '已建立新存檔。'] : ['存檔已損毀。', ...locked],
+    recovered: [...(damaged ? ['目前的存檔已損毀。'] : []), '先前無法讀取的存檔已復原。', kept],
+    future: ['存檔來自較新的版本，原檔保留不動。', '這次以臨時資料遊玩，不會寫入。'],
+    unavailable: ['瀏覽器不允許使用儲存空間。', '這次的進度不會保留。'],
+  };
+  return [...notices[status], ...(repairs.length > 0 ? ['已修復存檔：', ...repairs] : [])];
+}
 
 export const NATION: Record<Nationality, string> = {
   fuso: '扶桑',
@@ -31,11 +47,28 @@ export const CATEGORY: Record<StrikerCategory, string> = {
   liaison: '聯絡機',
 };
 
+type VariantClass = NonNullable<StrikerData['variantClass']>;
+
+/** Title prefix of a card, so the class never depends on the border alone. */
+export const VARIANT_BADGE: Record<VariantClass, string> = { refit: '【改】', unit: '【隊】', ace: '【王】', paper: '【試】' };
+
+export const VARIANT_NOTE: Record<VariantClass, string> = { refit: '改型', unit: '部隊機', ace: '王牌機', paper: '試製／架空機' };
+
+const percent = (mul: number) => {
+  const value = Math.round((mul - 1) * 100);
+  return `${value < 0 ? '−' : '+'}${Math.abs(value)}%`;
+};
+
+/** Every field of a bonus; an optional one that is absent reads as no change. */
+export const bonusText = (b: PilotBonus): string =>
+  `極速 ${percent(b.speedMul)}・加速 ${percent(b.accelMul)}・迴轉 ${percent(b.turnMul)}・魔力需求 ${percent(b.reqMul)}` +
+  `・Boost 耗魔 ${percent(b.boostCostMul ?? 1)}・回魔 ${percent(b.mpRegenMul ?? 1)}・故障率 ${percent(b.faultMul ?? 1)}・索敵距離 ${percent(b.searchMul ?? 1)}`;
+
 export const GROUP: Record<StrikerGroup, string> = {
   carrier: '艦載戰鬥機',
   land: '陸基戰鬥機',
   heavy: '重戰・夜戰',
-  jet: '噴射・火箭',
+  jet: '噴射',
   water: '水上機',
   recon: '偵察・聯絡',
 };
@@ -56,6 +89,9 @@ export const STATUS: Record<NodeStatus, string> = {
   prereq: '🔒 前置未滿足',
   mission: '🔒 任務鎖定',
 };
+
+/** A tagged item nobody in the squad can use yet. */
+export const NO_PILOT = '⚠ 目前無隊員可用';
 
 export const ERROR_TEXT: Record<LoadoutError, string> = {
   E_NOT_UNLOCKED: '有尚未解鎖的角色、機型、武器或彈種',
@@ -163,7 +199,7 @@ export function debriefLines(
     ...(result.convoySurvivors === null ? [] : [`存活船隻 ${result.convoySurvivors}/${mission.convoy!.count}`]),
     `擊墜收入 補給 ${result.killRewards.supplyPoints}・殘骸 ${result.killRewards.coreSalvage}`,
     `結算收入 補給 +${result.gain.supplyPoints}・殘骸 +${result.gain.coreSalvage}`,
-    `彈藥費 −${result.ammoCost}`,
+    ...(result.ammoCost > 0 ? [`彈藥費 −${result.ammoCost}`] : []),
     `持有 補給 ${balance.supplyPoints}・殘骸 ${balance.coreSalvage}`,
     ...(joined.length > 0 ? [`新加入：${joined.join('、')}`] : []),
   ];

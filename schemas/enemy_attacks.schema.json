@@ -58,7 +58,10 @@
               "burst",
               "radial",
               "rocket_salvo",
-              "freeze_cone"
+              "freeze_cone",
+              "ring_spokes",
+              "ram",
+              "barrage"
             ]
           },
           "telegraphSec": {
@@ -180,6 +183,21 @@
             "maximum": 10,
             "default": 2,
             "description": "s，freeze_cone 減推力持續時間 [設計假設]"
+          },
+          "fuseSec": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "blastRadiusM": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 150
+          },
+          "scatterM": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 300
           }
         },
         "allOf": [
@@ -198,7 +216,8 @@
                     "single_track",
                     "fan_sweep",
                     "grid_cross",
-                    "freeze_cone"
+                    "freeze_cone",
+                    "ring_spokes"
                   ]
                 },
                 "speedMps": {
@@ -215,7 +234,9 @@
                   "enum": [
                     "burst",
                     "radial",
-                    "rocket_salvo"
+                    "rocket_salvo",
+                    "ram",
+                    "barrage"
                   ]
                 },
                 "speedMps": {
@@ -253,6 +274,22 @@
               "required": [
                 "thrustMul",
                 "slowSec"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "pattern": {
+                  "const": "barrage"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "fuseSec",
+                "blastRadiusM",
+                "scatterM"
               ]
             }
           }

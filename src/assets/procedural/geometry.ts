@@ -9,11 +9,16 @@ export interface Place {
   scale?: [number, number, number];
 }
 
-/** Turns any primitive into a placed, non-indexed piece of one colour. */
+/**
+ * Turns any primitive into a placed piece of one colour. Corners stay shared between faces: the flat
+ * shading works out its normals per pixel, so neither normals nor split corners are needed.
+ */
 export function piece(shape: THREE.BufferGeometry, color: string, place: Place = {}): THREE.BufferGeometry {
-  const out = shape.index ? shape.toNonIndexed() : shape.clone();
-  shape.dispose();
+  const out = shape;
   out.deleteAttribute('uv');
+  out.deleteAttribute('normal');
+  // Shapes without shared corners get a plain index, so all pieces can be merged.
+  if (!out.index) out.setIndex(Array.from({ length: out.getAttribute('position').count }, (_, i) => i));
   if (place.scale) out.scale(...place.scale);
   if (place.turn) out.applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(...place.turn)));
   if (place.at) out.translate(...place.at);

@@ -38,6 +38,8 @@ export interface Projectile extends PoolItem {
   /** Parts already hit, so a round inside a box does not hit it again. */
   seen: string[];
   blastM: number;
+  /** Who fired it. */
+  sourceId: string;
 }
 
 export type ProjectilePool = Pool<Projectile>;
@@ -59,6 +61,7 @@ export const createProjectilePool = (): ProjectilePool =>
     platesPassed: 0,
     seen: [],
     blastM: 0,
+    sourceId: 'player',
   }));
 
 export function spawnProjectile(
@@ -68,6 +71,7 @@ export function spawnProjectile(
   ranged: RangedData,
   ammo: AmmoData,
   apMul = 1,
+  sourceId = 'player',
 ): void {
   const p = pool.acquire();
   p.position = muzzle;
@@ -83,6 +87,7 @@ export function spawnProjectile(
   p.platesPassed = 0;
   p.seen = [];
   p.blastM = ranged.blastRadiusM ?? 0;
+  p.sourceId = sourceId;
 }
 
 /** Walks the enemy parts on this step's segment. Returns true when the round is spent. */
@@ -105,13 +110,13 @@ function hitEnemies(p: Projectile, direction: Vec3, maxDistance: number, enemies
     if (hit.part === 'core') {
       // A hidden core is only reachable by over-penetration.
       if (hit.coreHidden && p.platesPassed === 0) continue;
-      enemies.applyCoreDamage(hit.actorId, p.damage * p.coreMul * factor * hit.markMul * p.phi, position);
+      enemies.applyCoreDamage(hit.actorId, p.damage * p.coreMul * factor * hit.markMul * p.phi, position, p.sourceId);
       return true;
     }
     const power = penetration(p.ap, hit.armorValue);
     const efficiency = armorEfficiency(tuning, power);
     p.seen.push(key);
-    enemies.applyPlateDamage(hit.actorId, hit.plateId, p.damage * p.armorMul * efficiency * factor * p.phi, efficiency, position);
+    enemies.applyPlateDamage(hit.actorId, hit.plateId, p.damage * p.armorMul * efficiency * factor * p.phi, efficiency, position, p.sourceId);
     // A regrowing plate takes damage but neither shields the core nor weakens the round.
     if (hit.regenerating) continue;
     p.phi *= overpenRatio(tuning, power);

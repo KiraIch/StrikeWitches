@@ -57,6 +57,11 @@ export function beamDirections(data: EnemyAttackData, attack: AttackState): Vec3
       turn(turn(d0, up, fanAngle(i, data.count, data.spreadDeg)), up, attack.angleDeg),
     );
   }
+  if (data.pattern === 'ring_spokes') {
+    // Spokes of one flat wheel; the target starts in the middle of a gap.
+    const gap = 360 / data.count;
+    return Array.from({ length: data.count }, (_, i) => turn(d0, up, (i + 0.5) * gap + attack.angleDeg));
+  }
   if (data.pattern === 'grid_cross') {
     const half = data.count / 2;
     return Array.from({ length: data.count }, (_, i) => {
@@ -111,7 +116,7 @@ function announce(ctx: EnemyContext, enemy: EnemyState, phase: AttackState['phas
 
 function updateBeams(enemy: EnemyState, data: EnemyAttackData): void {
   const attack = enemy.attack!;
-  if (data.kind !== 'beam') {
+  if (data.kind !== 'beam' || data.pattern === 'ram') {
     // Bolt attacks only show their axis while warning.
     attack.beams =
       attack.phase === 'ACTIVE' ? [] : [{ origin: worldPoint(enemy, attack.emitterOffsetM), direction: attack.axis, lengthM: data.rangeM }];
@@ -138,13 +143,34 @@ function boltDirection(ctx: EnemyContext, data: EnemyAttackData, attack: AttackS
   return around(2 * Math.PI * nextRandom(ctx.rng), Math.sin(off), Math.cos(off));
 }
 
-function fireBolts(ctx: EnemyContext, enemy: EnemyState, data: EnemyAttackData, elapsed: number): void {
+/** Marks the next spot: the first where the target is now, the others around it. */
+function markBlast(ctx: EnemyContext, enemy: EnemyState, data: EnemyAttackData, target: Vec3): void {
+  const blast = ctx.blasts?.acquire();
+  if (!blast) return;
+  const off = enemy.attack!.shotsFired === 0 ? 0 : data.scatterM!;
+  const jitter = () => off * (2 * nextRandom(ctx.rng) - 1);
+  blast.ownerId = enemy.actorId;
+  blast.position = { x: target.x + jitter(), y: target.y + jitter() / 2, z: target.z + jitter() };
+  blast.radiusM = data.blastRadiusM!;
+  blast.timer = blast.totalSec = telegraph(data.fuseSec!, ctx.telegraphMul ?? 1);
+  blast.damage = data.damage;
+}
+
+function fireBolts(ctx: EnemyContext, enemy: EnemyState, data: EnemyAttackData, elapsed: number, target: Vec3): void {
+  if (data.pattern === 'ram') return;
   const attack = enemy.attack!;
+  if (data.pattern === 'barrage') {
+    while (attack.shotsFired < data.count && elapsed >= attack.shotsFired * data.intervalSec - EPS) {
+      markBlast(ctx, enemy, data, target);
+      attack.shotsFired += 1;
+    }
+    return;
+  }
   while (attack.shotsFired < data.count && elapsed >= attack.shotsFired * data.intervalSec - EPS) {
     const bolt = ctx.bolts.acquire();
     bolt.ownerId = enemy.actorId;
     bolt.position = worldPoint(enemy, attack.emitterOffsetM);
-    bolt.velocity = scale(boltDirection(ctx, data, attack, attack.shotsFired), data.speedMps);
+    bolt.velocity = scale(boltDirection(ctx, data, attack, attack.shotsFired), data.speedMps * (ctx.boltSpeedMul ?? 1));
     bolt.traveledM = 0;
     bolt.rangeM = data.rangeM;
     bolt.damage = data.damage;
@@ -154,6 +180,22 @@ function fireBolts(ctx: EnemyContext, enemy: EnemyState, data: EnemyAttackData, 
     bolt.targetId = attack.targetId;
     attack.shotsFired += 1;
   }
+}
+
+/** A mirror sends one bolt back to where the flyer is now; it flies straight, so moving on is enough. */
+export function reflectBolt(ctx: EnemyContext, enemy: EnemyState, attackId: string, w: WitchState): void {
+  const data = ctx.attackData(attackId);
+  const bolt = ctx.bolts.acquire();
+  bolt.ownerId = enemy.actorId;
+  bolt.position = { ...enemy.position };
+  bolt.velocity = scale(normalize(sub(w.position, enemy.position)), data.speedMps * (ctx.boltSpeedMul ?? 1));
+  bolt.traveledM = 0;
+  bolt.rangeM = data.rangeM;
+  bolt.damage = data.damage;
+  bolt.radiusM = data.widthM / 2;
+  bolt.fadeSec = 0;
+  bolt.homingDegPerSec = 0;
+  bolt.targetId = w.actorId;
 }
 
 /** Advances the running attack of one enemy. Returns true when it just finished. */
@@ -177,17 +219,17 @@ export function advanceAttack(ctx: EnemyContext, enemy: EnemyState, target: Vec3
       attack.phase = 'ACTIVE';
       attack.timer = data.activeSec;
       announce(ctx, enemy, 'ACTIVE');
-      if (data.kind === 'bolt') fireBolts(ctx, enemy, data, 0);
+      if (data.kind === 'bolt') fireBolts(ctx, enemy, data, 0, target);
     }
   } else {
     if (data.pattern === 'single_track') {
       attack.axis = turnTowards(attack.axis, toTarget(), data.sweepDegPerSec * dt);
     } else if (data.kind === 'beam') attack.angleDeg += data.sweepDegPerSec * attack.spinSign * dt;
-    if (data.kind === 'bolt') fireBolts(ctx, enemy, data, data.activeSec - attack.timer);
+    if (data.kind === 'bolt') fireBolts(ctx, enemy, data, data.activeSec - attack.timer, target);
     if (attack.timer <= EPS) {
       announce(ctx, enemy, 'COOLDOWN');
       const phase = ctx.enemyData(enemy.defId).phases?.[enemy.phaseIndex];
-      enemy.attackCooldowns[attack.attackId] = data.cooldownSec * (phase?.attackCooldownMul ?? 1);
+      enemy.attackCooldowns[attack.attackId] = (data.cooldownSec * (phase?.attackCooldownMul ?? 1)) / (ctx.fireRateMul ?? 1);
       enemy.attack = null;
       return true;
     }
@@ -210,6 +252,17 @@ const inCone = (point: Vec3, origin: Vec3, axis: Vec3, rangeM: number, spreadDeg
   return length(to) <= rangeM && angleBetweenDeg(axis, to) <= spreadDeg / 2;
 };
 
+/** A ram counts once, when the hull sweeps over the player. */
+function ramHit(ctx: EnemyContext, enemy: EnemyState, data: EnemyAttackData, w: WitchState, damage: DamagePort, dt: number): void {
+  const attack = enemy.attack!;
+  if (attack.shotsFired > 0) return;
+  const span = length(enemy.velocity) * dt;
+  const from = sub(enemy.position, scale(enemy.velocity, dt));
+  if (segmentDistance(w.position, from, attack.axis, span).distance > data.widthM / 2 + PLAYER_RADIUS_M) return;
+  attack.shotsFired = 1;
+  damage.applyToActor(w.actorId, data.damage * ctx.damageMul, { sourceId: enemy.actorId, toSource: scale(attack.axis, -1) });
+}
+
 /** Step 7: beam and bolt hits on the player and the convoy. Damage goes through the DamagePort only. */
 export function resolveEnemyHits(ctx: EnemyContext, w: WitchState, damage: DamagePort, halfAngleDeg: number, dt: number): void {
   const forward = rotate(w.orientation, FORWARD);
@@ -218,6 +271,10 @@ export function resolveEnemyHits(ctx: EnemyContext, w: WitchState, damage: Damag
     const attack = enemy.attack;
     if (!enemy.alive || !attack || attack.phase !== 'ACTIVE') continue;
     const data = ctx.attackData(attack.attackId);
+    if (data.pattern === 'ram') {
+      ramHit(ctx, enemy, data, w, damage, dt);
+      continue;
+    }
     if (data.kind !== 'beam') continue;
     const cone = data.pattern === 'freeze_cone';
     let toSource: Vec3 | null = null;

@@ -15,6 +15,8 @@ export class Shards {
   private readonly dummy = new THREE.Object3D();
   private readonly tint = new THREE.Color();
   private next = 0;
+  /** Upper bound of the flakes still falling. */
+  private live = 0;
   /** Lowered by auto degrade. */
   share = 1;
 
@@ -41,6 +43,7 @@ export class Shards {
   emit(at: { x: number; y: number; z: number }, count: number, speed: number, color: string, size: number): void {
     this.tint.set(color);
     const random = () => nextRandom(this.rng) * 2 - 1;
+    this.live += Math.ceil(count * this.share);
     for (let n = 0; n < Math.ceil(count * this.share); n++) {
       const i = this.next;
       this.next = (this.next + 1) % this.capacity;
@@ -55,9 +58,13 @@ export class Shards {
   }
 
   update(dt: number): void {
+    this.mesh.visible = this.live > 0;
+    if (this.live === 0) return;
+    let live = 0;
     for (let i = 0; i < this.capacity; i++) {
       if (this.life[i]! <= 0) continue;
       this.life[i] = this.life[i]! - dt;
+      if (this.life[i]! > 0) live++;
       this.velocity[i]!.y -= GRAVITY * dt;
       this.position[i]!.addScaledVector(this.velocity[i]!, dt);
       const spin = this.spin[i]!;
@@ -68,6 +75,7 @@ export class Shards {
       this.dummy.updateMatrix();
       this.mesh.setMatrixAt(i, this.dummy.matrix);
     }
+    this.live = live;
     this.mesh.instanceMatrix.needsUpdate = true;
   }
 }

@@ -49,6 +49,10 @@ export function createScore(state: ScoreState, tuning: Tuning, bus: EventBus): S
       state.killedThreat += threat;
       gain(threat * k.killPointsPerThreat);
     },
+    assisted(threat) {
+      state.kills += 1;
+      state.killedThreat += threat;
+    },
     perfectEvade() {
       state.perfectEvades += 1;
       gain(k.evadePoints);

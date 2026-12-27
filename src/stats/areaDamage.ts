@@ -12,13 +12,14 @@ export function areaDamage(
   rangeM: number,
   arcDeg: number,
   weapon: { damage: number; ap: number; coreMul: number },
+  sourceId?: string,
 ): void {
   for (const hit of enemies.meleeHits(origin, forward, rangeM, arcDeg)) {
     if (hit.part === 'core') {
-      enemies.applyCoreDamage(hit.actorId, weapon.damage * weapon.coreMul * hit.markMul, hit.position);
+      enemies.applyCoreDamage(hit.actorId, weapon.damage * weapon.coreMul * hit.markMul, hit.position, sourceId);
     } else {
       const efficiency = armorEfficiency(tuning, penetration(weapon.ap, hit.armorValue));
-      enemies.applyPlateDamage(hit.actorId, hit.plateId, weapon.damage * efficiency, efficiency, hit.position);
+      enemies.applyPlateDamage(hit.actorId, hit.plateId, weapon.damage * efficiency, efficiency, hit.position, sourceId);
     }
   }
 }

@@ -110,6 +110,14 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
   });
   // Every shipped mesh has exactly one look recipe (V-04).
   const visuals = raw.visuals as VisualData;
+  const placed = new Set<string>();
+  visuals.theaters.forEach((t, i) => {
+    for (const id of t.missions) {
+      if (!missions.some((m) => m.id === id) || placed.has(id)) fail('visuals', `/theaters/${i}/missions`, 'V-04', `unknown or repeated mission ${id}`);
+      placed.add(id);
+    }
+    for (const id of t.nest) if (!t.missions.includes(id)) fail('visuals', `/theaters/${i}/nest`, 'V-04', `${id} is not in this group`);
+  });
   const recipes: [string, { assetId: string }[], string[]][] = [
     ['characters', visuals.characters, characters.map((c) => c.visualId)],
     ['strikers', visuals.strikers, strikers.map((s) => s.visualId)],
@@ -134,7 +142,8 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
     s.prerequisiteStrikerIds.forEach((pre, j) => {
       const found = strikerById.get(pre);
       if (!found) fail('strikers', `/items/${i}/prerequisiteStrikerIds/${j}`, 'V-03', `unknown striker ${pre}`);
-      else if (found.tier >= s.tier) {
+      // A refit may sit on the same tier as what it is rebuilt from.
+      else if (s.variantOf ? found.tier > s.tier : found.tier >= s.tier) {
         fail('strikers', `/items/${i}/prerequisiteStrikerIds/${j}`, 'V-05', `${pre} tier is not lower`);
       }
     });
@@ -142,6 +151,8 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
       fail('strikers', `/items/${i}/requiresMissionId`, 'V-03', `unknown mission ${s.requiresMissionId}`);
     }
   });
+
+  checkVariants(strikers, new Set(characters.map((c) => c.id)), fail);
 
   const state = new Map<string, 'visiting' | 'done'>();
   const visit = (id: string): boolean => {
@@ -327,6 +338,23 @@ function checkEnemies(
       if (!e.core || (phase.coreStage === 1 && !e.traits.trueCore) || !ordered) fail('enemies', path, 'V-11', 'phase needs a core and a falling threshold');
       if (phase.summon && !enemyIds.has(phase.summon.enemyId)) fail('enemies', `${path}/summon/enemyId`, 'V-03', `unknown enemy ${phase.summon.enemyId}`);
     });
+    const t = e.tactics ?? {};
+    const children = { pods: t.pods?.childEnemyId, layer: t.layer?.enemyId, launcher: t.launcher?.enemyId };
+    for (const [key, id] of Object.entries(children)) {
+      if (id !== undefined && !enemyIds.has(id)) fail('enemies', `${at}/tactics/${key}`, 'V-03', `unknown enemy ${id}`);
+    }
+    for (const id of [...(t.pods?.plateIds ?? []), ...(t.launcher?.hatchPlateIds ?? []), ...(t.shift?.plateIds ?? [])]) {
+      if (!plateIds.has(id)) bad('tactics', `unknown plate ${id}`);
+    }
+    if (t.shift && !e.core) bad('tactics/shift', 'needs a core');
+    // These share one clock and one warning.
+    if ([t.layer, t.launcher, t.shift, t.mirror, t.mend].filter(Boolean).length > 1) bad('tactics', 'only one of layer, launcher, shift, mirror and mend');
+    if (t.mirror) {
+      const back = attackById.get(t.mirror.attackId);
+      if (back?.kind !== 'bolt') fail('enemies', `${at}/tactics/mirror/attackId`, 'V-03', `${t.mirror.attackId} is not a bolt attack`);
+    }
+    // Only what cannot attack by itself may come without an attack.
+    if (e.attacks.length === 0 && e.behavior !== 'static' && e.behavior !== 'evasive') bad('attacks', 'missing');
     if (e.traits.split && !enemyIds.has(e.traits.split.childEnemyId)) {
       fail('enemies', `${at}/traits/split/childEnemyId`, 'V-03', `unknown enemy ${e.traits.split.childEnemyId}`);
     }
@@ -335,8 +363,41 @@ function checkEnemies(
   attacks.forEach((a, i) => {
     const at = `/items/${i}`;
     if (a.pattern === 'grid_cross' && a.count % 2 !== 0) fail('enemy_attacks', `${at}/count`, 'V-12', 'grid_cross needs an even count');
-    if (a.kind === 'bolt' && Math.abs(a.activeSec - (a.count - 1) * a.intervalSec) > 0.001) {
+    if (a.kind === 'bolt' && a.pattern !== 'ram' && Math.abs(a.activeSec - (a.count - 1) * a.intervalSec) > 0.001) {
       fail('enemy_attacks', `${at}/activeSec`, 'V-12', 'must equal (count - 1) x intervalSec');
+    }
+  });
+}
+
+/** V-18: families of refits and the pilots named on them (10 §1.2). */
+function checkVariants(
+  strikers: StrikerData[],
+  characterIds: ReadonlySet<string>,
+  fail: (file: string, path: string, rule: string, message: string) => void,
+): void {
+  const byId = new Map(strikers.map((s) => [s.id, s]));
+  strikers.forEach((s, i) => {
+    const bad = (path: string, message: string) => fail('strikers', `/items/${i}/${path}`, 'V-18', message);
+    if (s.variantOf !== undefined) {
+      const base = byId.get(s.variantOf);
+      if (!base) bad('variantOf', `unknown striker ${s.variantOf}`);
+      else if (base.nationality !== s.nationality) bad('variantOf', 'base belongs to another nation');
+      else if (base.variantOf !== undefined) bad('variantOf', 'base is itself a variant');
+      const [pre, ...more] = s.prerequisiteStrikerIds;
+      if (pre === undefined || more.length > 0 || (pre !== s.variantOf && byId.get(pre)?.variantOf !== s.variantOf)) {
+        bad('prerequisiteStrikerIds', 'a variant needs exactly one prerequisite from its own family');
+      }
+    } else {
+      if (s.variantClass !== undefined && s.variantClass !== 'paper') bad('variantClass', `${s.variantClass} needs variantOf`);
+    }
+    if (s.variantOf !== undefined && s.variantClass === undefined) bad('variantClass', 'a variant needs a class');
+    const special = (id: string) => ['unit', 'ace'].includes(byId.get(id)?.variantClass ?? '');
+    if (s.prerequisiteStrikerIds.some(special)) bad('prerequisiteStrikerIds', 'squadron and ace units are side branches');
+    const seen = new Set<string>();
+    for (const id of (s.pilotBonus ?? []).flatMap((b) => b.characterIds)) {
+      if (!characterIds.has(id)) bad('pilotBonus', `unknown character ${id}`);
+      if (seen.has(id)) bad('pilotBonus', `${id} appears twice`);
+      seen.add(id);
     }
   });
 }
@@ -367,11 +428,11 @@ function checkMissions(
     asset('missions', `${at}/bgmId`, m.bgmId, ['music']);
     if (m.convoy) asset('missions', `${at}/convoy/visualId`, m.convoy.visualId, ['mesh', 'sprite']);
     const { s, a, b } = m.rankTimeSec;
-    if (!(s < a && a < b && b <= m.timeLimitSec)) bad('rankTimeSec', 'need s < a < b <= timeLimitSec');
+    if (!(s < a && a < b && b <= (m.timeLimitSec ?? Infinity))) bad('rankTimeSec', 'need s < a < b <= timeLimitSec');
     if ((m.objective.type === 'protect_convoy') !== (m.convoy !== null)) bad('convoy', 'does not match the objective');
     if (m.convoy && m.convoy.minSurvivors > m.convoy.count) bad('convoy/minSurvivors', 'exceeds count');
     if ((m.objective.type === 'survive') !== (m.objective.surviveSec !== undefined)) bad('objective/surviveSec', 'only for survive');
-    if ((m.objective.surviveSec ?? 0) > m.timeLimitSec) bad('objective/surviveSec', 'exceeds timeLimitSec');
+    if ((m.objective.surviveSec ?? 0) > (m.timeLimitSec ?? Infinity)) bad('objective/surviveSec', 'exceeds timeLimitSec');
     m.waves.forEach((w, j) => {
       const rem = w.remainingAtMost ?? 0;
       if (rem === 0) return;
@@ -387,6 +448,19 @@ function checkMissions(
         }
       }),
     );
+    if (m.bounty) {
+      if (!enemyById.has(m.bounty.enemyId)) fail('missions', `${at}/bounty/enemyId`, 'V-03', `unknown enemy ${m.bounty.enemyId}`);
+      if (m.bounty.afterWave >= m.waves.length) bad('bounty/afterWave', 'no such wave');
+    }
+    const eventIds = new Set<string>();
+    (m.events ?? []).forEach((e, j) => {
+      if (eventIds.has(e.id)) bad(`events/${j}/id`, `duplicate event id ${e.id}`);
+      eventIds.add(e.id);
+      if (e.afterWave >= m.waves.length) bad(`events/${j}/afterWave`, 'no such wave');
+      if (e.kind !== 'relay') return;
+      if (!enemyById.has(e.enemyId)) fail('missions', `${at}/events/${j}/enemyId`, 'V-03', `unknown enemy ${e.enemyId}`);
+      if (Math.hypot(e.centerM[0], e.centerM[2]) > m.arenaRadiusM) bad(`events/${j}/centerM`, 'outside the arena');
+    });
     const recon = m.objective.type === 'recon';
     if (recon !== (m.objective.reconPoints !== undefined)) bad('objective/reconPoints', 'only for recon');
     if (recon !== (m.objective.reconDwellSec !== undefined)) bad('objective/reconDwellSec', 'only for recon');
@@ -403,6 +477,7 @@ function checkMissions(
       if (target === null || total < (m.objective.targetCount ?? 0)) bad('objective/targetCount', 'not enough of the target in the waves');
     } else if (target !== null) bad('objective/targetEnemyId', 'must be null for this objective');
     const outside = (p: readonly number[]) => Math.hypot(p[0]!, p[2]!) > m.arenaRadiusM;
+    if (m.bounty && outside(m.bounty.centerM)) bad('bounty/centerM', 'outside the arena');
     if (outside(m.playerSpawnM)) bad('playerSpawnM', 'outside the arena');
     if (outside(m.resupplyZone.centerM)) bad('resupplyZone/centerM', 'outside the arena');
     m.objective.reconPoints?.forEach((p, j) => {

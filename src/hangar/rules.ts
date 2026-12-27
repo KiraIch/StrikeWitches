@@ -24,7 +24,7 @@ export function unlockedAmmo(registry: Registry, weapon: WeaponData, levels: Lev
 }
 
 /** The panel and the sortie both get their stats here (03 §3.7). */
-export function deriveLoadout(registry: Registry, { characterId, loadout, levels }: Selection): DerivedStats {
+export function deriveLoadout(registry: Registry, { characterId, loadout, levels, training }: Selection): DerivedStats {
   return deriveStats({
     tuning: registry.tuning,
     character: registry.character(characterId),
@@ -36,8 +36,13 @@ export function deriveLoadout(registry: Registry, { characterId, loadout, levels
     strikerLevels: levels?.striker,
     mainLevels: levels?.main,
     secondaryLevels: levels?.secondary,
+    training,
   });
 }
+
+/** Campaign missions cleared at least once; flying one again teaches nothing new. */
+export const trainingOf = (registry: Registry, save: SaveData): number =>
+  registry.missions.filter((m) => m.objective.type !== 'endless' && (save.missions[m.id]?.clearCount ?? 0) > 0).length;
 
 /** Everything the save contributes to a sortie with this loadout. */
 export function selectionOf(registry: Registry, save: SaveData, characterId: string, loadout: SavedLoadout): Selection {
@@ -54,6 +59,7 @@ export function selectionOf(registry: Registry, save: SaveData, characterId: str
       main: weaponLevels(mainWeaponId),
       secondary: weaponLevels(secondaryWeaponId),
     },
+    training: trainingOf(registry, save),
     ammo: {
       main: loadout.mainAmmoType,
       secondary: loadout.secondaryAmmoType,

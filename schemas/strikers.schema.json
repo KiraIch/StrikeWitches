@@ -65,11 +65,11 @@
             "type": "string",
             "enum": ["carrier", "seaplane_fighter", "land_single", "land_twin", "night", "jet", "rocket", "recon_land", "recon_carrier", "recon_sea", "flying_boat", "liaison"]
           },
-          "year": { "type": "integer", "minimum": 1925, "maximum": 1950, "description": "服役年份" },
+          "year": { "type": "integer", "minimum": 1925, "maximum": 1955, "description": "服役年份" },
           "tier": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 8,
+            "maximum": 10,
             "default": 1,
             "description": "科技樹階層，不是稀有度"
           },
@@ -185,6 +185,37 @@
             ],
             "default": null
           },
+          "variantOf": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$" },
+          "variantClass": { "type": "string", "enum": ["refit", "unit", "ace", "paper"] },
+          "pilotBonus": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["characterIds", "note", "speedMul", "accelMul", "turnMul", "reqMul"],
+              "properties": {
+                "characterIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+                "note": { "type": "string", "minLength": 1, "maxLength": 60 },
+                "speedMul": { "type": "number", "minimum": 1, "maximum": 1.1 },
+                "accelMul": { "type": "number", "minimum": 1, "maximum": 1.1 },
+                "turnMul": { "type": "number", "minimum": 1, "maximum": 1.1 },
+                "reqMul": { "type": "number", "minimum": 0.85, "maximum": 1 },
+                "boostCostMul": { "type": "number", "minimum": 0.8, "maximum": 1 },
+                "mpRegenMul": { "type": "number", "minimum": 1, "maximum": 1.2 },
+                "faultMul": { "type": "number", "minimum": 0.5, "maximum": 1 },
+                "searchMul": { "type": "number", "minimum": 1, "maximum": 1.3 }
+              }
+            }
+          },
+          "lowSpeed": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ratio", "turnMul"],
+            "properties": {
+              "ratio": { "type": "number", "minimum": 0.2, "maximum": 0.8 },
+              "turnMul": { "type": "number", "minimum": 0.3, "maximum": 1 }
+            }
+          },
           "universalAffinity": { "type": "boolean", "description": "跨國相容：任何角色都享有同國籍補正" },
           "radar": {
             "type": "object",
@@ -217,7 +248,9 @@
               "faultChancePerSec": { "type": "number", "minimum": 0, "maximum": 2 },
               "faultDurationSec": { "type": "number", "minimum": 1, "maximum": 30 },
               "faultSpeedMul": { "type": "number", "minimum": 0.2, "maximum": 0.9 },
-              "superAccelBonusMul": { "type": "number", "minimum": 1, "maximum": 2 }
+              "superAccelBonusMul": { "type": "number", "minimum": 1, "maximum": 2 },
+              "spoolSec": { "type": "number", "minimum": 0, "maximum": 8 },
+              "wearPerFault": { "type": "number", "minimum": 0, "maximum": 20 }
             }
           }
         }

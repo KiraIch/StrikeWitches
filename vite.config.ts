@@ -22,5 +22,19 @@ export default defineConfig({
   // Relative asset URLs, so the build also works under a sub-path (for example GitHub Pages).
   base: './',
   plugins: [assetWatch()],
-  build: { target: 'es2022', chunkSizeWarningLimit: 1200 },
+  build: {
+    target: 'es2022',
+    // The data file is one JSON string (about 720 kB, 92 kB compressed); no code chunk comes near this.
+    chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      output: {
+        // Three.js and the game data change far less often than the code, so each keeps its own cached file.
+        manualChunks(id) {
+          if (/\/node_modules\/three\/build\//.test(id)) return 'three';
+          if (/\/(data|schemas)\/[a-z_.]+\.json$/.test(id)) return 'data';
+          return undefined;
+        },
+      },
+    },
+  },
 });

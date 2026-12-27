@@ -4,17 +4,24 @@ import { createSimulation } from '../../src/app/simulation';
 import { disposeObject } from '../../src/assets/library';
 import { createRecipes } from '../../src/assets/procedural';
 import { triangles } from '../../src/assets/procedural/geometry';
-import { facetPixels, glowMaterial, releaseShared, solidMaterial } from '../../src/assets/procedural/materials';
+import { crackPixels, facetPixels, glowMaterial, releaseShared, solidMaterial } from '../../src/assets/procedural/materials';
 import { plateGeometry } from '../../src/assets/procedural/neuroi';
+import { ornamentGeometry } from '../../src/assets/procedural/ornament';
+import { boundingRadius } from '../../src/enemy/hitbox';
+import { silhouette, type ShapedLook } from '../../src/assets/procedural/silhouette';
+import forms from '../fixtures/strikerForms.json';
 import { EventBus } from '../../src/core/eventBus';
 import { WitchView } from '../../src/render/witchView';
 import { Particles } from '../../src/vfx/particles';
 import { NO_INSETS, touchLayout, type TouchControls } from '../../src/input/touch';
 import { Hud } from '../../src/ui/hud/hud';
-import { desktopPanels, touchPanels, type Rect } from '../../src/ui/hud/layout';
+import { adviceBaseline, adviceBoards, adviceColumn, centreColumn, desktopPanels, enemyLineY, touchPanels, type Rect } from '../../src/ui/hud/layout';
 import { ICONS } from '../../src/ui/hud/theme';
 import { Degrader, FRAME_CAP_SEC, MAX_DEGRADE_STAGE } from '../../src/render/degrade';
+import { EnvironmentView } from '../../src/render/environment';
+import { miasmaMaterial } from '../../src/render/landmarks';
 import { SceneView } from '../../src/render/scene';
+import type { EnemyState } from '../../src/core/types';
 import { registry } from './helpers';
 
 vi.mock('three', async (load) => ({
@@ -115,6 +122,111 @@ describe('procedural models', () => {
   it('draws the same glow mask every time', () => {
     expect(facetPixels()).toEqual(facetPixels());
   });
+
+  it('draws the same cracks every time, with a solid corner for plain faces', () => {
+    const pixels = crackPixels();
+    expect(pixels).toEqual(crackPixels());
+    expect([pixels[0], pixels[1], pixels[2], pixels[3]]).toEqual([255, 255, 255, 255]);
+    expect(pixels.some((v) => v === 0)).toBe(true);
+  });
+
+  it('builds each model once: copies share geometry until the sortie releases it', () => {
+    const { assetId } = visuals.strikers[0]!;
+    const [first, second] = [meshes(recipes(assetId)!), meshes(recipes(assetId)!)];
+    expect(first.map((m) => m.geometry)).toEqual(second.map((m) => m.geometry));
+    expect(first[0]!.geometry).toBe(second[0]!.geometry);
+    let disposed = 0;
+    first[0]!.geometry.addEventListener('dispose', () => disposed++);
+    disposeObject(recipes(assetId)!);
+    expect(disposed).toBe(0);
+    releaseShared();
+    expect(disposed).toBe(1);
+    expect(meshes(recipes(assetId)!)[0]!.geometry).not.toBe(first[0]!.geometry);
+    releaseShared();
+  });
+
+  it('paints and equips every striker by its own category, nation and variant class', () => {
+    const looks = new Map(visuals.strikers.map((l) => [l.assetId, l]));
+    for (const unit of registry.strikers) {
+      const look = looks.get(unit.visualId)!;
+      expect([look.role, look.nation], unit.id).toEqual([unit.category, unit.nationality]);
+      const special = ['unit', 'ace', 'paper'].includes(unit.variantClass ?? '');
+      expect(look.mark, unit.id).toBe(special ? unit.variantClass : undefined);
+    }
+  });
+
+  it('tells roles, nations and marks apart when nothing else differs', () => {
+    const base = visuals.strikers[0]!;
+    const build = (over: Partial<typeof base>) => {
+      const node = createRecipes({ ...visuals, strikers: [{ ...base, ...over }] })(base.assetId)!;
+      const colors = meshes(node).flatMap((m) => Array.from(m.geometry.getAttribute('color')?.array ?? []));
+      const shape = JSON.stringify([positions(node), colors]);
+      releaseShared();
+      return shape;
+    };
+    const distinct = (all: string[]) => expect(new Set(all).size).toBe(all.length);
+    distinct((['carrier', 'land_single', 'land_twin', 'jet', 'night', 'seaplane_fighter'] as const).map((role) => build({ role, isJet: role === 'jet' })));
+    distinct((['fuso', 'karlsland', 'britannia', 'liberion'] as const).map((nation) => build({ nation })));
+    distinct([undefined, 'unit', 'ace', 'paper'].map((mark) => build({ mark: mark as typeof base.mark })));
+  });
+
+  /** Looks with the outline of their family spelled out, as the data may do. */
+  const shaped = visuals.strikers.map((look): ShapedLook => {
+    const type = look.assetId.replace(/^vis\.striker\.(v_)?/, '');
+    const found = forms.filter((f) => new RegExp(f.families).test(type)).map((f) => f.form as ShapedLook['form']);
+    return found.length > 0 ? { ...look, form: Object.assign({}, ...found) as ShapedLook['form'] } : look;
+  });
+  const shapedRecipes = createRecipes({ ...visuals, strikers: shaped });
+
+  it('takes the outline from the look, and otherwise from category, nation and layout', () => {
+    const base = { ...visuals.strikers[0]!, extra: 'none', pushVanes: false };
+    expect(silhouette(base)).toMatchObject({ wing: 'plain', tail: 'single', jets: null, canard: false });
+    expect(silhouette({ ...base, form: { wing: 'gull' } })).toMatchObject({ wing: 'gull', tail: 'single' });
+    expect(silhouette({ ...base, pushVanes: true })).toMatchObject({ wing: 'swept', canard: true });
+    expect(silhouette({ ...base, role: 'liaison' }).wing).toBe('parasol');
+    expect(silhouette({ ...base, isJet: true }).jets).toBe('nose');
+  });
+
+  it('carries those outlines in the data', () => {
+    for (const [i, look] of visuals.strikers.entries()) expect(look.form, look.assetId).toEqual((shaped[i] as ShapedLook).form);
+  });
+
+  it('builds every family outline inside the striker budget', () => {
+    for (const look of shaped.filter((l) => l.form)) {
+      const node = shapedRecipes(look.assetId)!;
+      expect(positions(node).every(Number.isFinite), look.assetId).toBe(true);
+      expect(triangles(node), look.assetId).toBeLessThanOrEqual(1400);
+      expect(meshes(node).length).toBeLessThanOrEqual(3);
+    }
+    releaseShared();
+  });
+
+  it('bends the wing of a gull type below its root, and hangs a night pod on one side only', () => {
+    const base = visuals.strikers.find((l) => l.assetId === 'vis.striker.f4u_corsair')!;
+    const night = visuals.strikers.find((l) => l.assetId === 'vis.striker.v_f4u2')!;
+    // Lowest point of the wing outside the hull; +Z is up.
+    const low = (id: string, side: number) => {
+      const p = positions(shapedRecipes(id)!.getObjectByName('hull')!);
+      let z = 0;
+      for (let i = 0; i < p.length; i += 3) if (p[i]! * side > 0.12 && Math.abs(p[i + 1]!) < 0.12) z = Math.min(z, p[i + 2]!);
+      return z;
+    };
+    for (const side of [-1, 1]) expect(low(base.assetId, side)).toBeLessThan(-0.1);
+    expect(low('vis.striker.f6f_hellcat', 1)).toBeGreaterThan(-0.03);
+    const reach = (id: string) => {
+      const { min, max } = new THREE.Box3().setFromObject(shapedRecipes(id)!.getObjectByName('hull')!);
+      return max.x + min.x;
+    };
+    expect(Math.abs(reach(base.assetId))).toBeLessThan(1e-6);
+    const count = (side: number) => positions(shapedRecipes(night.assetId)!.getObjectByName('hull')!).filter((v, i) => i % 3 === 0 && v * side > 0.12).length;
+    expect(count(1)).toBeGreaterThan(count(-1));
+    releaseShared();
+  });
+
+  it('gives every mission exactly one theater', () => {
+    const listed = visuals.theaters.flatMap((t) => t.missions);
+    expect([...listed].sort()).toEqual(registry.missions.map((m) => m.id).sort());
+  });
 });
 
 /** Share of the box face covered when the mesh is projected along one axis. */
@@ -163,6 +275,100 @@ describe('enemy hulls', () => {
   });
 });
 
+describe('enemy ornaments', () => {
+  it('that turn stay within budget and leave the hull they surround open to fire', () => {
+    const adorned = registry.enemies.flatMap((enemy) => {
+      const look = visuals.enemies.find((l) => l.assetId === enemy.visualId)!;
+      return look.rotors ? [{ enemy, look, rotors: look.rotors }] : [];
+    });
+    expect(adorned.length).toBeGreaterThan(0);
+    for (const { enemy, look, rotors } of adorned) {
+      const half = [0, 1, 2].map((i) => Math.max(...enemy.plates.map((p) => Math.abs(p.offsetM[i]!) + p.sizeM[i]! / 2))) as [number, number, number];
+      const box = half.map((h) => h * 2);
+      const kinds = [...(look.ornament ? [look.ornament] : []), ...rotors.map((r) => r.ornament)];
+      const parts = kinds.map((kind) => ornamentGeometry(kind, look, boundingRadius(enemy), half));
+      const hull = enemy.plates.map((p) => plateGeometry(look, p.sizeM));
+      const total = [...parts, ...hull].reduce((sum, g) => sum + g.getAttribute('position').count / 3, 0);
+      expect(total, enemy.id).toBeLessThanOrEqual(4800);
+      for (const [i, part] of parts.entries()) {
+        expect(Array.from(part.getAttribute('position').array).every(Number.isFinite), kinds[i]).toBe(true);
+        for (const [u, v, limit] of [[0, 1, 0.3], [2, 1, 0.3], [0, 2, 0.3]] as const) {
+          expect(coverage(part, box, u, v), `${enemy.id} ${kinds[i]} ${u}${v}`).toBeLessThanOrEqual(limit);
+        }
+        // No corner lies inside the box, where it would look like a plate.
+        const position = part.getAttribute('position');
+        for (let k = 0; k < position.count; k++) {
+          expect(half.some((h, axis) => Math.abs(position.getComponent(k, axis)) >= h), `${enemy.id} ${kinds[i]}`).toBe(true);
+          // What turns must clear the box at every angle.
+          if (rotors.some((r) => r.ornament === kinds[i]) && Math.abs(position.getZ(k)) < half[2]) {
+            expect(Math.hypot(position.getX(k), position.getY(k)), `${enemy.id} ${kinds[i]}`).toBeGreaterThan(Math.hypot(half[0], half[1]));
+          }
+        }
+      }
+      [...parts, ...hull].forEach((g) => g.dispose());
+    }
+  });
+
+  it('turn with the simulation clock, at the rate of the look', () => {
+    vi.stubGlobal('window', { innerWidth: 812, innerHeight: 375, devicePixelRatio: 2, addEventListener() {}, removeEventListener() {} });
+    const character = registry.characters[0]!;
+    const look = visuals.enemies.find((l) => l.rotors)!;
+    const enemy = registry.enemies.find((e) => e.visualId === look.assetId)!;
+    const { world } = createSimulation(registry, { characterId: character.id, loadout: character.defaultLoadout }, new EventBus(), {
+      spawns: [{ enemyId: enemy.id, position: { x: 0, y: 600, z: -600 } }],
+    });
+    const added = vi.spyOn(THREE.Scene.prototype, 'add');
+    const view = new SceneView({} as HTMLCanvasElement, registry, character.defaultLoadout, character.visualId, world, {});
+    added.mockClear();
+    world.simTime = 5;
+    view.render(world, 1, 1 / 60);
+    const body = added.mock.calls.flat().find((o) => o instanceof THREE.Group && o.children.length > enemy.plates.length)!;
+    const turned = body.children.map((c) => c.rotation.z).filter((z) => z !== 0);
+    expect(turned).toEqual(look.rotors!.map((r) => 5 * THREE.MathUtils.degToRad(r.degPerSec)));
+    view.dispose();
+    added.mockRestore();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('signs of the wandering core and the mirrors', () => {
+  it('one section glows, the refuge pulses during the warning, and the mirrors show only when raised', () => {
+    vi.stubGlobal('window', { innerWidth: 812, innerHeight: 375, devicePixelRatio: 2, addEventListener() {}, removeEventListener() {} });
+    const character = registry.characters[0]!;
+    const wanderer = registry.enemies.find((e) => e.tactics?.shift)!;
+    const mirrored = registry.enemies.find((e) => e.tactics?.mirror)!;
+    const { world } = createSimulation(registry, { characterId: character.id, loadout: character.defaultLoadout }, new EventBus(), {
+      spawns: [wanderer, mirrored].map((e, i) => ({ enemyId: e.id, position: { x: i * 60, y: 600, z: -300 } })),
+    });
+    const [a, b] = world.enemies as [EnemyState, EnemyState];
+    const added = vi.spyOn(THREE.Scene.prototype, 'add');
+    const view = new SceneView({} as HTMLCanvasElement, registry, character.defaultLoadout, character.visualId, world, {});
+    added.mockClear();
+    view.render(world, 1, 1 / 60);
+    const [body, other] = added.mock.calls.flat().filter((o): o is THREE.Group => o instanceof THREE.Group && o.children.length > 4);
+    const glow = () => wanderer.plates.map((_, i) => ((body!.children[i] as THREE.Mesh).material as THREE.MeshLambertMaterial).emissiveIntensity);
+    const brightest = () => glow().flatMap((g, i) => (g > Math.min(...glow()) ? [i] : []));
+    const bands = () => body!.children.filter((c) => c.visible && ((c as THREE.Mesh).material as THREE.Material).blending === THREE.AdditiveBlending).map((c) => c.position.z);
+    a.coreSlot = 1;
+    view.render(world, 1, 1 / 60);
+    expect(brightest()).toEqual([1]);
+    expect(bands()).toEqual([wanderer.plates[1]!.offsetM[2]]);
+    Object.assign(a, { coreNext: 3, windupSec: 1 });
+    view.render(world, 1, 1 / 60);
+    expect(brightest()).toEqual([1, 3]);
+    expect(bands()).toEqual([1, 3].map((i) => wanderer.plates[i]!.offsetM[2]));
+
+    const shown = () => other!.children.filter((c) => c.visible).length;
+    const before = shown();
+    b.mirrorSec = 1;
+    view.render(world, 1, 1 / 60);
+    expect(shown()).toBe(before + 1);
+    view.dispose();
+    added.mockRestore();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('reduced flashing and kills', () => {
   it.each([false, true])('reduceFlashes=%s swaps materials without new shader variants and hides the disguise', (reduceFlashes) => {
     vi.stubGlobal('window', { innerWidth: 667, innerHeight: 375, devicePixelRatio: 2, addEventListener() {}, removeEventListener() {} });
@@ -198,6 +404,30 @@ describe('reduced flashing and kills', () => {
   });
 });
 
+describe('screen-filling shaders', () => {
+  it('only call functions they define, and stay free of sines and powers beyond the one of the sky', () => {
+    const builtIn = new Set(['abs', 'clamp', 'distance', 'dot', 'float', 'floor', 'for', 'fract', 'if', 'inversesqrt', 'length', 'main', 'max', 'min', 'mix', 'mod', 'normalize', 'pow', 'reflect', 'smoothstep', 'sqrt', 'vec2', 'vec3', 'vec4']);
+    const scene = new THREE.Scene();
+    const theater = visuals.theaters.find((t) => t.nest.length > 0 && t.landCover > 0)!;
+    const look = Object.values(visuals.environments)[0]!;
+    new EnvironmentView(scene, look, visuals.quality.medium, false, theater, theater.nest[0]);
+    const sources = [miasmaMaterial().fragmentShader];
+    scene.traverse((n) => {
+      const material = (n as Partial<THREE.Mesh>).material;
+      if (material instanceof THREE.ShaderMaterial) sources.push(material.fragmentShader);
+    });
+    expect(sources.length).toBe(5);
+    for (const source of sources) {
+      const code = source.replace(/\/\/.*$/gm, '');
+      const own = new Set([...code.matchAll(/\b(?:void|float|vec[234])\s+(\w+)\s*\(/g)].map((m) => m[1]!));
+      const unknown = [...code.matchAll(/\b([a-zA-Z_]\w*)\s*\(/g)].map((m) => m[1]!).filter((name) => !own.has(name) && !builtIn.has(name));
+      expect(unknown).toEqual([]);
+      expect([...code.matchAll(/\bpow\(/g)].length).toBeLessThanOrEqual(1);
+    }
+    disposeObject(scene);
+  });
+});
+
 describe('HUD boards', () => {
   const overlap = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   const apart = (rects: Rect[]) => rects.forEach((a, i) => rects.slice(i + 1).forEach((b) => expect(overlap(a, b), JSON.stringify([a, b])).toBe(false)));
@@ -229,6 +459,46 @@ describe('HUD boards', () => {
     for (const r of boards) expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h).toBe(true);
   });
 
+  it.each([
+    [812, 375, NO_INSETS],
+    [812, 375, { top: 0, right: 44, bottom: 21, left: 44 }],
+    [667, 375, NO_INSETS],
+    [896, 414, NO_INSETS],
+  ])('keeps the enemy line and advice between the boards, off the sights and the buttons at %ix%i', (w, h, insets) => {
+    const column = centreColumn(w, true, insets);
+    const line = enemyLineY(true, insets);
+    const enemies = { x: (w - column) / 2, y: line - 14, w: column, h: 44 };
+    const boards = touchPanels(w, insets, 5);
+    apart([enemies, boards.info, boards.vitals, boards.weapons]);
+    const [advice] = adviceBoards(w, adviceColumn(w, true, insets, touchLayout(w, h, insets, 56, true).buttons.ultimate), enemies.y + enemies.h, [2]);
+    expect(advice!.y + advice!.h).toBeLessThan(h / 2 - 8);
+    for (const c of Object.values(touchLayout(w, h, insets, 56, true).buttons)) {
+      for (const r of [enemies, advice!]) {
+        const dx = c.x - Math.max(r.x, Math.min(c.x, r.x + r.w));
+        const dy = c.y - Math.max(r.y, Math.min(c.y, r.y + r.h));
+        expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(c.r);
+      }
+    }
+  });
+
+  it('stacks advice boards below the enemy line without covering each other', () => {
+    const boards = adviceBoards(1280, 520, 90, [2, 1, 3]);
+    apart(boards);
+    expect(boards[0]!.y).toBe(90);
+    boards.forEach((b, i) => {
+      const lines = [2, 1, 3][i]!;
+      expect(adviceBaseline(b, 0)).toBeGreaterThan(b.y + 10);
+      expect(adviceBaseline(b, lines - 1)).toBeLessThan(b.y + b.h);
+    });
+  });
+
+  it('leaves out touch buttons the loadout cannot use and moves no other button', () => {
+    const all = touchLayout(667, 375, NO_INSETS, 56).buttons;
+    const { secondary, ...rest } = all;
+    expect(secondary).toBeDefined();
+    expect(touchLayout(667, 375, NO_INSETS, 56, false, ['secondary']).buttons).toEqual(rest);
+  });
+
   it('draws every touch symbol and a whole frame without a real canvas', () => {
     expect(Object.values(ICONS).every((strokes) => strokes.flat(2).every((n) => Number.isFinite(n) && Math.abs(n) <= 1.1))).toBe(true);
     vi.stubGlobal('window', { innerWidth: 667, innerHeight: 375, devicePixelRatio: 1 });
@@ -245,6 +515,26 @@ describe('HUD boards', () => {
     }
     expect(drawn).toContain('射擊');
     vi.unstubAllGlobals();
+  });
+
+  it('tags the leader and counts down a relay node, however many enemies are nearer', () => {
+    const drawn: string[] = [];
+    const ctx = new Proxy({}, { get: (_, key) => (key === 'fillText' ? (text: string) => drawn.push(text) : () => {}), set: () => true });
+    const hud = new Hud({ getContext: () => ctx } as unknown as HTMLCanvasElement, registry);
+    let column = 0;
+    hud.project = () => ({ x: 100 * ++column, y: 200, visible: true });
+    const leader = registry.enemies.find((e) => e.tactics?.command)!;
+    const plain = registry.enemies.find((e) => !e.tactics)!;
+    const at = (actorId: string, defId: string, z: number) => ({ actorId, defId, position: { x: 0, y: 0, z }, disguised: false });
+    const crowd = Array.from({ length: 6 }, (_, i) => at(`n${i}`, plain.id, 100 + i));
+    const world = {
+      player: { position: { x: 0, y: 0, z: 0 }, lockTargetId: null },
+      mission: { events: [{ state: 'active', timer: 44.2, shotsLeft: 0, actorId: 'relay' }] },
+      enemies: [...crowd, at('lead', leader.id, 900), at('relay', plain.id, 3000)],
+    };
+    (hud as unknown as { drawTags(w: unknown, touch: boolean): void }).drawTags(world, false);
+    expect(drawn).toContain('領隊 900');
+    expect(drawn).toContain('節點 45s 3000');
   });
 });
 

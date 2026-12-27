@@ -14,7 +14,7 @@ import { InputDevices } from '../../src/input/devices';
 import { buildSnapshot, PAD } from '../../src/input/mapping';
 import { NO_INSETS, TouchControls, touchLayout } from '../../src/input/touch';
 import { enemyLineY, pauseLayout, touchHud, type Rect } from '../../src/ui/hud/layout';
-import { input, registry } from './helpers';
+import { input, registry, testRegistry } from './helpers';
 
 const DT = 1 / 60;
 const HEALER = 'miyafuji_yoshika';
@@ -386,7 +386,7 @@ describe('ammunition switching (02 §2.9)', () => {
   });
 
   it('API swaps the magazine, and the cycle input walks the list', () => {
-    const s = make({ character: HEALER });
+    const s = make({ character: HEALER, from: testRegistry });
     const w = s.world.player.weapons.main;
     run(s, 1, { ammoCycle: 1 });
     expect([w.ammoType, w.loaded]).toEqual(['api', 'ball']);
@@ -470,9 +470,11 @@ describe('small screen layout', () => {
 
   it.each(sizes)('%i x %i: the enemy lines clear the lock button and the readouts', (w, h) => {
     const y = enemyLineY(true, NO_INSETS);
-    const lock = touchLayout(w, h, NO_INSETS, 56).buttons.lock;
-    expect(y - 12).toBeGreaterThan(lock.y + lock.r);
+    const { lock, pause } = touchLayout(w, h, NO_INSETS, 56).buttons;
+    expect(y - 12).toBeGreaterThan(pause.y + pause.r);
     const lines: Rect = { x: w / 4, y: y - 12, w: w / 2, h: 34 };
+    // The lock button sits in the small row over the right thumb, below the lines.
+    expect(lock.y - lock.r).toBeGreaterThan(lines.y + lines.h);
     for (const c of Object.values(touchLayout(w, h, NO_INSETS, 56).buttons)) {
       expect(overlap(lines, { x: c.x - c.r, y: c.y - c.r, w: c.r * 2, h: c.r * 2 })).toBe(false);
     }
@@ -503,7 +505,7 @@ describe('development URL parameters', () => {
 
 describe('review fixes', () => {
   it('cycling skips an ammunition type that cannot be loaded', () => {
-    const s = make({ character: HEALER });
+    const s = make({ character: HEALER, from: testRegistry });
     const w = s.world.player.weapons.main;
     w.reserveMags = 0;
     run(s, 1, { ammoCycle: 1 });

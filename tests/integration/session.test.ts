@@ -121,7 +121,7 @@ async function start(search = '', localStorage: unknown = null) {
   vi.resetModules();
   frames = new Map();
   let nextFrame = 0;
-  elements = { world: element(), hud: element(), hangar: element(), title: element(), rotate: element(), 'safe-area': element(), error: element() };
+  elements = { world: element(), hud: element(), hangar: element(), title: element(), loading: element(), rotate: element(), 'safe-area': element(), error: element() };
   win = Object.assign(new Target(), {
     location: { search },
     localStorage,
@@ -142,6 +142,8 @@ async function start(search = '', localStorage: unknown = null) {
   vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => (frames.set(++nextFrame, f), nextFrame));
   vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id));
   await import('../../src/main');
+  // The 3D part is a separate download that follows the title.
+  await vi.dynamicImportSettled();
 }
 
 const firstMission = registry.missions[0]!.id;
@@ -199,6 +201,8 @@ describe('sortie lifecycle', () => {
     await start('?enemy=nobody&character=' + registry.characters[0]!.id);
     expect(state.failures).toEqual([]);
     expect(state.enemies).toEqual([1]);
+    // The loading notice is gone once the sortie runs.
+    expect(elements.loading).toHaveProperty('hidden', true);
   });
 
   it('a campaign sortie starts without enemies: the waves come from the mission', async () => {

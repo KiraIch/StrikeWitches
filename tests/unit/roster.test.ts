@@ -52,8 +52,19 @@ describe('added roster', () => {
     }
   });
 
+  /** The real data issues no advanced gear any more, so the mechanism is tested on its former gear. */
+  const issuing = (() => {
+    const data = structuredClone(rawData) as RawData;
+    const list = data.characters as { items: { id: string; defaultLoadout: Loadout }[] };
+    const minna = list.items.find((c) => c.id === 'minna_wilcke')!;
+    minna.defaultLoadout = { ...minna.defaultLoadout, strikerId: 'bf109k4', mainWeaponId: 'mg42' };
+    return createRegistry(data);
+  })();
+  const issuedSave = () => repairSave(issuing, { ...fresh(), loadouts: {} }).save;
+
   it('issues gear to its owner only, and lets the owner upgrade it', () => {
-    const save = fresh();
+    const registry = issuing;
+    const save = issuedSave();
     expect(save.unlocked.strikerIds).not.toContain('bf109k4');
     const borrowed = { ...save.loadouts['miyafuji_yoshika']!, strikerId: 'bf109k4' };
     expect(loadoutErrors(registry, save, 'miyafuji_yoshika', borrowed)).toContain('E_NOT_UNLOCKED');
@@ -64,8 +75,9 @@ describe('added roster', () => {
   });
 
   it('keeps the owner upgrades when the same gear is researched later', () => {
+    const registry = issuing;
     for (const [kind, id] of [['striker', 'bf109k4'], ['weapon', 'mg42']] as const) {
-      let save = fresh();
+      let save = issuedSave();
       save.activeCharacterId = 'minna_wilcke';
       save.resources = { supplyPoints: 99999, coreSalvage: 999 };
       save.unlocked.strikerIds.push('bf109g2', 'bf109g6');
@@ -181,7 +193,7 @@ describe('added magic in the simulation step', () => {
   });
 
   it('a rocket bursts on the shell', () => {
-    const s = run('sanya_litvyak', 60);
+    const s = run('sanya_litvyak', 60, { mainWeaponId: 'fliegerhammer' });
     s.step(120, { firePrimary: true });
     expect(s.events).toContain('plate');
     expect(s.world.projectiles.items.every((x) => !x.active || x.blastM === 12)).toBe(true);

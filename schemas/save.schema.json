@@ -18,7 +18,7 @@
   ],
   "properties": {
     "saveVersion": {
-      "const": 1
+      "const": 3
     },
     "contentVersion": {
       "type": "string",
@@ -312,7 +312,8 @@
         "holdToAim",
         "quality",
         "difficulty",
-        "showTips"
+        "showTips",
+        "wingmen"
       ],
       "properties": {
         "masterVolume": {
@@ -377,6 +378,11 @@
         "showTips": {
           "type": "boolean",
           "default": true
+        },
+        "wingmen": {
+          "type": "boolean",
+          "default": true,
+          "description": "任務有僚機同行"
         }
       }
     },

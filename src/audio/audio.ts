@@ -3,6 +3,7 @@
  * source file replaces them, and a failed load keeps the tone.
  */
 import type { EventBus } from '../core/eventBus';
+import { WING_PREFIX } from '../core/ports';
 import type { AssetData, Settings, WeaponKind } from '../core/types';
 import { gunRecipe, RECIPES, renderVoices } from './synth';
 import type { Registry } from '../data/registry';
@@ -187,11 +188,16 @@ export class GameAudio {
   }
 }
 
+/** Turns that a sound would announce as a threat although they are none. */
+const QUIET_TACTICS: ReadonlySet<string> = new Set(['launch_stopped', 'core_shift', 'mended', 'mend_stopped']);
+
 /** Sortie events to sound ids. Weapon and attack sounds come from their data. */
 export function bindSortieAudio(audio: GameAudio, bus: EventBus, registry: Registry): void {
   bus.on('weapon:fired', (e) => audio.play(registry.weapon(e.weaponId).sfxId, { kind: registry.weapon(e.weaponId).kind }));
-  bus.on('enemy:plateHit', (e) => audio.play('sfx.hit.plate', { rate: e.kind === 'pierce' ? 1.25 : e.kind === 'glance' ? 0.7 : 1 }));
-  bus.on('enemy:coreHit', () => audio.play('sfx.hit.core'));
+  // A companion's hits stay silent, so the sound always answers the player's own trigger.
+  const own = (sourceId: string) => !sourceId.startsWith(WING_PREFIX);
+  bus.on('enemy:plateHit', (e) => own(e.sourceId) && audio.play('sfx.hit.plate', { rate: e.kind === 'pierce' ? 1.25 : e.kind === 'glance' ? 0.7 : 1 }));
+  bus.on('enemy:coreHit', (e) => own(e.sourceId) && audio.play('sfx.hit.core'));
   bus.on('combat:perfectEvade', () => audio.play('sfx.ui.perfect'));
   bus.on('enemy:phaseChanged', () => audio.play('sfx.ui.phase'));
   bus.on('score:chainChanged', (e) => {
@@ -212,4 +218,9 @@ export function bindSortieAudio(audio: GameAudio, bus: EventBus, registry: Regis
   });
   bus.on('enemy:destroyed', (e) => audio.play(e.sizeClass === 'small' ? 'sfx.fx.kill_small' : 'sfx.fx.kill_large'));
   bus.on('mission:resupplied', () => audio.play('ui.confirm'));
+  bus.on('pickup:collected', (e) => audio.play('ui.confirm', { rate: e.kind === 'hp' ? 1.2 : 1.4 }));
+  bus.on('combat:blast', () => audio.play('sfx.fx.kill_large', { rate: 0.8 }));
+  bus.on('enemy:tactic', (e) => (e.kind === 'command_broken' ? audio.play('sfx.ui.phase') : !QUIET_TACTICS.has(e.kind) && audio.play('sfx.ui.incoming', { rate: e.kind === 'fuse' || e.kind === 'mirror' ? 1.3 : 0.8 })));
+  bus.on('mission:event', (e) => audio.play(e.state === 'missed' ? 'ui.cancel' : 'sfx.ui.phase'));
+  bus.on('mission:bounty', (e) => audio.play(e.state === 'missed' ? 'ui.cancel' : 'sfx.ui.phase'));
 }

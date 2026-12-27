@@ -67,3 +67,40 @@ describe('reduced flashing (04 §4.4)', () => {
     vi.unstubAllGlobals();
   });
 });
+
+/** What decides which program three.js picks for a drawn object, as far as this game varies it. */
+function programOf(node: THREE.Object3D, material: THREE.Material): string {
+  const m = material as THREE.MeshLambertMaterial;
+  return [
+    m.type, node instanceof THREE.InstancedMesh, m.vertexColors, m.toneMapped, m.fog, m.flatShading, m.side === THREE.DoubleSide,
+    !m.transparent && m.blending === THREE.NormalBlending, !!m.map, !!m.emissiveMap, String(m.onBeforeCompile),
+    m instanceof THREE.ShaderMaterial ? m.fragmentShader : '',
+  ].join('|');
+}
+
+function programsIn(scene: THREE.Object3D): Set<string> {
+  const programs = new Set<string>();
+  scene.traverse((node) => {
+    for (const material of [(node as Partial<THREE.Mesh>).material].flat()) if (material) programs.add(programOf(node, material));
+  });
+  return programs;
+}
+
+describe('shaders ready at the start of a sortie', () => {
+  it('no enemy brings a shader that was not there to be compiled', () => {
+    vi.stubGlobal('window', { innerWidth: 812, innerHeight: 375, devicePixelRatio: 1, addEventListener() {}, removeEventListener() {} });
+    const character = registry.characters[0]!;
+    const { world, enemies } = createSimulation(registry, { characterId: character.id, loadout: character.defaultLoadout }, new EventBus());
+    const added = vi.spyOn(THREE.Scene.prototype, 'add');
+    const view = new SceneView({} as HTMLCanvasElement, registry, character.defaultLoadout, character.visualId, world);
+    const scene = added.mock.contexts[0] as THREE.Scene;
+    added.mockRestore();
+    const ready = programsIn(scene);
+    for (const enemy of registry.enemies) enemies.spawn(enemy.id, { x: 0, y: 600, z: -400 }, { x: 0, y: 0, z: 1 });
+    view.render(world, 1, 1 / 60);
+    const late = [...programsIn(scene)].filter((program) => !ready.has(program));
+    view.dispose();
+    vi.unstubAllGlobals();
+    expect(late).toEqual([]);
+  });
+});

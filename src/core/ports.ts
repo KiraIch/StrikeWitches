@@ -1,6 +1,9 @@
 /** 01 §1.4: synchronous results between L3 modules go through these interfaces. */
 import type { Vec3 } from './math';
 
+/** Actor ids of the companions start with this. */
+export const WING_PREFIX = 'wing_';
+
 export interface MagicPort {
   trySpend(actorId: string, baseCost: number, reason: string): boolean;
   spendContinuous(actorId: string, basePerSec: number, dt: number, reason: string): number;
@@ -23,6 +26,8 @@ export interface ScorePort {
   killed(threat: number): void;
   damaged(amount: number): void;
   perfectEvade(): void;
+  /** A companion's kill: full credit for the rating, but no link of the chain. */
+  assisted?(threat: number): void;
 }
 
 /** Unlimited magic and no shield, for isolating flight and weapons in tests. */
@@ -41,6 +46,8 @@ export interface DamageSource {
   toSource: Vec3;
   /** Sea and miasma: not an attack that can be perfectly evaded. */
   ambient?: true;
+  /** The price of her own magic: costs HP but is no hit, so chain and survival points stay. */
+  selfInflicted?: true;
 }
 
 export interface DamagePort {
@@ -87,6 +94,8 @@ export interface EnemySummary {
   velocity: Vec3;
   radiusM: number;
   hasCore: boolean;
+  /** Shut tight at the start of a boss stage; only set while it lasts. */
+  sealed?: boolean;
 }
 
 export interface MeleeHit extends EnemyHit {
@@ -110,10 +119,18 @@ export interface EnemyHit {
 export interface EnemyPort {
   /** Parts crossed by the ray (unit direction) within maxDistance, nearest first. */
   raycast(origin: Vec3, direction: Vec3, maxDistance: number): EnemyHit[];
-  applyPlateDamage(actorId: string, plateId: string, damage: number, efficiency: number, position: Vec3, sourceId?: string): void;
+  /** True when this very hit broke the plate, or emptied the cloud. */
+  applyPlateDamage(actorId: string, plateId: string, damage: number, efficiency: number, position: Vec3, sourceId?: string): boolean;
   applyCoreDamage(actorId: string, damage: number, position: Vec3, sourceId?: string): void;
   /** Adds an enemy at a position, facing the given direction, and returns its actor id. */
   spawn(enemyId: string, position: Vec3, facing: Vec3): string;
+  /** Adds a side target that never holds up the mission. */
+  spawnOptional(enemyId: string, position: Vec3, facing: Vec3): string;
+  /** Removes an enemy without a kill. */
+  withdraw(actorId: string): void;
+  /** Every enemy but the side targets drops its attack, holds its fire, shows itself and loses this share of each shell part. */
+  jam(sec: number, shellCut: number): void;
+  /** Living enemies without the side targets. */
   aliveCount(): number;
   /** Actor ids and definitions of enemies destroyed since the last call. */
   takeDestroyed(): { actorId: string; enemyId: string; summoned?: boolean }[];
@@ -141,6 +158,8 @@ export interface EnemyPort {
   sweep(origin: Vec3, forward: Vec3, rangeM: number, arcDeg: number, strike: { damage: number; ap: number; coreMul: number }): void;
   /** Distance from `from` to the first part of the enemy toward its centre, or null. */
   surfaceDistance(actorId: string, from: Vec3): number | null;
+  /** Where an assault should head: an opened core, otherwise the centre. */
+  aimPoint(actorId: string, from: Vec3): Vec3 | null;
   /** Removes enemy bolts within the radius and returns how many. */
   clearBolts(center: Vec3, radiusM: number): number;
   /** Cuts active beams that pass within reach and come from inside the arc. */

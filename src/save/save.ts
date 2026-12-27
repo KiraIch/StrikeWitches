@@ -1,12 +1,14 @@
 /** Save file: initial content, double-slot writing, validation, migration and repair (01 §1.8). */
 import { Ajv2020, type ValidateFunction } from 'ajv/dist/2020.js';
+import migrationData from '../../data/save_migrations.json';
 import type { Cost, Levels, SaveData, SavedLoadout, Settings } from '../core/types';
 import type { Registry } from '../data/registry';
 import { loadoutErrors } from '../hangar/rules';
 import { joinedIds } from '../hangar/roster';
+import { MAX_SALVAGE, MAX_SUPPLY } from '../hangar/settlement';
 import { zeroLevels } from '../hangar/transactions';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 3;
 export const SLOT_KEYS = ['sw.save.a', 'sw.save.b'] as const;
 export const CORRUPT_KEY = 'sw.save.corrupt';
 
@@ -17,12 +19,69 @@ export interface StorageLike {
 }
 
 /** Pure step from one save version to the next, keyed by the version it starts from. */
-export type Migrations = Readonly<Record<number, (old: Record<string, unknown>) => Record<string, unknown>>>;
+export type Migrations = Readonly<
+  Record<number, (old: Record<string, unknown>, registry: Registry) => Record<string, unknown>>
+>;
 
-/** Version 1 is the first one, so there is nothing to migrate yet. */
-export const MIGRATIONS: Migrations = {};
+/**
+ * Version 1 gave some strikers away for free; from version 2 on they have to be researched.
+ * Takes them back and puts loadouts that flew them on the character's default.
+ * Upgrade levels and resources stay. Malformed data is left for the schema to reject.
+ */
+function revokeGifts(old: Record<string, unknown>, registry: Registry): Record<string, unknown> {
+  const next = structuredClone(old) as Partial<SaveData>;
+  const revoked = new Set(migrationData['1'].revokedStrikerIds);
+  if (Array.isArray(next.unlocked?.strikerIds)) {
+    next.unlocked.strikerIds = next.unlocked.strikerIds.filter((id) => !revoked.has(id));
+  }
+  for (const [id, loadout] of Object.entries(next.loadouts ?? {})) {
+    // Unknown characters are left to the repair step.
+    if (revoked.has(loadout?.strikerId) && registry.characters.some((c) => c.id === id)) {
+      next.loadouts![id] = defaultSavedLoadout(registry, id);
+    }
+  }
+  return { ...next, saveVersion: 2 };
+}
 
-export type LoadStatus = 'ok' | 'new' | 'corrupt' | 'future' | 'unavailable';
+/**
+ * Version 3 removes the rocket interceptors: research and upgrade costs are paid back and
+ * loadouts that flew them return to the character's default. The payment stops at the account limit.
+ * An older save may own none of the units that are free today, and an empty list is no valid save,
+ * so the free ones are handed out here, before validation.
+ */
+function refundRemoved(old: Record<string, unknown>, registry: Registry): Record<string, unknown> {
+  const next = structuredClone(old) as Partial<SaveData>;
+  const removed = new Map<string, Cost>(Object.entries(migrationData['2'].removedStrikers));
+  const refund = (cost: Cost) => {
+    if (typeof next.resources?.supplyPoints !== 'number' || typeof next.resources.coreSalvage !== 'number') return;
+    next.resources.supplyPoints = Math.min(MAX_SUPPLY, next.resources.supplyPoints + cost.supplyPoints);
+    next.resources.coreSalvage = Math.min(MAX_SALVAGE, next.resources.coreSalvage + cost.coreSalvage);
+  };
+  if (Array.isArray(next.unlocked?.strikerIds)) {
+    for (const [id, cost] of removed) if (next.unlocked.strikerIds.includes(id)) refund(cost);
+    const kept = next.unlocked.strikerIds.filter((id) => !removed.has(id));
+    next.unlocked.strikerIds = [...kept, ...initialUnlocks(registry).strikerIds.filter((id) => !kept.includes(id))];
+  }
+  const records = next.upgradeLevels?.strikers ?? {};
+  // What the levels cost at the time; upgrades.json may have moved since.
+  const paid: Cost[] = migrationData['2'].upgradeCostByLevel;
+  for (const id of removed.keys()) {
+    for (const upgrade of registry.upgrades.filter((u) => u.target === 'striker')) {
+      paid.slice(0, records[id]?.[upgrade.id] ?? 0).forEach(refund);
+    }
+    delete records[id];
+  }
+  for (const [id, loadout] of Object.entries(next.loadouts ?? {})) {
+    if (removed.has(loadout?.strikerId) && registry.characters.some((c) => c.id === id)) {
+      next.loadouts![id] = defaultSavedLoadout(registry, id);
+    }
+  }
+  return { ...next, saveVersion: 3 };
+}
+
+export const MIGRATIONS: Migrations = { 1: revokeGifts, 2: refundRemoved };
+
+export type LoadStatus = 'ok' | 'new' | 'corrupt' | 'recovered' | 'future' | 'unavailable';
 
 export interface Loaded {
   save: SaveData;
@@ -31,6 +90,8 @@ export interface Loaded {
   repairs: string[];
   /** False when writing would destroy data that could not be read or preserved. */
   writable: boolean;
+  /** A slot could not be read. Its text is under CORRUPT_KEY, or still in the slot when not writable. */
+  damaged: boolean;
 }
 
 const free = (c: Cost) => c.supplyPoints === 0 && c.coreSalvage === 0;
@@ -205,11 +266,36 @@ export function repairSave(registry: Registry, input: SaveData): { save: SaveDat
   return { save, repairs: [...new Set(repairs)] };
 }
 
+/**
+ * True when nothing has been earned, spent or researched, so replacing the save loses no progress.
+ * Settings and the loadouts of starting equipment do not count. Anything unexpected counts as progress.
+ */
+export function isUntouched(registry: Registry, save: SaveData): boolean {
+  const initial = initialUnlocks(registry);
+  const { startSupplyPoints, startCoreSalvage } = registry.tuning.economy;
+  const { highScore, bestWave, bestTimeSec } = save.endlessRecord ?? { highScore: 0, bestWave: 0, bestTimeSec: 0 };
+  return (
+    save.resources.supplyPoints === startSupplyPoints &&
+    save.resources.coreSalvage === startCoreSalvage &&
+    highScore === 0 && bestWave === 0 && bestTimeSec === 0 &&
+    Object.values(save.missions).every((m) => m.clearCount === 0 && m.bestRank === null && m.bestTimeSec === null) &&
+    (['characterIds', 'strikerIds', 'weaponIds'] as const).every((key) => save.unlocked[key].every((id) => initial[key].includes(id))) &&
+    [save.upgradeLevels.strikers, save.upgradeLevels.weapons].every((records) =>
+      Object.values(records).every((levels) => Object.values(levels).every((level) => level === 0)),
+    )
+  );
+}
+
 type Slot = { kind: 'empty' } | { kind: 'invalid' | 'future'; raw: string } | { kind: 'valid'; raw: string; save: SaveData };
+
+/** -1 for a slot that holds no readable save. */
+const revisionsOf = (slots: readonly Slot[]): number[] => slots.map((s) => (s.kind === 'valid' ? s.save.revision : -1));
 
 export class SaveStore {
   private readonly validate: ValidateFunction;
   private writable = true;
+  /** The stored texts this store has seen, so that another tab's write shows up even at a lower revision. */
+  private seen: (string | null)[] | null = null;
 
   constructor(
     /** null when the browser refuses access to storage. */
@@ -233,7 +319,7 @@ export class SaveStore {
         for (let v = version; v < SAVE_VERSION; v++) {
           const step = this.migrations[v];
           if (!step) return { kind: 'invalid', raw };
-          value = step(value as Record<string, unknown>);
+          value = step(value as Record<string, unknown>, this.registry);
         }
       }
       // Settings added without a version bump get their defaults before validation.
@@ -243,6 +329,7 @@ export class SaveStore {
         s.difficulty ??= 'normal';
         s.showTips ??= true;
         s.holdToAim ??= false;
+        s.wingmen ??= true;
       }
       return this.validate(value) ? { kind: 'valid', raw, save: value as SaveData } : { kind: 'invalid', raw };
     } catch (error) {
@@ -256,10 +343,15 @@ export class SaveStore {
   }
 
   load(): Loaded {
-    const fresh = (status: LoadStatus, writable: boolean): Loaded => {
-      this.writable = writable;
-      return { save: newSave(this.registry, this.schema, this.now()), status, repairs: [], writable };
-    };
+    const loaded = this.loadSlots();
+    this.writable = loaded.writable;
+    return loaded;
+  }
+
+  private loadSlots(): Loaded {
+    const fresh = (status: LoadStatus, writable: boolean, damaged = false): Loaded => ({
+      save: newSave(this.registry, this.schema, this.now()), status, repairs: [], writable, damaged,
+    });
     if (!this.storage) return fresh('unavailable', false);
     let slots: Slot[];
     try {
@@ -270,23 +362,60 @@ export class SaveStore {
     }
     // A newer game wrote this: leave both slots as they are.
     if (slots.some((s) => s.kind === 'future')) return fresh('future', false);
+    this.seen = SLOT_KEYS.map((key) => this.storage!.getItem(key));
+    const damaged = slots.some((s) => s.kind === 'invalid');
+    const writable = this.preserve(this.storage, slots);
     const valid = slots.flatMap((s) => (s.kind === 'valid' ? [s.save] : []));
     if (valid.length > 0) {
       const newest = valid.reduce((a, b) => (b.revision > a.revision ? b : a));
-      this.writable = true;
-      return { ...repairSave(this.registry, newest), status: 'ok', writable: true };
+      // A slot that just turned out unreadable may have held newer progress than the unused save.
+      if (!damaged && valid.every((s) => isUntouched(this.registry, s))) {
+        const recovered = this.recover(this.storage);
+        if (recovered) return { ...recovered, status: 'recovered', writable, damaged };
+      }
+      return { ...repairSave(this.registry, newest), status: 'ok', writable, damaged };
     }
-    const broken = slots.flatMap((s) => (s.kind === 'invalid' ? [s.raw] : []));
-    if (broken.length === 0) return fresh('new', true);
-    return fresh('corrupt', this.preserve(this.storage, broken));
+    const recovered = writable ? this.recover(this.storage) : null;
+    if (recovered) return { ...recovered, status: 'recovered', writable, damaged };
+    return fresh(damaged ? 'corrupt' : 'new', writable, damaged);
   }
 
-  /** Moves unreadable text aside. On failure the originals stay and nothing is written over them. */
-  private preserve(storage: StorageLike, broken: string[]): boolean {
+  /**
+   * The furthest set-aside save that can be read after all, for instance since a migration was fixed.
+   * Call only when there is no progress to lose. The set-aside text stays where it is.
+   */
+  private recover(storage: StorageLike): { save: SaveData; repairs: string[] } | null {
+    let text: string | null;
+    try {
+      text = storage.getItem(CORRUPT_KEY);
+    } catch (error) {
+      console.warn('could not read the set-aside save', error);
+      return null;
+    }
+    let best: { save: SaveData; repairs: string[] } | null = null;
+    // Stored saves are single lines, joined by `preserve`.
+    for (const line of text?.split('\n') ?? []) {
+      const slot = this.read(line);
+      if (slot.kind !== 'valid' || (best && slot.save.revision <= best.save.revision)) continue;
+      const repaired = repairSave(this.registry, slot.save);
+      if (!isUntouched(this.registry, repaired.save)) best = repaired;
+    }
+    return best;
+  }
+
+  /**
+   * Moves the text of unreadable slots aside and leaves the others alone. False on failure: the
+   * originals stay and nothing may be written over them.
+   */
+  private preserve(storage: StorageLike, slots: readonly Slot[]): boolean {
+    const broken = slots.flatMap((s) => (s.kind === 'invalid' ? [s.raw] : []));
+    if (broken.length === 0) return true;
     try {
       const earlier = storage.getItem(CORRUPT_KEY);
       storage.setItem(CORRUPT_KEY, [...(earlier === null ? [] : [earlier]), ...broken].join('\n'));
-      for (const key of SLOT_KEYS) storage.removeItem(key);
+      slots.forEach((s, i) => {
+        if (s.kind === 'invalid') storage.removeItem(SLOT_KEYS[i]!);
+      });
       return true;
     } catch (error) {
       console.warn('could not preserve the damaged save', error);
@@ -294,7 +423,7 @@ export class SaveStore {
     }
   }
 
-  /** Writes over the older or invalid slot and returns what was written. Throws on failure. */
+  /** Writes over the older or empty slot and returns what was written. Throws on failure. */
   write(save: SaveData): SaveData {
     if (!this.storage || !this.writable) throw new Error('readonly');
     const slots = this.slots(this.storage);
@@ -303,9 +432,14 @@ export class SaveStore {
       this.writable = false;
       throw new Error('readonly');
     }
-    const revisions = slots.map((s) => (s.kind === 'valid' ? s.save.revision : -1));
-    // Another tab saved after this one loaded: writing would discard its progress.
-    if (Math.max(...revisions) > save.revision) throw new Error('stale');
+    const revisions = revisionsOf(slots);
+    // Another tab saved after this one loaded: writing would discard its progress. Revisions do not
+    // tell, since a damaged or recovered save puts them out of step with the slots.
+    const another = slots.some((s, i) => {
+      if (s.kind !== 'valid') return false;
+      return this.seen ? !this.seen.includes(this.storage!.getItem(SLOT_KEYS[i]!)) : s.save.revision > save.revision;
+    });
+    if (another) throw new Error('stale');
     const target = revisions[0]! <= revisions[1]! ? 0 : 1;
     const next: SaveData = {
       ...save,
@@ -314,7 +448,13 @@ export class SaveStore {
       updatedAt: this.now().toISOString(),
     };
     if (!this.validate(next)) throw new Error('invalid save data');
+    // A slot may also have been damaged since loading.
+    if (!this.preserve(this.storage, slots)) {
+      this.writable = false;
+      throw new Error('readonly');
+    }
     this.storage.setItem(SLOT_KEYS[target], JSON.stringify(next));
+    this.seen = SLOT_KEYS.map((key) => this.storage!.getItem(key));
     return next;
   }
 }

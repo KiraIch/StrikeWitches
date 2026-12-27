@@ -7,13 +7,15 @@ import { PARTICLE_CAPACITY, Particles } from '../vfx/particles';
 import { createRecipes } from '../assets/procedural';
 import { releaseShared } from '../assets/procedural/materials';
 import { EnvironmentView } from './environment';
+import { miasmaMaterial } from './landmarks';
 import { Degrader } from './degrade';
-import { WitchView } from './witchView';
+import { WitchView, type Flyer } from './witchView';
+import { CombatLayer } from './combatLayer';
 import { MAX_PROJECTILES } from '../combat/projectiles';
 import { FORWARD, quatFromAxisAngle, quatMul, RIGHT, rotate, UP, v3, type Quat, type Vec3 } from '../core/math';
 import { leadPoint } from '../combat/lock';
 import { senseContacts } from '../stats/contacts';
-import { coreDataOf, coreVisible, isMarked, toVec, worldPoint } from '../enemy/hitbox';
+import { coreDataOf, coreVisible, focusPoint, isMarked, toVec, worldPoint } from '../enemy/hitbox';
 import { EnemyLayer } from './enemyLayer';
 import type { Loadout, MissionData, Settings, AttackPhase } from '../core/types';
 import type { Registry } from '../data/registry';
@@ -48,7 +50,7 @@ export interface ScreenThreat {
   x: number;
   y: number;
   onScreen: boolean;
-  kind: 'beam' | 'bolt' | 'rocket' | 'cone';
+  kind: 'beam' | 'bolt' | 'rocket' | 'cone' | 'ram' | 'shell';
   phase: AttackPhase;
   /** Seconds until the attack turns active. */
   etaSec: number;
@@ -68,8 +70,12 @@ export class SceneView {
   private readonly targets: THREE.Mesh[] = [];
   private readonly bullets: THREE.InstancedMesh;
   private readonly dummy = new THREE.Object3D();
+  private readonly localPoint = new THREE.Vector3();
+  private readonly screenVec = new THREE.Vector3();
   private offset: THREE.Vector3 | null = null;
   private readonly enemyLayer: EnemyLayer;
+  private readonly combatLayer: CombatLayer;
+  private readonly wing: { body: THREE.Group; view: WitchView; flyer: { player: Flyer } }[] = [];
   readonly threats: ScreenThreat[] = [];
   /** Screen markers for the locked enemy, its intercept point and revealed cores. */
   lock: Marker | null = null;
@@ -125,7 +131,8 @@ export class SceneView {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.camera = new THREE.PerspectiveCamera(registry.tuning.camera.fovDeg, 1, 0.1, 12000);
-    this.environment = new EnvironmentView(this.scene, visuals.environments[options.mission?.environment ?? 'channel_day'], budget, this.reduceFlashes);
+    this.environment = new EnvironmentView(this.scene, visuals.environments[options.mission?.environment ?? 'channel_day'], budget, this.reduceFlashes,
+      options.mission ? visuals.theaters.find((t) => t.missions.includes(options.mission!.id)) : undefined, options.mission?.id, options.mission?.arenaRadiusM);
     this.degrader = new Degrader(budget.degradeMs);
     this.ratioCap = budget.maxPixelRatio;
     this.lastHp = world.player.hp;
@@ -156,9 +163,11 @@ export class SceneView {
     this.scene.add(this.bullets);
     const character = registry.character(world.player.defId);
     this.enemyLayer = new EnemyLayer(this.scene, registry, character.shieldRadiusM, this.particles, this.reduceFlashes, budget.shards);
+    this.combatLayer = new CombatLayer(this.scene, registry);
+    this.buildWing(world);
     this.chargeRing = new THREE.Mesh(
       new THREE.RingGeometry(0.85, 1, 6),
-      new THREE.MeshBasicMaterial({ color: '#8fffd0', side: THREE.DoubleSide, transparent: true, depthTest: false }),
+      new THREE.MeshBasicMaterial({ color: '#8fffd0', side: THREE.DoubleSide, forceSinglePass: true, transparent: true, depthTest: false }),
     );
     this.chargeRing.visible = false;
     this.scene.add(this.chargeRing);
@@ -200,7 +209,7 @@ export class SceneView {
     }
     const pillar = new THREE.Mesh(
       new THREE.CylinderGeometry(zone.radiusM * 0.2, zone.radiusM * 0.2, 300, 10, 1, true),
-      new THREE.MeshBasicMaterial({ color: '#7dfff0', transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ color: '#7dfff0', transparent: true, opacity: 0.07, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false }),
     );
     rings.add(pillar);
     rings.position.set(...zone.centerM);
@@ -222,8 +231,8 @@ export class SceneView {
     }
     for (const miasma of mission.miasmaZones) {
       const cloud = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(miasma.radiusM, 3),
-        new THREE.MeshBasicMaterial({ color: '#4a2a5a', transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }),
+        new THREE.IcosahedronGeometry(miasma.radiusM, 4),
+        miasmaMaterial(),
       );
       cloud.position.set(...miasma.centerM);
       this.scene.add(cloud);
@@ -290,16 +299,16 @@ export class SceneView {
       const attack = enemy.attack;
       if (!attack || attack.targetId !== world.player.actorId) continue;
       const data = this.registry.enemyAttack(attack.attackId);
-      const local = new THREE.Vector3(enemy.position.x, enemy.position.y, enemy.position.z).applyMatrix4(
+      const local = this.localPoint.set(enemy.position.x, enemy.position.y, enemy.position.z).applyMatrix4(
         this.camera.matrixWorldInverse,
       );
-      const projected = local.clone().applyMatrix4(this.camera.projectionMatrix);
+      const projected = this.screenVec.copy(local).applyMatrix4(this.camera.projectionMatrix);
       const onScreen = local.z < 0 && Math.abs(projected.x) < 1 && Math.abs(projected.y) < 1;
       this.threats.push({
         x: onScreen ? (projected.x * 0.5 + 0.5) * window.innerWidth : local.x,
         y: onScreen ? (-projected.y * 0.5 + 0.5) * window.innerHeight : -local.y,
         onScreen,
-        kind: data.pattern === 'freeze_cone' ? 'cone' : data.pattern === 'rocket_salvo' ? 'rocket' : data.kind,
+        kind: data.pattern === 'freeze_cone' ? 'cone' : data.pattern === 'rocket_salvo' ? 'rocket' : data.pattern === 'ram' ? 'ram' : data.pattern === 'barrage' ? 'shell' : data.kind,
         phase: attack.phase,
         etaSec: attack.phase === 'ACTIVE' ? 0 : attack.timer + (attack.phase === 'TELEGRAPH' ? data.chargeSec : 0),
       });
@@ -308,7 +317,7 @@ export class SceneView {
 
   /** Where a world point lands on screen. */
   screenPoint(p: { x: number; y: number; z: number }): Marker {
-    const v = new THREE.Vector3(p.x, p.y, p.z).project(this.camera);
+    const v = this.screenVec.set(p.x, p.y, p.z).project(this.camera);
     return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, visible: v.z < 1 };
   }
 
@@ -338,6 +347,52 @@ export class SceneView {
     this.scene.add(this.body);
   }
 
+  /** Companions wear their own issue: unit and gun of their default loadout. */
+  private buildWing(world: WorldState): void {
+    for (const w of world.wingmen) {
+      const data = this.registry.character(w.characterId);
+      const body = new THREE.Group();
+      const part = (id: string) => {
+        const node = this.library.node(id);
+        body.add(node);
+        return node;
+      };
+      const unit = this.registry.striker(data.defaultLoadout.strikerId).visualId;
+      const look = this.registry.visuals.characters.find((c) => c.assetId === data.visualId);
+      const view = new WitchView(
+        part(data.visualId), [part(unit), part(unit)], [part(this.registry.weapon(data.defaultLoadout.mainWeaponId).visualId)],
+        null, look?.idle ?? 'still', look?.leanDeg ?? 0, 0.4,
+      );
+      const flyer = {
+        player: {
+          flightState: 'CRUISE' as const, flightTimer: 0, shieldState: 'DOWN' as const, recoilPitchDeg: 0,
+          orientation: w.orientation, velocity: w.velocity, weapons: { main: { reloadTimer: 0 }, secondary: null },
+        },
+      };
+      this.wing.push({ body, view, flyer });
+      this.scene.add(body);
+    }
+  }
+
+  private updateWing(world: WorldState, alpha: number, dt: number): void {
+    world.wingmen.forEach((w, i) => {
+      const { body, view, flyer } = this.wing[i]!;
+      const { previous: a, position: b } = w;
+      body.position.set(a.x + (b.x - a.x) * alpha, a.y + (b.y - a.y) * alpha, a.z + (b.z - a.z) * alpha);
+      body.quaternion.set(w.orientation.x, w.orientation.y, w.orientation.z, w.orientation.w);
+      flyer.player.orientation = w.orientation;
+      flyer.player.velocity = w.velocity;
+      view.update(flyer, dt);
+    });
+  }
+
+  /** A blast: sparks over its reach and a kick. */
+  showBlast(at: Vec3, radiusM: number): void {
+    this.particles.emit(at, { count: this.reduceFlashes ? 14 : 40, speed: radiusM * 1.2, life: 0.7, color: this.reduceFlashes ? '#8a5a48' : '#ff8a4a' });
+    this.enemyLayer.shards.emit(at, this.reduceFlashes ? 6 : 14, radiusM * 0.6, '#3A2A2E', radiusM * 0.03);
+    this.enemyLayer.impulse += 0.12;
+  }
+
   showSwing(origin: Vec3, direction: Vec3, rangeM: number, arcDeg: number): void {
     this.enemyLayer.showSwing(origin, direction, rangeM, arcDeg);
   }
@@ -355,7 +410,7 @@ export class SceneView {
         new THREE.MeshBasicMaterial({
           color: i % 2 ? '#8fffd0' : '#ffffff',
           transparent: true,
-          side: THREE.DoubleSide,
+          side: THREE.DoubleSide, forceSinglePass: true,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
         }),
@@ -404,7 +459,7 @@ export class SceneView {
   }
 
   private project(point: Vec3): Marker {
-    const p = new THREE.Vector3(point.x, point.y, point.z).project(this.camera);
+    const p = this.screenVec.set(point.x, point.y, point.z).project(this.camera);
     return {
       x: ((p.x + 1) / 2) * window.innerWidth,
       y: ((1 - p.y) / 2) * window.innerHeight,
@@ -434,8 +489,9 @@ export class SceneView {
         this.coreMarks.push(this.project(worldPoint(enemy, toVec(core.offsetM))));
       }
       if (enemy.actorId !== world.player.lockTargetId) continue;
-      this.lock = this.project(enemy.position);
-      const lead = main && leadPoint(world.player.position, enemy.position, enemy.velocity, main.muzzleVelocityMps);
+      const at = focusPoint(data, enemy);
+      this.lock = this.project(at);
+      const lead = main && leadPoint(world.player.position, at, enemy.velocity, main.muzzleVelocityMps);
       if (lead) this.lead = this.project(lead);
     }
   }
@@ -452,7 +508,6 @@ export class SceneView {
   dispose(): void {
     window.removeEventListener('resize', this.onResize);
     this.library.releaseAll();
-    this.enemyLayer.release();
     disposeObject(this.scene);
     releaseShared();
     this.renderer.dispose();
@@ -559,12 +614,15 @@ export class SceneView {
       this.bullets.setMatrixAt(count++, this.dummy.matrix);
     }
     this.bullets.count = count;
+    this.bullets.visible = count > 0;
     this.bullets.instanceMatrix.needsUpdate = true;
 
     if (player.hp < this.lastHp) this.enemyLayer.impulse += HURT_SHAKE_DEG;
     this.lastHp = player.hp;
     this.camera.updateMatrixWorld();
     this.updateUltimate(world, position, frameSec);
+    this.combatLayer.update(world);
+    this.updateWing(world, alpha, worldSec);
     this.enemyLayer.update(world, position, toQuat(orientation), frameSec);
     this.applyShake(worldSec);
     this.camera.updateMatrixWorld();

@@ -104,7 +104,8 @@ export function createWeaponState(setup: WeaponSetup, dual: boolean, ammo: AmmoT
  * Ammunition fee of 04 §4.6: every magazine that was fired at least once, the first load included,
  * each gun of a pair counted; a magazine with mixed rounds is charged at its dearest type.
  */
-export function ammoCost(w: WitchState, setups: Record<Slot, WeaponSetup | null>): number {
+export function ammoCost(w: WitchState, setups: Record<Slot, WeaponSetup | null>, free = false): number {
+  if (free) return 0;
   let total = 0;
   for (const slot of ['main', 'secondary'] as const) {
     const state = w.weapons[slot];
@@ -136,13 +137,16 @@ export function resupply(w: WitchState, setups: Record<Slot, WeaponSetup | null>
   }
 }
 
+const hasSpare = (t: Tuning, state: WeaponState): boolean => !!t.combat.infiniteReserve || state.reserveMags > 0;
+
 /** Magic ammunition is infused into ball rounds, so only API needs a different magazine. */
 const physical = (ammo: AmmoType): 'ball' | 'api' => (ammo === 'api' ? 'api' : 'ball');
 
 /** Keys 1-3 pick a type; the gamepad and touch cycle through the main weapon's list (02 §2.9). */
 function selectAmmo(w: WitchState, input: InputSnapshot, ctx: CombatContext): void {
   // Without a spare magazine the rounds cannot be swapped.
-  const possible = (state: WeaponState, ammo: AmmoType) => physical(ammo) === state.loaded || state.reserveMags > 0;
+  const possible = (state: WeaponState, ammo: AmmoType) =>
+    physical(ammo) === state.loaded || hasSpare(ctx.tuning, state);
   let wanted = input.ammoSelect;
   const list = ctx.setups.main?.data.ranged?.ammoTypes;
   if (!wanted && input.ammoCycle !== 0 && list) {
@@ -346,7 +350,7 @@ export function stepWeapons(
       state.reloadTimer -= dt;
       if (state.reloadTimer <= EPS) {
         state.reloadTimer = 0;
-        state.reserveMags -= 1;
+        if (!t.combat.infiniteReserve) state.reserveMags -= 1;
         for (const gun of state.hands) {
           state.spentMagCost += gun.magCost;
           gun.magCost = 0;
@@ -359,7 +363,7 @@ export function stepWeapons(
     const capacity = magCapacity(setup);
     const empty = state.hands.every((gun) => gun.rounds === 0);
     const manual = input.reloadPressed && state.hands.some((gun) => gun.rounds < capacity);
-    if (!evading && state.reloadTimer === 0 && state.reserveMags > 0 && (empty || manual || state.loaded !== physical(state.ammoType))) {
+    if (!evading && state.reloadTimer === 0 && hasSpare(t, state) && (empty || manual || state.loaded !== physical(state.ammoType))) {
       state.reloadTimer = ranged.reloadSec * setup.mods.mul('reloadSec');
       ctx.bus.emit('weapon:reloadStarted', { actorId: w.actorId, slot, durationSec: state.reloadTimer });
     }

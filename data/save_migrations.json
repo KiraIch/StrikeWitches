@@ -1,0 +1,39 @@
+{
+  "1": {
+    "revokedStrikerIds": [
+      "a6m3a_zero22ko",
+      "spitfire_mk9"
+    ]
+  },
+  "2": {
+    "removedStrikers": {
+      "me163": {
+        "supplyPoints": 12450,
+        "coreSalvage": 28
+      },
+      "j8m_shusui": {
+        "supplyPoints": 16000,
+        "coreSalvage": 36
+      },
+      "bi1": {
+        "supplyPoints": 7150,
+        "coreSalvage": 16
+      },
+      "j8m2_shusuikai": {
+        "supplyPoints": 26300,
+        "coreSalvage": 88
+      },
+      "me263": {
+        "supplyPoints": 26300,
+        "coreSalvage": 88
+      }
+    },
+    "upgradeCostByLevel": [
+      { "supplyPoints": 300, "coreSalvage": 0 },
+      { "supplyPoints": 600, "coreSalvage": 0 },
+      { "supplyPoints": 1000, "coreSalvage": 1 },
+      { "supplyPoints": 1600, "coreSalvage": 2 },
+      { "supplyPoints": 2400, "coreSalvage": 4 }
+    ]
+  }
+}

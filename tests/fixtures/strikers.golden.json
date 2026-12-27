@@ -1,0 +1,7 @@
+{
+  "a6m3a_zero22ko": {"massKg": 24, "thrustN": 1700, "refPayloadKg": 18, "maxSpeedMps": 60, "turnRateDegPerSec": 115, "boostSpeedMul": 1.18, "boostMpPerSec": 5, "reqMpMax": 60, "reqMpRegenPerSec": 2.8},
+  "j7w1_shinden": {"massKg": 32, "thrustN": 3300, "refPayloadKg": 28, "maxSpeedMps": 83.3, "turnRateDegPerSec": 98, "boostSpeedMul": 1.25, "boostMpPerSec": 8.5, "reqMpMax": 150, "reqMpRegenPerSec": 7.5},
+  "spitfire_mk9": {"massKg": 25.5, "thrustN": 2100, "refPayloadKg": 18, "maxSpeedMps": 73, "turnRateDegPerSec": 102, "boostSpeedMul": 1.18, "boostMpPerSec": 5.5, "reqMpMax": 80, "reqMpRegenPerSec": 3.5},
+  "spitfire_mk22": {"massKg": 30, "thrustN": 2950, "refPayloadKg": 26, "maxSpeedMps": 80.4, "turnRateDegPerSec": 96, "boostSpeedMul": 1.22, "boostMpPerSec": 7.2, "reqMpMax": 115, "reqMpRegenPerSec": 5.5},
+  "fw190d9": {"massKg": 31, "thrustN": 2850, "refPayloadKg": 34, "maxSpeedMps": 76.2, "turnRateDegPerSec": 84, "boostSpeedMul": 1.22, "boostMpPerSec": 6.6, "reqMpMax": 115, "reqMpRegenPerSec": 5.2}
+}

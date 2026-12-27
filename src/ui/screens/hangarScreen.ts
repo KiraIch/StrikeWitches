@@ -3,12 +3,15 @@ import type { AmmoType, CharacterData, Cost, Levels, SaveData, SavedLoadout, Sel
 import type { Registry } from '../../data/registry';
 import { patchLoadout, type Hangar } from '../../hangar/hangar';
 import { panelOf, type Panel } from '../../hangar/panel';
-import { loadoutErrors, selectionOf, unlockedAmmo } from '../../hangar/rules';
+import { waitingPilot } from '../../hangar/roster';
+import { isOwned, loadoutErrors, selectionOf, trainingOf, unlockedAmmo } from '../../hangar/rules';
+import { trainingMul } from '../../stats/formulas';
 import { missingRequirements, unlock, upgrade, type TransactionResult } from '../../hangar/transactions';
 import { PadNavigator, readPad, type NavAction } from '../../input/padNav';
 import type { Loaded } from '../../save/save';
 import { el, isGhostClick, neighbour, type Direction } from './dom';
 import { roman, treeView } from './treeView';
+import { UnitViewer, type OpenUnitView } from './unitViewer';
 import {
   affordable,
   moduleId,
@@ -18,14 +21,25 @@ import {
   loadoutPageOf,
   optionTree,
   researchPage,
+  isFolder,
   strikerCategoryTree,
   treeStep,
   weaponTree,
+  FAMILY,
+  SQUAD,
+  branchOf,
+  dedicatedStrikers,
+  openFamilyOf,
+  revealFamily,
+  variantsOf,
+  type Branch,
   type NodeStatus,
   type StrikerGroup,
   type TreeLayout,
 } from '../../hangar/tree';
+import { abilityGuide } from '../abilityGuide';
 import {
+  bonusText,
   clock,
   CATEGORY,
   debriefLines,
@@ -35,18 +49,25 @@ import {
   KIND,
   LOAD_TEXT,
   NATION,
+  NO_PILOT,
   objectiveText,
   REJECT_TEXT,
   STATUS,
   TWR_TEXT,
+  VARIANT_BADGE,
+  VARIANT_NOTE,
+  loadNoticeLines,
 } from './labels';
-import { missionUnlocked, nextMission } from '../../hangar/settlement';
+import { followingMission, missionUnlocked, nextMission, strikersOpenedBy } from '../../hangar/settlement';
+import { findStrikers, STRIKER_FILTERS, STRIKER_SORTS, type StrikerFilter, type StrikerQuery } from './strikerFilter';
 import type { MissionResult, Settings } from '../../core/types';
 
 export interface HangarActions {
   sortie(selection: Selection, missionId: string): void;
   retrySave(): void;
   settingsChanged(settings: Settings): void;
+  /** Opens the 3D view of a flight unit on a canvas. */
+  unitView: OpenUnitView;
 }
 
 const TABS = [
@@ -59,24 +80,48 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number][0];
 
+interface DialogAction { label: string; run: () => void; primary?: boolean }
+
 interface Dialog {
   title: string;
   lines: string[];
-  confirm: { label: string; run: () => void } | null;
+  confirm: DialogAction | null;
+  /** Further choices, left of the confirm button. */
+  extra?: DialogAction[];
+  /** Wording of the button that only closes; it depends on `confirm` otherwise. */
+  closeLabel?: string;
   /** Panel after the action, compared with the current one. */
   after?: Panel;
 }
 
+/** Search results drawn at first, and added by each "show more". */
+const RESULT_PAGE = 60;
+
 const costText = (c: Cost) => `補給 ${c.supplyPoints}・殘骸 ${c.coreSalvage}`;
 const signed = (value: number, digits: number) => `${value > 0 ? '+' : ''}${value.toFixed(digits)}`;
+
+/** No pressed state means a plain action. */
+type Chip = [key: string, label: string, pressed: boolean | undefined, run: () => void];
 
 export class HangarScreen {
   private tab: Tab = 'loadout';
   /** Mission picked for the next sortie; null follows the campaign. */
   private missionId: string | null = null;
+  /** Chapter page of the mission tab; null follows the selected mission. */
+  private chapter: string | null = null;
+  private rosterFilter: 'all' | 'joined' | 'waiting' = 'all';
+  /** Search over every nation's units, shown instead of the striker trees while open. */
+  private finding = false;
+  private readonly query: StrikerQuery = { text: '', filter: 'all', sort: 'tier' };
+  private resultLimit = RESULT_PAGE;
+  /** Kept apart from the search field, so typing never replaces the field (or an open input method). */
+  private readonly resultBox = el('div', { class: 'hg-results' });
+  private readonly resultNote = el('span', { class: 'hg-note hg-count' });
   private researchNation: string | null = null;
   /** Nation shown by the loadout striker tree; null follows the equipped striker. */
   private loadoutNation: string | null = null;
+  /** Unfolded family per branch and nation, both tree tabs; no entry follows the equipped striker. */
+  private readonly openFamily: Record<Branch, Map<string, string | null>> = { refit: new Map(), special: new Map() };
   /** Striker described in the side panel; null is the equipped one. */
   private specId: string | null = null;
   private loadoutPage: 'striker' | 'main' | 'secondary' | 'options' = 'striker';
@@ -87,7 +132,9 @@ export class HangarScreen {
   /** Layout of the tree on screen, for focus steps. */
   private tree: TreeLayout | null = null;
   private treeKey = '';
-  private readonly treeScroll = new Map<string, [number, number]>();
+  /** Scroll offsets per tree, and the unit that was equipped when it was left. */
+  private readonly treeScroll = new Map<string, [number, number, string]>();
+  private treeEquipped = '';
   private dialog: Dialog | null = null;
   /** Panel of the hovered or focused choice; null shows the last applied change. */
   private preview: Panel | null = null;
@@ -108,6 +155,7 @@ export class HangarScreen {
   private readonly quickBox = el('div', { class: 'hg-quick-up' });
   private readonly header = el('header', { class: 'hg-header' });
   private readonly dialogBox = el('div', { class: 'hg-dialog' });
+  private readonly unitViewer: UnitViewer;
 
   constructor(
     private readonly root: HTMLElement,
@@ -115,8 +163,9 @@ export class HangarScreen {
     private readonly hangar: Hangar,
     private readonly actions: HangarActions,
   ) {
+    this.unitViewer = new UnitViewer(actions.unitView);
     const main = el('div', { class: 'hg-main' }, this.content, this.panelBox);
-    this.panelBox.append(this.panelInfo, this.quickBox);
+    this.panelBox.append(this.unitViewer.box, this.panelInfo, this.quickBox);
     this.dialogBox.hidden = true;
     root.append(this.header, main, this.dialogBox);
     // Capture phase, so no button sees the click that belongs to the previous screen.
@@ -132,6 +181,10 @@ export class HangarScreen {
     // On the window, so arrows also work before anything has focus.
     window.addEventListener('keydown', (e) => {
       if (!this.root.hidden) this.key(e);
+    });
+    // A phone turned after the start: the tree was laid out for the other shape, so find the equipped unit again.
+    window.matchMedia('(orientation: portrait)').addEventListener('change', () => {
+      if (!this.root.hidden) this.showPressed();
     });
   }
 
@@ -154,6 +207,7 @@ export class HangarScreen {
   hide(): void {
     cancelAnimationFrame(this.frame);
     this.root.hidden = true;
+    this.unitViewer.show(null);
     document.body.classList.remove('in-hangar');
     (document.activeElement as HTMLElement | null)?.blur();
   }
@@ -172,15 +226,8 @@ export class HangarScreen {
     this.renderHeader();
   }
 
-  loadNotice({ status, repairs }: Loaded): void {
-    const notices: Record<Loaded['status'], string[]> = {
-      ok: [],
-      new: [],
-      corrupt: ['存檔已損毀，原文保留在瀏覽器儲存鍵 sw.save.corrupt。', '已建立新存檔。'],
-      future: ['存檔來自較新的版本，原檔保留不動。', '這次以臨時資料遊玩，不會寫入。'],
-      unavailable: ['瀏覽器不允許使用儲存空間。', '這次的進度不會保留。'],
-    };
-    const lines = [...notices[status], ...(repairs.length > 0 ? ['已修復存檔：', ...repairs] : [])];
+  loadNotice(loaded: Loaded): void {
+    const lines = loadNoticeLines(loaded);
     if (lines.length > 0) this.open({ title: '存檔通知', lines, confirm: null });
   }
 
@@ -210,15 +257,25 @@ export class HangarScreen {
   }
 
   private key(e: KeyboardEvent): void {
-    const range = e.target instanceof HTMLInputElement && e.target.type === 'range';
+    const input = e.target instanceof HTMLInputElement;
+    // The input method owns the keys while it composes.
+    if (e.isComposing) return;
+    // A key still held from the sortie must not press the button that just took focus.
+    if (e.repeat && !input && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter')) {
+      e.preventDefault();
+      return;
+    }
     const arrows: Record<string, Direction> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
     const direction = arrows[e.code];
-    if (direction && !(range && (direction === 'left' || direction === 'right'))) {
+    if (direction && !(input && (direction === 'left' || direction === 'right'))) {
       e.preventDefault();
       this.move(direction);
     } else if (e.code === 'Escape' && this.dialog) {
       e.preventDefault();
       this.close();
+    } else if (e.code === 'Escape' && this.finding && this.showsStrikers()) {
+      e.preventDefault();
+      this.setFinding(false);
     } else if (this.dialog && e.code === 'Tab') {
       // Focus stays inside the dialog.
       const items = this.focusables();
@@ -239,7 +296,10 @@ export class HangarScreen {
     if (action === 'accept') {
       if (current && this.focusables().includes(current)) current.click();
       else this.focusables()[0]?.focus();
-    } else if (action === 'back') this.close();
+    } else if (action === 'back') {
+      if (this.dialog) this.close();
+      else if (this.finding && this.showsStrikers()) this.setFinding(false);
+    }
     else if (action === 'prevTab') this.cycleTab(-1);
     else if (action === 'nextTab') this.cycleTab(1);
     else if (action === 'start') {
@@ -254,10 +314,36 @@ export class HangarScreen {
     this.preview = null;
     this.inspected = null;
     this.specId = null;
+    this.chapter = null;
     this.content.scrollTop = 0;
     this.render();
-    // The campaign is long, so its list opens at the mission the next sortie flies.
-    if (tab === 'mission') this.content.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'center' });
+    // A chapter can be longer than the screen, so its list opens at the mission the next sortie flies.
+    if (tab === 'mission') this.content.querySelector('.hg-options [aria-pressed="true"]')?.scrollIntoView({ block: 'center' });
+  }
+
+  /** The tab on screen has the striker trees, so the search can take their place. */
+  private showsStrikers(): boolean {
+    return this.tab === 'research' || (this.tab === 'loadout' && this.loadoutPage === 'striker');
+  }
+
+  private setFinding(on: boolean): void {
+    this.finding = on;
+    this.preview = null;
+    this.specId = null;
+    this.resultLimit = RESULT_PAGE;
+    this.render();
+    this.content.querySelector<HTMLElement>(`[data-key="${on ? 'find:close' : 'find:open'}"]`)?.focus();
+  }
+
+  /** Opens the loadout tab at the units a search finds. */
+  private findIn(filter: StrikerFilter): void {
+    this.query.text = '';
+    this.query.filter = filter;
+    this.loadoutPage = 'striker';
+    this.setTab('loadout');
+    this.setFinding(true);
+    // Shows which filter is on: the bar is wider than a phone.
+    this.content.querySelector<HTMLElement>(`[data-key="find:${filter}"]`)?.focus();
   }
 
   private apply(patch: Partial<SavedLoadout>): void {
@@ -273,7 +359,7 @@ export class HangarScreen {
   }
 
   private open(dialog: Dialog): void {
-    if (!this.dialog) this.returnKey = (document.activeElement as HTMLElement | null)?.dataset.key;
+    if (!this.dialog) this.returnKey = (document.activeElement as HTMLElement | null)?.dataset.key ?? 'sortie';
     this.dialog = dialog;
     this.renderDialog();
     this.focusables()[0]?.focus();
@@ -314,8 +400,8 @@ export class HangarScreen {
     const lines = [
       mission.briefing,
       `目標：${objectiveText(mission)}`,
-      `時限 ${clock(mission.timeLimitSec)}・S ${clock(rank.s)} / A ${clock(rank.a)} / B ${clock(rank.b)}`,
-      `通關獎勵 補給 ${reward.supplyPoints}・殘骸 ${reward.coreSalvage}（另計擊墜，依評價調整，扣除彈藥費）`,
+      `評價時間 S ${clock(rank.s)} / A ${clock(rank.a)} / B ${clock(rank.b)}`,
+      `通關獎勵 補給 ${reward.supplyPoints}・殘骸 ${reward.coreSalvage}（另計擊墜，依評價調整）`,
     ];
     if (check.overload) {
       const s = this.hangar.panel().stats;
@@ -328,6 +414,7 @@ export class HangarScreen {
       lines,
       confirm: {
         label: check.overload ? '過載出擊' : '出擊',
+        primary: true,
         run: () => this.actions.sortie(selection, mission.id),
       },
     });
@@ -335,13 +422,43 @@ export class HangarScreen {
 
   /** Settlement of the sortie just flown (DEBRIEF). */
   debrief(result: MissionResult, joined: readonly string[] = []): void {
-    // The picked mission is done; follow the campaign again.
-    if (result.success) this.missionId = null;
+    // The picked mission is done; follow the campaign again. A failed one stays picked for another try.
+    this.missionId = result.success ? null : result.missionId;
+    this.chapter = null;
+    const { registry } = this;
+    const { save } = this.hangar;
+    const next = result.success ? followingMission(registry, save, result.missionId) : null;
+    const firstClear = result.success && save.missions[result.missionId]?.clearCount === 1;
+    const opened = firstClear ? strikersOpenedBy(registry, result.missionId).length : 0;
+    const again: DialogAction = { label: '再次出擊', run: () => this.flyAgain(result.missionId) };
     this.open({
       title: '作戰結算',
-      lines: debriefLines(result, this.registry.mission(result.missionId), this.hangar.save.resources, joined.map((id) => this.registry.character(id).displayName)),
-      confirm: null,
+      lines: [
+        ...debriefLines(result, registry.mission(result.missionId), save.resources, joined.map((id) => registry.character(id).displayName)),
+        ...(opened > 0 ? [`新開放研發：飛行腳 ${opened} 架`] : []),
+      ],
+      closeLabel: '回整備庫',
+      extra: next ? [again] : [],
+      confirm: next
+        ? {
+            label: `下一關：${registry.mission(next).displayName}`,
+            primary: true,
+            run: () => {
+              this.missionId = next;
+              this.trySortie();
+            },
+          }
+        : { ...again, primary: true },
     });
+    this.root.querySelector<HTMLElement>('[data-key="dlg:ok"]')?.focus();
+  }
+
+  /** Straight back into the same mission; the briefing only returns when there is something to confirm. */
+  private flyAgain(missionId: string): void {
+    this.missionId = missionId;
+    const { selection, overload } = this.hangar.sortie();
+    if (selection && !overload) this.actions.sortie(selection, missionId);
+    else this.trySortie();
   }
 
   private missionTab(): Node[] {
@@ -349,46 +466,74 @@ export class HangarScreen {
     const selected = this.selectedMission();
     const chapters = new Map<string, MissionData[]>();
     for (const m of this.registry.missions) chapters.set(m.chapter, [...(chapters.get(m.chapter) ?? []), m]);
-    return [
-      ...[...chapters].map(([chapter, missions]) => {
-        const cleared = missions.filter((m) => save.missions[m.id]?.clearCount).length;
-        const group = this.group(
-          `${chapter}（${cleared}/${missions.length}）`,
-          ...missions.map((m) => {
-            const open = missionUnlocked(this.registry, save, m.id);
-            const record = save.missions[m.id];
-            const before = m.prerequisiteMissionId;
-            const note = !open
-              ? `🔒 需先完成「${this.registry.mission(before!).displayName}」`
-              : m.objective.type === 'endless'
-                ? `紀錄：最高分 ${save.endlessRecord?.highScore ?? 0}・最高第 ${save.endlessRecord?.bestWave ?? 0} 波`
-                : record?.clearCount
-                  ? `已完成 ${record.clearCount} 次・最佳 ${record.bestRank} ${clock(record.bestTimeSec ?? 0)}`
-                  : '尚未完成';
-            const button = this.option(
-              `mission:${m.id}`,
-              `${m.order}. ${m.displayName}`,
-              `${objectiveText(m)}\n${note}`,
-              open && m.id === selected,
-              null,
-              () => {
-                this.missionId = m.id;
-                this.render();
-              },
-              !open,
-            );
-            button.classList.add('hg-wide');
-            return button;
-          }),
-        );
-        group.classList.add('hg-chapter');
-        return group;
+    const names = [...chapters.keys()];
+    const chapter = researchPage(names, this.chapter, this.registry.mission(selected).chapter);
+    const missions = chapters.get(chapter)!;
+    const cleared = (list: MissionData[]) => list.filter((m) => save.missions[m.id]?.clearCount).length;
+    const cards = missions.map((m) => {
+      const open = missionUnlocked(this.registry, save, m.id);
+      const record = save.missions[m.id];
+      const note = !open
+        ? `🔒 需先完成「${this.registry.mission(m.prerequisiteMissionId!).displayName}」`
+        : m.objective.type === 'endless'
+          ? `紀錄：最高分 ${save.endlessRecord?.highScore ?? 0}・最高第 ${save.endlessRecord?.bestWave ?? 0} 波`
+          : record?.clearCount
+            ? `✔ 已完成 ${record.clearCount} 次・最佳 ${record.bestRank} ${clock(record.bestTimeSec ?? 0)}`
+            : '○ 尚未完成';
+      const reward = m.clearReward.supplyPoints > 0 ? `獎勵 ${costText(m.clearReward)}` : '';
+      const button = this.option(
+        `mission:${m.id}`,
+        m.objective.type === 'endless' ? m.displayName : `${m.order}. ${m.displayName}`,
+        [objectiveText(m), reward, record?.clearCount ? '' : this.unlockText(m.id), note].filter(Boolean).join('\n'),
+        open && m.id === selected,
+        null,
+        () => {
+          // A second press on the chosen mission reads its briefing.
+          if (m.id === this.selectedMission()) return this.trySortie();
+          this.missionId = m.id;
+          this.render();
+        },
+        !open,
+      );
+      button.classList.add('hg-wide');
+      return button;
+    });
+    const group = this.group(`${chapter}（${cleared(missions)}/${missions.length}）`, ...cards);
+    group.classList.add('hg-chapter');
+    const pages = this.chips(
+      names.map((name) => {
+        const list = chapters.get(name)!;
+        const done = cleared(list);
+        const open = list.some((m) => missionUnlocked(this.registry, save, m.id));
+        return [
+          `chapter:${name}`,
+          `${open ? '' : '🔒 '}${name.split(' ')[0]} ${done === list.length ? '✔' : `${done}/${list.length}`}`,
+          name === chapter,
+          () => {
+            this.chapter = name;
+            this.content.scrollTop = 0;
+            this.render();
+          },
+        ];
       }),
-      el('p', { class: 'hg-note', text: '按右上角「出擊」閱讀簡報並出發。' }),
+    );
+    pages.classList.add('hg-one-row');
+    return [
+      pages,
+      group,
+      el('p', { class: 'hg-note', text: '再按一次已選的任務，或按右上角「出擊」，即可閱讀簡報並出發。' }),
     ];
   }
 
-  private transaction(title: string, cost: Cost, result: TransactionResult, lines: string[], run: () => TransactionResult): void {
+  /** What a first clear brings besides the reward. */
+  private unlockText(missionId: string): string {
+    const joins = this.registry.characters.filter((c) => c.availability === 'mvp' && c.requiresMissionId === missionId);
+    const units = strikersOpenedBy(this.registry, missionId).length;
+    const parts = [...(joins.length > 0 ? [`${joins.map((c) => c.displayName).join('、')} 加入`] : []), ...(units > 0 ? [`開放研發 ${units} 架`] : [])];
+    return parts.length > 0 ? `首次通關：${parts.join('・')}` : '';
+  }
+
+  private transaction(title: string, cost: Cost, result: TransactionResult, lines: string[], run: () => TransactionResult, extra: DialogAction[] = []): void {
     const { supplyPoints, coreSalvage } = this.hangar.save.resources;
     const after = result.ok ? this.panelFor(result.save) : undefined;
     this.open({
@@ -399,9 +544,11 @@ export class HangarScreen {
         result.ok ? '改裝與研發無法退款。' : `無法進行：${REJECT_TEXT[result.reason]}`,
       ],
       after,
+      extra,
       // A refused request is still sent, so it is reported like any other.
       confirm: {
         label: result.ok ? '確認' : '仍要嘗試',
+        primary: result.ok,
         run: () => {
           this.before = this.hangar.panel();
           const done = run();
@@ -508,8 +655,10 @@ export class HangarScreen {
   }
 
   private renderContent(): void {
-    const old = this.content.querySelector('.tt-scroll');
-    if (old) this.treeScroll.set(this.treeKey, [old.scrollLeft, old.scrollTop]);
+    const old = this.content.querySelector('.tt-scroll, .hg-results');
+    if (old) this.treeScroll.set(this.treeKey, [old.scrollLeft, old.scrollTop, this.treeEquipped]);
+    this.treeEquipped = this.hangar.loadout.strikerId;
+    const shownKey = old ? this.treeKey : '';
     this.tree = null;
     const view = {
       loadout: () => this.loadoutTab(),
@@ -520,17 +669,29 @@ export class HangarScreen {
       settings: () => this.settingsTab(),
     }[this.tab];
     this.content.replaceChildren(...view());
-    this.content.classList.toggle('hg-tree-view', this.tree !== null);
-    const scroll = this.content.querySelector('.tt-scroll');
-    if (!scroll) return;
+    this.content.classList.toggle('hg-tree-view', this.tree !== null || (this.finding && this.showsStrikers() && this.resultBox.isConnected));
+    const scroll = this.content.querySelector('.tt-scroll, .hg-results');
     // The chip bars scroll sideways on narrow screens.
     for (const chip of this.content.querySelectorAll('.hg-nation-bar [aria-pressed="true"]')) {
       chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
+    if (!scroll) return;
     // Module trees grow upwards, so they open at level I.
-    const [left, top] = this.treeScroll.get(this.treeKey) ?? [0, this.tab === 'upgrade' ? scroll.scrollHeight : 0];
+    const kept = this.treeScroll.get(this.treeKey);
+    // A nation tree left with another unit equipped opens at the new one, unless that change was made in it.
+    const moved = !!kept && this.treeKey !== shownKey && this.showsStrikers() && kept[2] !== this.treeEquipped;
+    const stored = moved ? undefined : kept;
+    const [left, top] = stored ?? [0, this.tab === 'upgrade' ? scroll.scrollHeight : 0];
     scroll.scrollLeft = left;
     scroll.scrollTop = top;
+    // Nation trees are larger than a phone's screen: a tree seen for the first time opens at the equipped unit.
+    if (!stored && this.tab !== 'upgrade') {
+      this.showPressed();
+    }
+  }
+
+  private showPressed(): void {
+    this.content.querySelector('.tt-scroll [aria-pressed="true"], .hg-results [aria-pressed="true"]')?.scrollIntoView({ block: 'center', inline: 'center' });
   }
 
   private loadoutTab(): Node[] {
@@ -556,13 +717,15 @@ export class HangarScreen {
       ]),
     );
     if (page === 'striker') {
+      if (this.finding) return [chips, ...this.searchView('loadout:striker:find')];
       const nations: string[] = [...new Set(registry.strikers.map((s) => s.nationality))];
       const nation = researchPage(nations, this.loadoutNation, registry.striker(loadout.strikerId).nationality);
       this.treeKey = `loadout:striker:${nation}`;
       return [
         chips,
-        this.chips(
-          nations.map((n) => [
+        this.chips([
+          this.findChip(),
+          ...nations.map((n): Chip => [
             `fleet:${n}`,
             NATION[n as CharacterData['nationality']],
             n === nation,
@@ -572,7 +735,7 @@ export class HangarScreen {
               this.render();
             },
           ]),
-        ),
+        ]),
         this.strikerTreeView(nation, (id) =>
           this.gearCard('striker', id, `striker:${id}`, { strikerId: id }, id === loadout.strikerId),
         ),
@@ -602,27 +765,170 @@ export class HangarScreen {
         layout: this.tree,
         cell: { width: 156, height: page === 'secondary' ? 96 : 70 },
         columnLabel: (key) => (key === NO_WEAPON ? '無' : KIND[key as WeaponData['kind']]),
-        tierLabel: page === 'options' ? (tier) => (tier === 1 ? '武器' : '掛載') : roman,
+        tierLabel: page === 'options' ? (tier) => (tier === 1 ? '武器' : '掛載') : (tier) => roman(tier),
         node,
       }),
     ];
   }
 
-  /** A nation's technology tree; each tier row is captioned with the years it covers. */
-  private strikerTreeView(nation: string, node: (id: string) => HTMLElement): HTMLElement {
-    this.tree = strikerCategoryTree(this.registry, nation);
-    const years = (tier: number) => {
-      const list = this.registry.strikers.filter((s) => s.nationality === nation && s.tier === tier).map((s) => s.year);
-      const [from, to] = [Math.min(...list), Math.max(...list)];
-      return from === to ? `${from}` : `${from}–${String(to).slice(2)}`;
+  private findChip(): Chip {
+    return ['find:open', '🔍 搜尋・篩選', undefined, () => this.setFinding(true)];
+  }
+
+  /** Search over all nations: the filter bar and the matching cards. */
+  private searchView(key: string): Node[] {
+    const { query } = this;
+    this.treeKey = key;
+    const input = el('input', { key: 'find:text', class: 'hg-search' });
+    Object.assign(input, { type: 'search', value: query.text, placeholder: '名稱・國家・分類・年份・角色', maxLength: 40, autocomplete: 'off' });
+    input.setAttribute('aria-label', '搜尋飛行腳');
+    input.addEventListener('keydown', (e) => {
+      if (e.code !== 'Enter' || e.isComposing) return;
+      // The same key press would go on to click the card.
+      e.preventDefault();
+      this.resultBox.querySelector<HTMLElement>('button')?.focus();
+    });
+    input.addEventListener('input', () => {
+      query.text = input.value;
+      this.resultLimit = RESULT_PAGE;
+      this.specId = null;
+      this.renderResults();
+      this.resultBox.scrollTop = 0;
+    });
+    const redraw = () => {
+      this.resultLimit = RESULT_PAGE;
+      this.render();
+      this.resultBox.scrollTop = 0;
     };
+    const sort = STRIKER_SORTS.findIndex(([id]) => id === query.sort);
+    const bar = this.chips([
+      ['find:close', '✕ 科技樹', undefined, () => this.setFinding(false)],
+      ...STRIKER_FILTERS.map(([id, label]): Chip => [
+        `find:${id}`,
+        label,
+        query.filter === id,
+        () => {
+          query.filter = id;
+          redraw();
+        },
+      ]),
+      [
+        'find:sort',
+        `排序：${STRIKER_SORTS[sort]![1]}`,
+        undefined,
+        () => {
+          query.sort = STRIKER_SORTS[(sort + 1) % STRIKER_SORTS.length]![0];
+          redraw();
+        },
+      ],
+    ]);
+    bar.firstElementChild!.after(input);
+    bar.append(this.resultNote);
+    this.renderResults();
+    return [bar, this.resultBox];
+  }
+
+  private renderResults(): void {
+    const { registry, hangar, query } = this;
+    const found = findStrikers(registry, hangar.save, hangar.characterId, query);
+    const slot = this.tab === 'loadout';
+    const equipped = registry.striker(hangar.loadout.strikerId);
+    const kmh = registry.tuning.flight.displayKmhPerMps;
+    const delta = (name: string, a: number, b: number) => {
+      const d = Math.round(a - b);
+      return `${name}${d === 0 ? ' —' : d > 0 ? `▲${d}` : `▼${-d}`}`;
+    };
+    const cards = found.slice(0, this.resultLimit).map((s) => {
+      const { id } = s;
+      const card = slot
+        ? this.gearCard('striker', id, `striker:${id}`, { strikerId: id }, id === equipped.id)
+        : this.gearCard('striker', id, `tree:${id}`, { strikerId: id });
+      card.classList.add('hg-result');
+      const text =
+        id === equipped.id
+          ? NATION[s.nationality]
+          : `${NATION[s.nationality]}｜${delta('速', s.maxSpeedMps * kmh, equipped.maxSpeedMps * kmh)} ${delta('迴', s.turnRateDegPerSec, equipped.turnRateDegPerSec)} ${delta('載', s.refPayloadKg, equipped.refPayloadKg)}`;
+      card.firstElementChild!.after(el('span', { class: 'tt-info', text }));
+      return card;
+    });
+    const rest = found.length - cards.length;
+    this.resultNote.textContent = `${found.length} 架`;
+    const empty = query.filter === 'mine' ? '目前角色沒有符合的專用機。' : '沒有符合的飛行腳，請換個關鍵字或篩選。';
+    this.resultBox.replaceChildren(
+      ...cards,
+      ...(found.length === 0 ? [el('p', { class: 'hg-note', text: empty })] : []),
+      ...(rest > 0
+        ? [
+            el('button', {
+              key: 'find:more',
+              text: `顯示更多（還有 ${rest} 架）`,
+              onClick: () => {
+                const first = found[this.resultLimit]!.id;
+                this.resultLimit += RESULT_PAGE;
+                this.render();
+                this.resultBox.querySelector<HTMLElement>(`[data-key$=":${CSS.escape(first)}"]`)?.focus();
+              },
+            }),
+          ]
+        : []),
+    );
+  }
+
+  /** A nation's technology tree; each row band is a year, or the few years sharing its row. */
+  private strikerTreeView(nation: string, node: (id: string) => HTMLElement): HTMLElement {
+    const equippedId = this.hangar.loadout.strikerId;
+    const open = openFamilyOf(this.registry, this.openFamily.refit, nation, equippedId, 'refit');
+    const squad = openFamilyOf(this.registry, this.openFamily.special, nation, equippedId, 'special');
+    this.tree = strikerCategoryTree(this.registry, nation, open, squad);
     return treeView({
       layout: this.tree,
-      cell: { width: 152, height: 80 },
+      cell: { width: 148, height: 70 },
+      small: { width: 116, height: 30, is: isFolder },
       columnLabel: (key) => GROUP[key as StrikerGroup],
-      tierLabel: (tier) => `${roman(tier)}\n${years(tier)}`,
-      node,
+      tierLabel: (year, last = year) => (last === year ? `${year}` : `${year}\n–${last}`),
+      node: (id) => {
+        if (id.startsWith(FAMILY)) return this.familyCard(nation, id.slice(FAMILY.length), 'refit', open);
+        if (id.startsWith(SQUAD)) return this.familyCard(nation, id.slice(SQUAD.length), 'special', squad);
+        return node(id);
+      },
     });
+  }
+
+  /** A folder under a base unit: unfolds that branch of its variants, folding the same branch of any other family. */
+  private familyCard(nation: string, baseId: string, branch: Branch, open: string | null): HTMLButtonElement {
+    const { registry, hangar } = this;
+    const { save, characterId, loadout } = hangar;
+    const variants = variantsOf(registry, baseId).filter((v) => branchOf(v) === branch);
+    const expanded = open === baseId;
+    const owned = variants.filter((v) => isOwned(registry, save, characterId, 'striker', v.id)).length;
+    // One line on the card; the tooltip and the accessible name spell the marks out.
+    const marks = [
+      ...(variants.some((v) => v.id === loadout.strikerId) ? [['●', '裝備中']] : []),
+      ...(variants.some((v) => v.pilotBonus?.some((b) => b.characterIds.includes(characterId))) ? [['★', '有目前角色專用機']] : []),
+    ];
+    const key = (branch === 'refit' ? FAMILY : SQUAD) + baseId;
+    const count = `${owned}／${variants.length}`;
+    const name = branch === 'refit' ? '改型' : '隊長機・航空隊';
+    const short = branch === 'refit' ? '改型' : '隊長機';
+    const button = this.card(
+      key,
+      [`${expanded ? '▾' : '▸'} ${short} ${count}${marks.length > 0 ? ` ${marks.map(([mark]) => mark).join('')}` : ''}`],
+      null,
+      null,
+      () => {
+        this.openFamily[branch].set(nation, expanded ? null : baseId);
+        this.render();
+        // Folding a family above moves this card, so bring it back into view.
+        this.content.querySelector(`[data-key="${CSS.escape(key)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      },
+    );
+    button.removeAttribute('aria-pressed');
+    button.setAttribute('aria-expanded', String(expanded));
+    button.dataset.class = 'family';
+    const full = [`${registry.striker(baseId).displayName} ${name} ${count}`, ...marks.map(([, text]) => text)];
+    button.title = [...full, expanded ? '點擊收合' : '點擊展開'].join('\n');
+    button.setAttribute('aria-label', full.join('，'));
+    return button;
   }
 
   /** A node of the option tree: an equipped weapon, one of its ammunition types, or dual wield. */
@@ -681,12 +987,18 @@ export class HangarScreen {
     const item = kind === 'striker' ? registry.striker(id) : registry.weapon(id);
     const result = unlock(registry, hangar.save, kind, id);
     const lines: string[] = [];
+    const extra: DialogAction[] = [];
     if (kind === 'striker') {
       const missing = missingRequirements(registry, hangar.save, id);
       for (const pre of missing.strikerIds) lines.push(`缺少前置機型：${registry.striker(pre).displayName}`);
-      if (missing.missionId) lines.push(`需先完成任務：${registry.mission(missing.missionId).displayName}`);
+      if (missing.missionId) lines.push(`需先完成任務：${this.missionName(missing.missionId)}`);
+      const [pre] = missing.strikerIds;
+      if (pre) extra.push({ label: '查看前置', run: () => this.askUnlock('striker', pre, { strikerId: pre }) });
+      if (this.finding) extra.push({ label: '科技樹位置', run: () => this.showInTree(id) });
     }
-    this.transaction(`研發 ${item.displayName}`, item.unlockCost, result, lines, () => hangar.unlock(kind, id));
+    const noPilot = this.noPilotText(item.requiredCharacterTag);
+    if (noPilot) lines.push(noPilot);
+    this.transaction(`研發 ${item.displayName}`, item.unlockCost, result, lines, () => hangar.unlock(kind, id), extra);
     // The panel comparison shows the new gear equipped.
     if (result.ok && this.dialog) {
       const usable = loadoutErrors(registry, result.save, hangar.characterId, patchLoadout(registry, result.save, hangar.loadout, patch));
@@ -694,6 +1006,42 @@ export class HangarScreen {
       this.renderDialog();
       this.focusables()[0]?.focus();
     }
+  }
+
+  private missionName(id: string): string {
+    const { order, displayName } = this.registry.mission(id);
+    return `${order}.「${displayName}」`;
+  }
+
+  /** Leaves the search and puts focus on a unit's card in its nation's tree. */
+  private showInTree(id: string): void {
+    const { registry } = this;
+    const { nationality } = registry.striker(id);
+    if (this.tab === 'loadout') this.loadoutNation = nationality;
+    else this.researchNation = nationality;
+    revealFamily(registry, this.openFamily.refit, id, 'refit');
+    revealFamily(registry, this.openFamily.special, id, 'special');
+    this.finding = false;
+    this.render();
+    const card = this.content.querySelector<HTMLElement>(`[data-node="${CSS.escape(id)}"]`);
+    card?.focus();
+    card?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /** Said wherever a tagged item is sold or shown while no one in the squad can use it. */
+  private noPilotText(tag: string | null | undefined): string | null {
+    const pilot = waitingPilot(this.registry, this.hangar.save, tag);
+    if (!pilot) return null;
+    const joins = pilot.requiresMissionId ? `通關 ${this.missionName(pilot.requiresMissionId)}後加入` : '尚未加入';
+    return `${NO_PILOT}：${pilot.displayName} ${joins}`;
+  }
+
+  /** The first thing standing between the player and a locked unit. */
+  private lockText(strikerId: string): string | null {
+    const missing = missingRequirements(this.registry, this.hangar.save, strikerId);
+    const [pre] = missing.strikerIds;
+    if (pre) return `🔒 需 ${this.registry.striker(pre).displayName}`;
+    return missing.missionId ? `🔒 通關 ${this.missionName(missing.missionId)}` : null;
   }
 
   /** A card of a tree. Locked cards stay focusable so their condition can be read. */
@@ -723,7 +1071,7 @@ export class HangarScreen {
     return button;
   }
 
-  private chips(items: [key: string, label: string, pressed: boolean, run: () => void][]): HTMLElement {
+  private chips(items: Chip[]): HTMLElement {
     return el(
       'div',
       { class: 'hg-nation-bar' },
@@ -744,7 +1092,7 @@ export class HangarScreen {
     return [
       `${NATION[c.nationality]}・第${c.unit ?? '501'}統合戰鬥航空團・使魔：${c.familiar}`,
       this.joinText(c),
-      `固有魔法：${c.ability.displayName}`,
+      ...abilityGuide(c.ability),
       ...((c.shieldMpMul ?? 1) < 1 ? [`特長：巨大護盾（耗魔 ×${c.shieldMpMul}${c.shieldCoverM ? '、掩護護衛船' : ''}）`] : []),
       `HP ${c.hpMax}・魔力 ${c.mpMax}・回魔 ${c.mpRegenPerSec}/s・護盾 ×${c.shieldStrength}`,
       ...(c.drawbackSummary ? [`特性：${c.drawbackSummary}`] : []),
@@ -763,6 +1111,7 @@ export class HangarScreen {
         [
           c.displayName,
           `魔法：${c.ability.displayName}`,
+          `HP ${c.hpMax}・魔力 ${c.mpMax}・盾 ×${c.shieldStrength}`,
           id === hangar.characterId ? '✔ 出戰中' : joined ? '● 已加入' : this.joinText(c),
         ],
         id === hangar.characterId ? 'equipped' : joined ? 'owned' : 'mission',
@@ -777,6 +1126,8 @@ export class HangarScreen {
           hangar.selectCharacter(id);
           // The loadout tree and side panel follow the new pilot's striker again.
           this.loadoutNation = null;
+          this.openFamily.refit.clear();
+          this.openFamily.special.clear();
           this.specId = null;
           this.render();
         },
@@ -790,9 +1141,35 @@ export class HangarScreen {
       button.classList.add('hg-card');
       return button;
     };
-    return [...new Set(playable.map((c) => c.nationality))].map((nation) =>
-      this.group(NATION[nation], ...playable.filter((c) => c.nationality === nation).map(card)),
-    );
+    const isJoined = (c: CharacterData) => hangar.save.unlocked.characterIds.includes(c.id);
+    const lists = {
+      all: playable,
+      joined: playable.filter(isJoined),
+      waiting: playable.filter((c) => !isJoined(c)),
+    };
+    const shown = lists[this.rosterFilter];
+    const chip = (id: keyof typeof lists, label: string): Chip => [
+      `roster:${id}`,
+      `${label} ${lists[id].length}`,
+      this.rosterFilter === id,
+      () => {
+        this.rosterFilter = id;
+        this.render();
+      },
+    ];
+    const units = dedicatedStrikers(registry, hangar.characterId).length;
+    return [
+      this.chips([
+        chip('all', '全部'),
+        chip('joined', '已加入'),
+        chip('waiting', '未加入'),
+        ...(units > 0 ? [['roster:units', `★ 目前角色專用機 ${units} ▸`, undefined, () => this.findIn('mine')] satisfies Chip] : []),
+      ]),
+      ...(shown.length === 0 ? [el('p', { class: 'hg-note', text: '全員已加入。' })] : []),
+      ...[...new Set(shown.map((c) => c.nationality))].map((nation) =>
+        this.group(NATION[nation], ...shown.filter((c) => c.nationality === nation).map(card)),
+      ),
+    ];
   }
 
   private upgradeTab(): Node[] {
@@ -830,7 +1207,7 @@ export class HangarScreen {
         layout: this.tree,
         cell: { width: 138, height: 58 },
         columnLabel: (key) => registry.upgrades.find((u) => u.id === key)!.displayName,
-        tierLabel: roman,
+        tierLabel: (tier) => roman(tier),
         node: (id) => {
           const [u, level] = modules.get(id)!;
           const current = records[u.id] ?? 0;
@@ -893,11 +1270,15 @@ export class HangarScreen {
     const item = (striker ?? weapon)!;
     const tag = item.requiredCharacterTag;
     const usable = !tag || character.tags.includes(tag);
+    const noPilot = this.noPilotText(tag);
+    const unusable = noPilot ? NO_PILOT : '此角色無法使用';
     const raw = researchStatus(registry, hangar.save, kind, id);
     const has = raw === 'equipped' || raw === 'owned';
     const status: NodeStatus = selected === undefined ? raw : selected ? 'equipped' : raw === 'equipped' ? 'owned' : raw;
+    const variant = striker?.variantClass;
+    const ownBonus = striker?.pilotBonus?.some((b) => b.characterIds.includes(hangar.characterId));
     const figures = striker
-      ? `${striker.year}・${CATEGORY[striker.category]}`
+      ? `${roman(striker.tier)}・${striker.year}・${CATEGORY[striker.category]}`
       : weapon!.ranged
         ? `傷 ${weapon!.ranged.damage}・${weapon!.ranged.fireRateRpm}rpm・${weapon!.massKg}kg`
         : `近戰・${weapon!.massKg}kg`;
@@ -907,22 +1288,23 @@ export class HangarScreen {
     const button = this.card(
       key,
       [
-        `${striker?.category === 'jet' || striker?.category === 'rocket' ? '⚡ ' : ''}${item.displayName}`,
+        `${variant ? VARIANT_BADGE[variant] : ''}${striker?.category === 'jet' || striker?.category === 'rocket' ? '⚡ ' : ''}${ownBonus ? '★ ' : ''}${item.displayName}`,
         figures,
         ...(note ? [note] : []),
-        usable ? STATUS[status] : '此角色無法使用',
+        !usable ? unusable : ((!has && striker && this.lockText(id)) || STATUS[status]),
         ...(has ? [] : [costText(item.unlockCost)]),
       ],
       status,
       usable && status !== 'equipped' && !inspectOnly ? () => this.panelFor(hangar.save, patch) : null,
       () => {
         if (!has) this.askUnlock(kind, id, patch);
-        else if (inspectOnly) this.showOwned(kind, id, [figures, ...(note ? [note] : []), usable ? STATUS[status] : '此角色無法使用']);
+        else if (inspectOnly) this.showOwned(kind, id, [figures, ...(note ? [note] : []), usable ? STATUS[status] : (noPilot ?? unusable)]);
         else if (usable) this.apply(patch);
-        else this.open({ title: item.displayName, lines: ['此角色無法使用這項裝備'], confirm: null });
+        else this.open({ title: item.displayName, lines: [noPilot ?? '此角色無法使用這項裝備'], confirm: null });
       },
     );
     if (note) button.children[2]!.classList.add('tt-wrap');
+    if (variant) button.dataset.class = variant;
     if (striker) {
       const inspect = () => {
         this.specId = id;
@@ -943,8 +1325,17 @@ export class HangarScreen {
         label: '前往配裝',
         run: () => {
           this.loadoutPage = loadoutPageOf(registry, hangar.loadout, kind, id);
-          if (kind === 'striker') this.loadoutNation = registry.striker(id).nationality;
+          this.finding = false;
+          if (kind === 'striker') {
+            this.loadoutNation = registry.striker(id).nationality;
+            revealFamily(registry, this.openFamily.refit, id, 'refit');
+            revealFamily(registry, this.openFamily.special, id, 'special');
+          }
           this.setTab('loadout');
+          if (kind !== 'striker') return;
+          const card = this.content.querySelector<HTMLElement>(`[data-key="${CSS.escape(`striker:${id}`)}"]`);
+          card?.focus();
+          card?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         },
       },
     });
@@ -954,13 +1345,15 @@ export class HangarScreen {
     const { registry, hangar } = this;
     const nations: string[] = [...new Set(registry.strikers.map((s) => s.nationality))];
     const pages = [...nations, 'weapons'];
-    const page = researchPage(pages, this.researchNation, registry.character(hangar.characterId).nationality);
+    const page = researchPage(pages, this.researchNation, registry.striker(hangar.loadout.strikerId).nationality);
     const weapons = page === 'weapons';
+    if (this.finding) return this.searchView('research:find');
     this.treeKey = `research:${page}`;
     const label = (key: string) => (key === 'weapons' ? '武器' : NATION[key as CharacterData['nationality']]);
     return [
-      this.chips(
-        pages.map((n) => [
+      this.chips([
+        this.findChip(),
+        ...pages.map((n): Chip => [
           `nation:${n}`,
           label(n),
           n === page,
@@ -970,7 +1363,7 @@ export class HangarScreen {
             this.render();
           },
         ]),
-      ),
+      ]),
       weapons ? this.weaponResearch() : this.strikerTreeView(page, (id) => this.gearCard('striker', id, `tree:${id}`, { strikerId: id })),
     ];
   }
@@ -982,7 +1375,7 @@ export class HangarScreen {
       layout: this.tree,
       cell: { width: 156, height: 96 },
       columnLabel: (key) => KIND[key as WeaponData['kind']],
-      tierLabel: roman,
+      tierLabel: (tier) => roman(tier),
       node: (id) => {
         const patch = registry.weapon(id).slots.includes('main') ? { mainWeaponId: id } : { secondaryWeaponId: id };
         return this.gearCard('weapon', id, `arm:${id}`, patch);
@@ -1001,7 +1394,7 @@ export class HangarScreen {
     };
     range.addEventListener('input', change);
     range.addEventListener('change', change);
-    const toggle = (key: 'invertY' | 'holdToShield' | 'holdToAim' | 'reduceFlashes' | 'showTips', label: string, on: string, off: string) =>
+    const toggle = (key: 'invertY' | 'holdToShield' | 'holdToAim' | 'reduceFlashes' | 'showTips' | 'wingmen', label: string, on: string, off: string) =>
       this.option(`set:${key}`, label, settings[key] ? on : off, false, null, () => {
         this.changeSettings({ [key]: !this.hangar.save.settings[key] });
         this.render();
@@ -1030,6 +1423,7 @@ export class HangarScreen {
       });
     return [
       this.group('難度', difficulty('relaxed', '輕鬆'), difficulty('normal', '標準'), difficulty('hard', '困難'), difficulty('ace', '王牌')),
+      this.group('僚機', toggle('wingmen', '僚機同行', '開啟', '關閉（單機出擊）')),
       this.group('教學', toggle('showTips', '情境提示', '開啟', '關閉')),
       el('label', { class: 'hg-slider' }, el('span', { text: '視角靈敏度' }), range, value),
       this.group(
@@ -1063,7 +1457,9 @@ export class HangarScreen {
       `Boost 耗魔 ${to.boostMpPerSec.toFixed(1)}/s・後座 ${s.recoilPeakDeg.toFixed(1)}°・散佈 ${s.spreadDeg.toFixed(2)}°`,
       ...(to.melee ? [`近戰每次：裝甲 ${to.melee.armor.toFixed(0)}・核心 ${to.melee.core.toFixed(0)}`] : []),
     ];
-    const spec = this.tree && /^(research:(?!weapons)|loadout:striker)/.test(this.treeKey) ? this.specView() : null;
+    const spec = (this.tree || this.resultBox.isConnected) && /^(research:(?!weapons)|loadout:striker)/.test(this.treeKey) ? this.specView() : null;
+    // The same unit as the figures below, so a locked one can be looked at before it is researched.
+    this.unitViewer.show(spec && !this.root.hidden ? this.registry.striker(this.specId ?? this.hangar.loadout.strikerId).visualId : null);
     this.panelInfo.replaceChildren(
       el('div', { class: 'hg-heading', text: heading }),
       ...this.metrics(from, to),
@@ -1074,6 +1470,21 @@ export class HangarScreen {
     );
   }
 
+  /** One figure and its difference to the current one; `better` is the sign of an improvement. */
+  private readonly specRow = (name: string, a: number, b: number, digits: number, unit: string, better: 1 | -1 = 1): HTMLElement => {
+    const delta = Number((a - b).toFixed(digits));
+    return el(
+      'div',
+      { class: 'hg-spec-row' },
+      el('span', { text: name }),
+      el('b', { text: `${a.toFixed(digits)}${unit}` }),
+      el('span', {
+        class: delta === 0 ? 'hg-same' : delta * better > 0 ? 'hg-gain' : 'hg-loss',
+        text: delta === 0 ? '—' : `${delta > 0 ? '▲' : '▼'}${signed(delta, digits)}`,
+      }),
+    );
+  };
+
   /** Full figures of one striker, each compared with the equipped one for the active pilot. */
   private specView(): HTMLElement {
     const { registry, hangar } = this;
@@ -1083,20 +1494,7 @@ export class HangarScreen {
     const now = hangar.panel();
     const then = shown.id === equippedId ? now : this.panelFor(hangar.save, { strikerId: shown.id });
     const kmh = registry.tuning.flight.displayKmhPerMps;
-    /** `better` is the sign of an improvement. */
-    const row = (name: string, a: number, b: number, digits: number, unit: string, better: 1 | -1 = 1) => {
-      const delta = Number((a - b).toFixed(digits));
-      return el(
-        'div',
-        { class: 'hg-spec-row' },
-        el('span', { text: name }),
-        el('b', { text: `${a.toFixed(digits)}${unit}` }),
-        el('span', {
-          class: delta === 0 ? 'hg-same' : delta * better > 0 ? 'hg-gain' : 'hg-loss',
-          text: delta === 0 ? '—' : `${delta > 0 ? '▲' : '▼'}${signed(delta, digits)}`,
-        }),
-      );
-    };
+    const row = this.specRow;
     const text = (name: string, value: string) =>
       el('div', { class: 'hg-spec-text' }, el('span', { text: name }), el('span', { text: value }));
     const jet = shown.jetEngine;
@@ -1109,6 +1507,7 @@ export class HangarScreen {
         class: 'hg-note',
         text: `${NATION[shown.nationality]}・${CATEGORY[shown.category]}・${shown.year}・${roman(shown.tier)} 階${shown.id === equippedId ? '・裝備中' : `\n比較對象：${equipped.displayName}`}`,
       }),
+      ...this.researchLines(shown),
       row('極速', then.stats.maxSpeedMps * kmh, now.stats.maxSpeedMps * kmh, 0, ' km/h'),
       row('加速', then.stats.accelMps2, now.stats.accelMps2, 1, ' m/s²'),
       row('迴轉', then.stats.turnRateDegPerSec, now.stats.turnRateDegPerSec, 0, ' °/s'),
@@ -1118,10 +1517,53 @@ export class HangarScreen {
       row('回魔需求', shown.reqMpRegenPerSec, equipped.reqMpRegenPerSec, 1, '/s', -1),
       text(
         '可靠性',
-        jet ? `引擎故障 ${(jet.faultChancePerSec * 100).toFixed(1)}%/s（持續 ${jet.faultDurationSec} 秒），會過熱` : '穩定，無引擎故障',
+        jet
+          ? `引擎故障 ${(jet.faultChancePerSec * 100).toFixed(1)}%/s（持續 ${jet.faultDurationSec} 秒），會過熱` +
+              (jet.spoolSec ? `・推力延遲 ${jet.spoolSec} 秒` : '') +
+              (jet.wearPerFault ? `・每次熄火門檻 −${jet.wearPerFault}` : '')
+          : '穩定，無引擎故障',
+      ),
+      ...(shown.lowSpeed
+        ? [text('低速操縱', `低於極速 ${Math.round(shown.lowSpeed.ratio * 100)}% 時迴轉 ×${shown.lowSpeed.turnMul}`)]
+        : []),
+      ...(shown.variantClass
+        ? [
+            text(
+              '類別',
+              `${VARIANT_NOTE[shown.variantClass]}${shown.variantOf ? `・母型：${registry.striker(shown.variantOf).displayName}` : ''}`,
+            ),
+          ]
+        : []),
+      ...(shown.pilotBonus ?? []).map((b) =>
+        text(
+          '專用加成',
+          `${b.characterIds.includes(hangar.characterId) ? '（目前角色適用）' : '（目前角色不適用）'}加成角色：${b.characterIds
+            .map((id) => registry.character(id).displayName)
+            .join('、')}｜${bonusText(b)}\n${b.note}`,
+        ),
       ),
       text('雷達', radar ? `鎖定距離 ×${radar.lockRangeMul}・搜索 ${radar.senseRangeM} m・${radar.senseCount} 目標` : '無'),
     );
+  }
+
+  /** Price and open conditions of a unit that is not owned yet. */
+  private researchLines(s: StrikerData): HTMLElement[] {
+    const { registry, hangar } = this;
+    if (isOwned(registry, hangar.save, hangar.characterId, 'striker', s.id)) return [];
+    const missing = missingRequirements(registry, hangar.save, s.id);
+    const needs = [
+      ...missing.strikerIds.map((id) => `🔒 先研發 ${registry.striker(id).displayName}`),
+      ...(missing.missionId ? [`🔒 通關任務 ${this.missionName(missing.missionId)}`] : []),
+    ];
+    const noPilot = this.noPilotText(s.requiredCharacterTag);
+    return [
+      el(
+        'div',
+        { class: 'hg-spec-text' },
+        el('span', { text: '研發' }),
+        el('span', { text: [costText(s.unlockCost), ...(needs.length > 0 ? needs : ['✔ 條件已滿足']), ...(noPilot ? [noPilot] : [])].join('\n') }),
+      ),
+    ];
   }
 
   private renderQuick(): void {
@@ -1161,8 +1603,40 @@ export class HangarScreen {
       'div',
       { class: 'hg-detail' },
       el('h2', { text: c.displayName }),
+      ...this.pilotRows(c),
       ...this.characterLines(c).map((text) => el('p', { text })),
+      ...this.dedicatedLines(c.id),
     );
+  }
+
+  /** Base figures against the active pilot. */
+  private pilotRows(c: CharacterData): HTMLElement[] {
+    const now = this.registry.character(this.hangar.characterId);
+    if (c.id === now.id) return [];
+    const rows: [string, number, number, number][] = [
+      ['HP', c.hpMax, now.hpMax, 0],
+      ['魔力', c.mpMax, now.mpMax, 0],
+      ['回魔', c.mpRegenPerSec, now.mpRegenPerSec, 1],
+      ['護盾', c.shieldStrength, now.shieldStrength, 2],
+    ];
+    return [
+      el('p', { class: 'hg-note', text: `比較對象：${now.displayName}` }),
+      ...rows.map(([name, a, b, digits]) => this.specRow(name, a, b, digits, '')),
+    ];
+  }
+
+  /** The units that give this character a bonus, with what each one gives. */
+  private dedicatedLines(characterId: string): HTMLElement[] {
+    const units = dedicatedStrikers(this.registry, characterId);
+    return [
+      el('h2', { text: `專用機（${units.length}）` }),
+      ...(units.length === 0 ? [el('p', { text: '無' })] : []),
+      ...units.map((s) =>
+        el('p', {
+          text: `${s.displayName}（${NATION[s.nationality]}・${s.year}）\n${bonusText(s.pilotBonus!.find((b) => b.characterIds.includes(characterId))!)}`,
+        }),
+      ),
+    ];
   }
 
   /** The four figures that must stay visible without scrolling (03 §3.7). */
@@ -1186,9 +1660,10 @@ export class HangarScreen {
       s.loadState === 'OVERLOAD'
         ? `${LOAD_TEXT[s.loadState]}（耗魔×${s.mpCostMul.toFixed(2)} 盾×${s.shieldDecayMul.toFixed(2)} 回×${s.mpRegenMul.toFixed(2)}）`
         : LOAD_TEXT[s.loadState];
+    const eased = Math.round((1 - trainingMul(this.registry.tuning, trainingOf(this.registry, this.hangar.save))) * 100);
     return [
       row('推重比', [[from.stats.twr, s.twr, 2]], TWR_TEXT[to.twrGrade]),
-      row('魔力負載', [[from.stats.magicLoad * 100, s.magicLoad * 100, 0, '%']], load),
+      row('魔力負載', [[from.stats.magicLoad * 100, s.magicLoad * 100, 0, '%']], eased > 0 ? `${load}・練度 −${eased}%` : load),
       row(
         '破甲效率',
         [
@@ -1226,24 +1701,31 @@ export class HangarScreen {
         el(
           'div',
           { class: 'hg-buttons' },
-          el('button', { key: 'dlg:close', text: dialog.confirm ? '取消' : '關閉', onClick: () => this.close() }),
-          dialog.confirm
-            ? el('button', {
-                key: 'dlg:ok',
-                text: dialog.confirm.label,
-                onClick: () => {
-                  const run = dialog.confirm!.run;
-                  this.dialog = null;
-                  this.renderDialog();
-                  run();
-                  if (this.root.hidden || this.dialog) return;
-                  this.render();
-                  this.restoreFocus();
-                },
-              })
-            : null,
+          el('button', { key: 'dlg:close', text: dialog.closeLabel ?? (dialog.confirm ? '取消' : '關閉'), onClick: () => this.close() }),
+          ...(dialog.extra ?? []).map((action, i) => this.dialogButton(`dlg:extra:${i}`, action)),
+          dialog.confirm ? this.dialogButton('dlg:ok', dialog.confirm) : null,
         ),
       ),
     );
+  }
+
+  /** Closes the dialog, then acts; the action may open another one or leave the hangar. */
+  private dialogButton(key: string, { label, run, primary }: DialogAction): HTMLButtonElement {
+    return el('button', {
+      key,
+      text: label,
+      class: primary ? 'hg-primary' : undefined,
+      onClick: () => {
+        this.dialog = null;
+        this.renderDialog();
+        run();
+        if (this.root.hidden || this.dialog) return;
+        const focused = document.activeElement as HTMLElement | null;
+        const moved = focused && this.content.contains(focused) ? focused.dataset.key : undefined;
+        this.render();
+        if (moved) this.returnKey = moved;
+        this.restoreFocus();
+      },
+    });
   }
 }

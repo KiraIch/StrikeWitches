@@ -773,7 +773,9 @@
           "lengthScale",
           "finScale",
           "extra",
-          "pushVanes"
+          "pushVanes",
+          "role",
+          "nation"
         ],
         "properties": {
           "assetId": {
@@ -831,6 +833,53 @@
           },
           "isJet": {
             "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "carrier",
+              "seaplane_fighter",
+              "land_single",
+              "land_twin",
+              "night",
+              "jet",
+              "rocket",
+              "recon_land",
+              "recon_carrier",
+              "recon_sea",
+              "flying_boat",
+              "liaison"
+            ]
+          },
+          "nation": {
+            "enum": [
+              "fuso",
+              "karlsland",
+              "britannia",
+              "liberion",
+              "gallia",
+              "orussia",
+              "suomus",
+              "romagna"
+            ]
+          },
+          "form": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "wing": { "enum": ["plain", "gull", "biplane", "parasol", "disc", "swept", "flying"] },
+              "tail": { "enum": ["single", "twin", "booms", "none"] },
+              "scoop": { "enum": ["none", "belly", "chin"] },
+              "canard": { "type": "boolean" },
+              "jets": { "enum": ["nose", "wing", "back"] },
+              "pushPull": { "type": "boolean" }
+            }
+          },
+          "mark": {
+            "enum": [
+              "unit",
+              "ace",
+              "paper"
+            ]
           }
         }
       }
@@ -924,6 +973,9 @@
             "type": "string",
             "minLength": 1
           },
+          "redPanels": {
+            "type": "boolean"
+          },
           "noseX": {
             "type": "number",
             "exclusiveMinimum": 0,
@@ -978,6 +1030,83 @@
           "glow": {
             "type": "string",
             "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "pattern": {
+            "enum": [
+              "facet",
+              "hex"
+            ]
+          },
+          "ornament": {
+            "enum": [
+              "spikes",
+              "hexring",
+              "racks",
+              "lance",
+              "halo",
+              "veil",
+              "tubes",
+              "barrel",
+              "studs",
+              "banner",
+              "ribs",
+              "prism",
+              "loom",
+              "pylons",
+              "flukes",
+              "blades",
+              "mast",
+              "bays",
+              "pods",
+              "seraph",
+              "orbit",
+              "corona"
+            ]
+          },
+          "rotors": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ornament",
+                "degPerSec"
+              ],
+              "properties": {
+                "ornament": {
+                  "enum": [
+                    "spikes",
+                    "hexring",
+                    "racks",
+                    "lance",
+                    "halo",
+                    "veil",
+                    "tubes",
+                    "barrel",
+                    "studs",
+                    "banner",
+                    "ribs",
+                    "prism",
+                    "loom",
+                    "pylons",
+                    "flukes",
+                    "blades",
+                    "mast",
+                    "bays",
+                    "pods",
+                    "seraph",
+                    "orbit",
+                    "corona"
+                  ]
+                },
+                "degPerSec": {
+                  "type": "number",
+                  "minimum": -30,
+                  "maximum": 30
+                }
+              }
+            }
           }
         }
       }
@@ -1010,6 +1139,75 @@
           "waterline": {
             "type": "string",
             "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        }
+      }
+    },
+    "theaters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "missions",
+          "landCover",
+          "lowland",
+          "upland",
+          "patchwork",
+          "landmark",
+          "landmarkColor",
+          "nest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "missions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^mission_"
+            }
+          },
+          "landCover": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "lowland": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "upland": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "patchwork": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "landmark": {
+            "enum": [
+              "none",
+              "peaks",
+              "ruins",
+              "volcano",
+              "islands"
+            ]
+          },
+          "landmarkColor": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "nest": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^mission_"
+            }
           }
         }
       }

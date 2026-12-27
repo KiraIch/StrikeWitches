@@ -55,6 +55,27 @@ describe('boss stages (09 A6)', () => {
     expect(s.enemies.countAlive([enemy.actorId])).toBe(0);
   });
 
+  it('a stage can seal the hull for a while: damage barely gets through and the friendly guns wait', () => {
+    const data = registry.enemies.find((e) => e.phases?.[0]?.sealSec)!;
+    const { s, enemy, smash, step } = boss(data.id);
+    expect(s.enemies.targets()[0]!.sealed).toBeUndefined();
+    smash();
+    step();
+    const sealSec = data.phases![0]!.sealSec!;
+    expect(enemy.sealSec).toBe(sealSec);
+    expect(s.enemies.targets()[0]!.sealed).toBe(true);
+    const plate = enemy.plates[0]!;
+    const hurt = () => {
+      const before = plate.hp;
+      s.enemies.applyPlateDamage(enemy.actorId, plate.plateId, 100, 1, v3());
+      return before - plate.hp;
+    };
+    expect(hurt()).toBeCloseTo(10);
+    for (let i = 0; i <= sealSec * 60; i++) step();
+    expect(enemy.sealSec).toBe(0);
+    expect(hurt()).toBeCloseTo(100);
+  });
+
   it('a lethal hit after the last stage summons nothing', () => {
     const { enemy, smash, step, s } = boss('neuroi_fortress_xl');
     enemy.phaseIndex = 99;
@@ -68,6 +89,8 @@ describe('boss stages (09 A6)', () => {
     const { s, enemy } = boss(id);
     enemy.disguised = false;
     enemy.cloud = null;
+    // A core that wanders is looked for in the section it is in.
+    if (enemy.coreSlot !== undefined) enemy.coreSlot = 0;
     const data = registry.enemy(id);
     const sector = data.plates[0]!.sector;
     for (const p of data.plates.filter((x) => x.sector === sector)) s.enemies.applyPlateDamage(enemy.actorId, p.id, 1e9, 1, v3());

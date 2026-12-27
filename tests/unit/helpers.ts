@@ -1,4 +1,6 @@
 import fixture from '../fixtures/characters.fixture.json';
+import goldenStrikers from '../fixtures/strikers.golden.json';
+import goldenWeapons from '../fixtures/weapons.golden.json';
 import { createSimulation } from '../../src/app/simulation';
 import { EventBus } from '../../src/core/eventBus';
 import type { MagicPort } from '../../src/core/ports';
@@ -14,6 +16,27 @@ export const fixtureCharacter = fixture.items[0] as unknown as CharacterData;
 /** Registry including the test-only strength character. */
 export const testRegistry = createRegistry({
   ...structuredClone(rawData),
+  // The golden tables of 02 and 05 were worked out from these striker numbers; the shipped ones were retuned.
+  strikers: {
+    ...(rawData.strikers as object),
+    items: (rawData.strikers as { items: { id: string }[] }).items.map((s) => ({
+      ...s,
+      ...(goldenStrikers as Record<string, object>)[s.id],
+    })),
+  },
+  // Likewise for the MG42 of the golden tables, whose shipped figures were raised (03 §3.6).
+  weapons: {
+    ...(rawData.weapons as object),
+    items: (rawData.weapons as { items: { id: string; ranged: object | null }[] }).items.map((w) => ({
+      ...w,
+      ranged: w.ranged && { ...w.ranged, ...(goldenWeapons as Record<string, object>)[w.id] },
+    })),
+  },
+  // The shipped game has infinite spare magazines; the finite magazine rules of 02 §2.9 are tested here.
+  tuning: {
+    ...(rawData.tuning as { combat: object }),
+    combat: { ...(rawData.tuning as { combat: object }).combat, infiniteReserve: false },
+  },
   characters: {
     schemaVersion: 1,
     // The golden shield figures of 02 use the plain multiplier; the trait is tested in unlocks.test.ts.

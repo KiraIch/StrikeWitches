@@ -54,15 +54,15 @@
         },
         {
           "supplyPoints": 1000,
-          "coreSalvage": 1
-        },
-        {
-          "supplyPoints": 1600,
           "coreSalvage": 2
         },
         {
+          "supplyPoints": 1600,
+          "coreSalvage": 6
+        },
+        {
           "supplyPoints": 2400,
-          "coreSalvage": 4
+          "coreSalvage": 12
         }
       ]
     },
@@ -119,15 +119,15 @@
         },
         {
           "supplyPoints": 1000,
-          "coreSalvage": 1
-        },
-        {
-          "supplyPoints": 1600,
           "coreSalvage": 2
         },
         {
+          "supplyPoints": 1600,
+          "coreSalvage": 6
+        },
+        {
           "supplyPoints": 2400,
-          "coreSalvage": 4
+          "coreSalvage": 12
         }
       ]
     },
@@ -184,15 +184,15 @@
         },
         {
           "supplyPoints": 1000,
-          "coreSalvage": 1
-        },
-        {
-          "supplyPoints": 1600,
           "coreSalvage": 2
         },
         {
+          "supplyPoints": 1600,
+          "coreSalvage": 6
+        },
+        {
           "supplyPoints": 2400,
-          "coreSalvage": 4
+          "coreSalvage": 12
         }
       ]
     },
@@ -249,15 +249,15 @@
         },
         {
           "supplyPoints": 1000,
-          "coreSalvage": 1
-        },
-        {
-          "supplyPoints": 1600,
           "coreSalvage": 2
         },
         {
+          "supplyPoints": 1600,
+          "coreSalvage": 6
+        },
+        {
           "supplyPoints": 2400,
-          "coreSalvage": 4
+          "coreSalvage": 12
         }
       ]
     },
@@ -354,15 +354,15 @@
         },
         {
           "supplyPoints": 700,
-          "coreSalvage": 0
-        },
-        {
-          "supplyPoints": 1100,
           "coreSalvage": 1
         },
         {
+          "supplyPoints": 1100,
+          "coreSalvage": 3
+        },
+        {
           "supplyPoints": 1600,
-          "coreSalvage": 2
+          "coreSalvage": 6
         }
       ]
     },
@@ -424,15 +424,15 @@
         },
         {
           "supplyPoints": 700,
-          "coreSalvage": 0
-        },
-        {
-          "supplyPoints": 1100,
           "coreSalvage": 1
         },
         {
+          "supplyPoints": 1100,
+          "coreSalvage": 3
+        },
+        {
           "supplyPoints": 1600,
-          "coreSalvage": 2
+          "coreSalvage": 6
         }
       ]
     }

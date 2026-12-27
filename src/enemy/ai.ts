@@ -17,7 +17,7 @@ import {
   type Vec3,
 } from '../core/math';
 import { nextRandom } from '../core/rng';
-import type { ConvoyShip, EnemyData, EnemyState, WitchState } from '../core/types';
+import type { AttackPattern, ConvoyShip, EnemyData, EnemyState, WitchState } from '../core/types';
 import { advanceAttack, startAttack } from './attacks';
 import { phaseOf, reveal, type EnemyContext } from './enemies';
 import { coreDataOf, toVec } from './hitbox';
@@ -33,6 +33,12 @@ const ANCHOR_M = 10;
 /** A bomber circles this far above and around the convoy (04 §4.3). */
 const CONVOY_ALTITUDE_M = 400;
 const CONVOY_RING_M = 600;
+/** Where a diver waits: this far above the player and to the side. */
+const DIVE_HEIGHT_M = 230;
+const DIVE_SIDE_M = 170;
+
+/** Attacks that go for the flyer and never for a ship. */
+const PLAYER_ONLY = new Set<AttackPattern>(['ram', 'barrage']);
 
 const ships = (ctx: EnemyContext) => ctx.convoy.filter((s) => s.alive);
 
@@ -72,9 +78,12 @@ function runTarget(ctx: EnemyContext, enemy: EnemyState, w: WitchState): Vec3 {
 function move(ctx: EnemyContext, enemy: EnemyState, data: EnemyData, w: WitchState, dt: number): void {
   const toPlayer = sub(w.position, enemy.position);
   const forward = rotate(enemy.orientation, FORWARD);
+  const top = data.speedMps * (ctx.speedMul ?? 1);
+  if (data.behavior === 'static') return;
+  if (data.behavior === 'dive' && (enemy.attack || enemy.recoverSec > 0)) return ram(ctx, enemy, data, forward, dt);
   if (data.behavior === 'fortress') {
     const toAxis = v3(-enemy.position.x, enemy.spawnY - enemy.position.y, -enemy.position.z);
-    const desired = length(toAxis) > ANCHOR_M ? scale(normalize(toAxis), data.speedMps) : v3();
+    const desired = length(toAxis) > ANCHOR_M ? scale(normalize(toAxis), top) : v3();
     enemy.velocity = add(enemy.velocity, clampLength(sub(desired, enemy.velocity), data.accelMps2 * dt));
     enemy.orientation = quatLookAt(turnTowards(forward, normalize(toPlayer), data.turnRateDegPerSec * (phaseOf(data, enemy)?.turnRateMul ?? 1) * dt));
   } else {
@@ -82,17 +91,31 @@ function move(ctx: EnemyContext, enemy: EnemyState, data: EnemyData, w: WitchSta
     let desired = centre ? sub(centre, enemy.position) : toPlayer;
     if (data.behavior === 'bomb_run') {
       desired = enemy.aiState === 'REPOSITION' ? forward : sub(runTarget(ctx, enemy, w), enemy.position);
+    } else if (data.behavior === 'dive') {
+      // It takes up position above and to one side before it comes down.
+      const a = enemy.ringAngle;
+      desired = sub(add(w.position, v3(Math.cos(a) * DIVE_SIDE_M, DIVE_HEIGHT_M, Math.sin(a) * DIVE_SIDE_M)), enemy.position);
     } else if (enemy.aiState !== 'APPROACH' && data.behavior !== 'strafe_pass') {
       const radius = centre ? CONVOY_RING_M : data.preferredRangeM;
-      enemy.ringAngle += (data.speedMps / radius) * dt;
+      enemy.ringAngle += (top / radius) * dt;
       const axis = data.behavior === 'swarm' ? enemy.ringAxis : UP;
       desired = sub(ringPoint(enemy, radius, centre ?? w.position, axis), enemy.position);
     } else if (enemy.aiState === 'REPOSITION') desired = forward;
     const heading = turnTowards(forward, normalize(desired), data.turnRateDegPerSec * (phaseOf(data, enemy)?.turnRateMul ?? 1) * dt);
-    const speed = Math.min(data.speedMps, length(enemy.velocity) + data.accelMps2 * dt);
+    const speed = Math.min(top, length(enemy.velocity) + data.accelMps2 * dt);
     enemy.orientation = quatLookAt(heading);
     enemy.velocity = scale(heading, speed);
   }
+  enemy.position = add(enemy.position, scale(enemy.velocity, dt));
+  if (enemy.position.y < MIN_ALTITUDE_M) enemy.position.y = MIN_ALTITUDE_M;
+}
+
+/** A diver holds still while it aims, then goes straight down its line; afterwards it only drifts. */
+function ram(ctx: EnemyContext, enemy: EnemyState, data: EnemyData, forward: Vec3, dt: number): void {
+  const attack = enemy.attack;
+  if (attack?.phase === 'ACTIVE') enemy.velocity = scale(attack.axis, ctx.attackData(attack.attackId).speedMps * (ctx.speedMul ?? 1));
+  else enemy.velocity = scale(enemy.velocity, Math.max(0, 1 - 4 * dt));
+  if (attack) enemy.orientation = quatLookAt(turnTowards(forward, attack.axis, 4 * data.turnRateDegPerSec * dt));
   enemy.position = add(enemy.position, scale(enemy.velocity, dt));
   if (enemy.position.y < MIN_ALTITUDE_M) enemy.position.y = MIN_ALTITUDE_M;
 }
@@ -125,6 +148,8 @@ function think(
 }
 
 function usableAttacks(ctx: EnemyContext, enemy: EnemyState, data: EnemyData, distance: number) {
+  // A side target only runs.
+  if (data.behavior === 'evasive') return [];
   const core = coreDataOf(data, enemy);
   const coreRatio = enemy.core && core ? enemy.core.hp / (core.hp * ctx.hpMul) : 1;
   return data.attacks.filter(
@@ -141,13 +166,13 @@ function chooseAttacks(ctx: EnemyContext, w: WitchState, dt: number): void {
   const exempt = (e: EnemyState) => ctx.enemyData(e.defId).behavior === 'fortress';
   let busy = ctx.list.filter((e) => e.alive && e.attack && !exempt(e)).length;
   const ready = ctx.list
-    .filter((e) => e.alive && !e.attack && !e.disguised && e.aiState === 'ENGAGE' && e.age >= SPAWN_GRACE_SEC && e.attackLock <= 0)
+    .filter((e) => e.alive && !e.attack && (!e.disguised || e.cloakSec !== null) && e.recoverSec <= 0 && e.aiState === 'ENGAGE' && e.age >= SPAWN_GRACE_SEC && e.attackLock <= 0)
     .map((enemy) => {
       const data = ctx.enemyData(enemy.defId);
       // A fortress only ever goes for the player (04 §4.3).
       const ship = exempt(enemy) ? null : nearest(ships(ctx), enemy.position);
       const usable = (to: Vec3) => usableAttacks(ctx, enemy, data, length(sub(to, enemy.position)));
-      return { enemy, ship, atPlayer: usable(w.position), atShip: ship ? usable(ship.position) : [] };
+      return { enemy, ship, atPlayer: usable(w.position), atShip: ship ? usable(ship.position).filter((a) => !PLAYER_ONLY.has(ctx.attackData(a.attackId).pattern)) : [] };
     })
     .filter((c) => c.atPlayer.length > 0 || c.atShip.length > 0);
   for (const c of ready) c.enemy.waitSec += dt;
@@ -163,6 +188,8 @@ function chooseAttacks(ctx: EnemyContext, w: WitchState, dt: number): void {
     let roll = nextRandom(ctx.rng) * usable.reduce((sum, a) => sum + a.weight, 0);
     const pick = usable.find((a) => (roll -= a.weight) <= 0) ?? usable[usable.length - 1]!;
     enemy.waitSec = 0;
+    // Aiming gives a hidden one away, so the warning can always be seen.
+    if (enemy.cloakSec !== null) reveal(enemy, ctx.enemyData(enemy.defId));
     const target = toShip ? ship! : w;
     startAttack(ctx, enemy, pick.attackId, toVec(pick.emitterOffsetM), target);
   }
@@ -193,7 +220,7 @@ export function stepEnemyAi(ctx: EnemyContext, w: WitchState, dt: number): void 
     const data = ctx.enemyData(enemy.defId);
     enemy.age += dt;
     const reveals = data.traits.disguise?.revealRangeM ?? 0;
-    if (enemy.disguised && length(sub(w.position, enemy.position)) <= reveals) reveal(enemy);
+    if (enemy.disguised && length(sub(w.position, enemy.position)) <= reveals) reveal(enemy, data);
     enemy.attackLock = Math.max(0, enemy.attackLock - dt);
     for (const id of Object.keys(enemy.attackCooldowns)) {
       enemy.attackCooldowns[id] = Math.max(0, enemy.attackCooldowns[id]! - dt);
@@ -202,12 +229,20 @@ export function stepEnemyAi(ctx: EnemyContext, w: WitchState, dt: number): void 
     const runOffset = sub(runTarget(ctx, enemy, w), enemy.position);
     // A convoy bomber measures its range to the convoy it circles.
     const distance = centre ? length(sub(centre, enemy.position)) : length(sub(w.position, enemy.position));
-    think(ctx, enemy, data, distance, runOffset, dt);
+    enemy.recoverSec = Math.max(0, enemy.recoverSec - dt);
+    // A diver first climbs above the player.
+    const climbing = data.behavior === 'dive' && enemy.aiState === 'APPROACH' && enemy.position.y < w.position.y + DIVE_HEIGHT_M / 2;
+    if (!climbing) think(ctx, enemy, data, distance, runOffset, dt);
     move(ctx, enemy, data, w, dt);
     // A sunk ship no longer moves, so its attack keeps aiming at where it went down.
     const target = ctx.convoy.find((s) => s.actorId === enemy.attack?.targetId) ?? w;
     if (enemy.attack && advanceAttack(ctx, enemy, target.position, dt)) {
       enemy.attackLock = ATTACK_GAP_SEC;
+      if (data.behavior === 'dive') {
+        enemy.recoverSec = data.tactics?.recover?.sec ?? 0;
+        enemy.ringAngle = 2 * Math.PI * nextRandom(ctx.rng);
+        enemy.aiState = 'APPROACH';
+      }
       if (data.behavior === 'swarm') {
         // Move to another point on the ring, 60–120 degrees away.
         enemy.ringAngle += ((60 + 60 * nextRandom(ctx.rng)) * Math.PI) / 180;

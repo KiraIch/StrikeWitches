@@ -16,13 +16,14 @@ import {
 } from '../core/math';
 import type { DamagePort, MagicPort } from '../core/ports';
 import { nextRandom, type RngState } from '../core/rng';
-import type { FlightState, InputSnapshot, JetEngineData, Tuning, WitchState } from '../core/types';
+import type { FlightState, InputSnapshot, JetEngineData, StrikerData, Tuning, WitchState } from '../core/types';
 
 export interface FlightContext {
   /** Speed-up of a running magic; 1 when absent. */
   speedMul?(): number;
   accelMul?(): number;
   jetEngine?: JetEngineData;
+  lowSpeed?: StrikerData['lowSpeed'];
   rng?: RngState;
   tuning: Tuning;
   magic: MagicPort;
@@ -32,6 +33,9 @@ export interface FlightContext {
   boostMpPerSec: number;
   arenaRadiusM: number;
 }
+
+/** Heat at which a jet can flame out; each fault wears it down, never below 40. */
+export const jetFaultThreshold = (jet: JetEngineData, wear = 0): number => Math.max(40, jet.overheatThreshold - wear);
 
 /** Width of the altitude damping band (02 §2.3, "最後 50 m"). */
 const ALTITUDE_BAND_M = 50;
@@ -55,6 +59,10 @@ export function cruiseTarget(local: Vec3, w: WitchState, look: Quat, aiming: boo
   const ads = aiming ? t.combat.adsSpeedMul : 1;
   return scale(rotate(look, local), w.derived.maxSpeedMps * axisScale * ads);
 }
+
+/** Turn multiplier of a unit flown below the speed its wing likes (10 §2). */
+const lowSpeedMul = (w: WitchState, ctx: FlightContext): number =>
+  ctx.lowSpeed && length(w.velocity) < ctx.lowSpeed.ratio * w.derived.maxSpeedMps ? ctx.lowSpeed.turnMul : 1;
 
 export function turnRateNow(w: WitchState, aiming: boolean, t: Tuning): number {
   const f = t.flight;
@@ -111,6 +119,7 @@ export function beginEvade(
   w.evadeCooldown = 0;
   w.evadeRewarded = false;
   w.lunge = null;
+  w.dash = null;
   setState(w, 'EVADE', ctx.bus);
 }
 
@@ -134,6 +143,8 @@ export function stepFlight(
   let speed = thrust * rawSpeedMul;
   let accelScale = thrust * (ctx.accelMul?.() ?? 1);
   const jet = ctx.jetEngine;
+  // Spool-up only slows the throttle opening: braking, coasting and overspeed bleed keep full strength.
+  let spoolScale = 1;
   if (jet) {
     if (w.jetFaultSec > 0) {
       w.jetFaultSec = Math.max(0, w.jetFaultSec - moveDt);
@@ -142,25 +153,33 @@ export function stepFlight(
       speed = thrust * jet.faultSpeedMul;
       accelScale = thrust * jet.faultSpeedMul;
     } else {
+      const threshold = jetFaultThreshold(jet, w.jetWear);
+      const fault = w.derived.faultMul ?? 1;
       const superActive = rawSpeedMul > 1.2;
       if (superActive) {
         speed *= jet.superAccelBonusMul;
         accelScale *= jet.superAccelBonusMul;
-        w.jetHeat = clamp(w.jetHeat + jet.superAccelHeatPerSec * moveDt, 0, 100);
+        w.jetHeat = clamp(w.jetHeat + jet.superAccelHeatPerSec * fault * moveDt, 0, 100);
       } else if (w.flightState === 'BOOST') {
-        w.jetHeat = clamp(w.jetHeat + jet.heatPerSec * moveDt, 0, 100);
+        w.jetHeat = clamp(w.jetHeat + jet.heatPerSec * fault * moveDt, 0, 100);
       } else {
         w.jetHeat = clamp(w.jetHeat - jet.coolPerSec * moveDt, 0, 100);
       }
       if (
-        w.jetHeat >= jet.overheatThreshold &&
-        (w.jetHeat >= 100 || (ctx.rng && nextRandom(ctx.rng) < jet.faultChancePerSec * moveDt))
+        w.jetHeat >= threshold &&
+        (w.jetHeat >= 100 || (ctx.rng && nextRandom(ctx.rng) < jet.faultChancePerSec * fault * moveDt))
       ) {
         w.jetFaultSec = jet.faultDurationSec;
-        w.jetHeat = jet.overheatThreshold * 0.6;
+        w.jetHeat = threshold * 0.6;
+        if (jet.wearPerFault) w.jetWear = (w.jetWear ?? 0) + jet.wearPerFault;
         speed *= jet.faultSpeedMul;
         accelScale *= jet.faultSpeedMul;
       }
+    }
+    if (jet.spoolSec) {
+      const opening = hasInput && !input.brake && w.jetFaultSec <= 0;
+      w.jetSpool = clamp((w.jetSpool ?? 0) + (opening ? 1 : -2) * (moveDt / jet.spoolSec), 0, 1);
+      spoolScale = 0.45 + 0.55 * w.jetSpool;
     }
   } else {
     w.jetHeat = 0;
@@ -180,8 +199,9 @@ export function stepFlight(
   if (down) {
     setState(w, down, ctx.bus);
     // A cancelled dash does not keep its speed.
-    if (w.lunge) w.velocity = clampLength(w.velocity, derived.maxSpeedMps);
+    if (w.lunge || w.dash) w.velocity = clampLength(w.velocity, derived.maxSpeedMps);
     w.lunge = null;
+    w.dash = null;
     fall(w, look, ctx, dt, moveDt);
     return;
   }
@@ -190,8 +210,8 @@ export function stepFlight(
   if (w.flightState !== 'EVADE') {
     w.evadeCooldown = w.evadeCooldown > moveDt + 1e-9 ? w.evadeCooldown - moveDt : 0;
     // A melee dash takes over steering (02 §2.10), so no boost is paid during it.
-    let state = w.lunge ? 'CRUISE' : nextState(w, input, ctx);
-    if (state === 'BOOST' && ctx.magic.spendContinuous(w.actorId, ctx.boostMpPerSec, dt, 'boost') <= 0) {
+    let state = w.lunge || w.dash ? 'CRUISE' : nextState(w, input, ctx);
+    if (state === 'BOOST' && ctx.magic.spendContinuous(w.actorId, ctx.boostMpPerSec * (w.derived.boostCostMul ?? 1), dt, 'boost') <= 0) {
       state = 'CRUISE';
     }
     setState(w, state, ctx.bus);
@@ -199,7 +219,9 @@ export function stepFlight(
 
   const aiming = input.aim && w.flightState === 'CRUISE';
 
-  if (w.lunge) {
+  if (w.dash) {
+    w.velocity = scale(w.dash.direction, w.dash.stepM / moveDt);
+  } else if (w.lunge) {
     const gap = sub(w.lunge.point, w.position);
     const distance = length(gap);
     const lungeSpeed = Math.min(t.combat.meleeLungeSpeedMps, distance / moveDt);
@@ -212,17 +234,18 @@ export function stepFlight(
       accel *= f.brakeDecelMul;
     } else if (w.flightState === 'BOOST') {
       target = scale(rotate(look, local), derived.boostSpeedMps);
-      accel *= f.boostAccelMul;
+      accel *= f.boostAccelMul * spoolScale;
     } else {
       target = scale(cruiseTarget(local, w, look, aiming, t), speed);
       // Speed above v_max (after a boost or jet flameout) bleeds off without waiting for slow coast decel.
       if (w.jetFaultSec > 0 && length(w.velocity) > derived.maxSpeedMps) accel *= f.brakeDecelMul * 4;
-      else if (!hasInput && length(w.velocity) <= derived.maxSpeedMps) accel *= f.coastDecelMul;
+      else if (hasInput) accel *= spoolScale;
+      else if (length(w.velocity) <= derived.maxSpeedMps) accel *= f.coastDecelMul;
     }
     w.velocity = add(w.velocity, clampLength(sub(target, w.velocity), accel * moveDt));
   }
 
-  w.orientation = rotateTowards(w.orientation, look, turnRateNow(w, aiming, t) * dt);
+  w.orientation = rotateTowards(w.orientation, look, turnRateNow(w, aiming, t) * lowSpeedMul(w, ctx) * dt);
   integrate(w, ctx, moveDt);
 
   if (w.flightState === 'EVADE') {
@@ -243,7 +266,7 @@ function fall(w: WitchState, look: Quat, ctx: FlightContext, dt: number, moveDt:
   w.flightTimer = 0;
   w.velocity = scale(w.velocity, Math.exp(-f.stallDragPerSec * moveDt));
   w.velocity.y -= f.gravityMps2 * f.stallGravityMul * moveDt;
-  w.orientation = rotateTowards(w.orientation, look, turnRateNow(w, false, t) * dt);
+  w.orientation = rotateTowards(w.orientation, look, turnRateNow(w, false, t) * lowSpeedMul(w, ctx) * dt);
   integrate(w, ctx, moveDt, false);
   if (w.position.y > 0) return;
   w.velocity = v3();

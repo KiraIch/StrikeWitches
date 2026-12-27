@@ -40,6 +40,15 @@ describe('the campaign', () => {
     average.slice(1).forEach((x, i) => expect(x).toBeGreaterThan(average[i]!));
   });
 
+  it('keeps its last enemy for the final sortie, with a sealed hull and called escorts at the turns', () => {
+    const last = campaign.at(-1)!;
+    const target = last.objective.targetEnemyId!;
+    expect(campaign.filter((m) => m.waves.some((w) => w.spawns.some((x) => x.enemyId === target))).map((m) => m.id)).toEqual([last.id]);
+    const phases = registry.enemy(target).phases!;
+    expect(phases.every((p) => p.sealSec! > 0)).toBe(true);
+    expect(phases.filter((p) => p.summon).length).toBeGreaterThanOrEqual(3);
+  });
+
   it('hands the true Reppuken over after Sakamoto has joined', () => {
     const joins = registry.mission(registry.character('sakamoto_mio').requiresMissionId!);
     const sword = registry.mission(registry.weapon('reppumaru').ultimate!.requiresMissionId);

@@ -6,7 +6,10 @@ import type {
   CoreStateName,
   FlightState,
   GameMode,
+  MissionEvent,
+  MissionEventState,
   MissionResult,
+  PickupKind,
   PlateStateName,
   RejectReason,
   SavedLoadout,
@@ -54,6 +57,14 @@ export interface EventMap {
   'enemy:plateStateChanged': { actorId: string; plateId: string; from: PlateStateName; to: PlateStateName };
   'enemy:coreHit': { actorId: string; damage: number; position: Vec3; sourceId: string; hidden: boolean };
   'enemy:phaseChanged': { actorId: string; enemyId: string; phaseId: string; index: number; total: number };
+  /** A marked spot or a mine went off. */
+  'combat:blast': { position: Vec3; radiusM: number };
+  /** A type with a special behaviour starts something worth telling the player. */
+  'enemy:tactic': { actorId: string; enemyId: string; kind: 'launch' | 'launch_stopped' | 'fuse' | 'command_broken' | 'core_shift' | 'mirror' | 'mend' | 'mended' | 'mend_stopped' };
+  'pickup:collected': { kind: PickupKind; amount: number };
+  'score:chainReward': { chain: number; mp: number; hp: number };
+  'mission:event': { missionId: string; eventId: string; kind: MissionEvent['kind']; state: MissionEventState['state'] };
+  'mission:bounty': { state: 'active' | 'won' | 'missed'; enemyId: string };
   'combat:perfectEvade': { actorId: string; sourceId: string; position: Vec3 };
   'score:chainChanged': { chain: number; mul: number; reason: 'gain' | 'hit_taken' | 'timeout' };
   'enemy:coreStateChanged': { actorId: string; from: CoreStateName; to: CoreStateName };

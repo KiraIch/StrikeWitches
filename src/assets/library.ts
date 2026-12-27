@@ -28,7 +28,7 @@ export function disposeObject(root: THREE.Object3D): void {
   root.traverse((node) => {
     const mesh = node as Partial<THREE.Mesh>;
     if (node instanceof THREE.InstancedMesh) node.dispose();
-    mesh.geometry?.dispose();
+    if (!mesh.geometry?.userData.shared) mesh.geometry?.dispose();
     for (const material of [mesh.material].flat()) {
       if (!material) continue;
       for (const value of Object.values(material)) if (value instanceof THREE.Texture && !value.userData.shared) value.dispose();

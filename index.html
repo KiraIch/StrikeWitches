@@ -22,6 +22,14 @@
       #title { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; gap: var(--space-4); align-items: center; justify-content: center; padding: var(--space-4); text-align: center; color: var(--text); background: radial-gradient(90% 40% at 50% 100%, #5cd6d026 0%, transparent 70%), linear-gradient(#0b1118 0%, #152536 70%, #0b1118 100%); font: 14px var(--font-ui); }
       #title h1 { margin: 0; font-size: var(--fs-xl); font-weight: 700; letter-spacing: 0.24em; text-indent: 0.24em; }
       #title h1::after { content: ""; display: block; width: 64px; height: 3px; margin: var(--space-3) auto 0; border-radius: 2px; background: var(--accent); }
+      #loading { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; gap: var(--space-4); align-items: center; justify-content: center; padding: var(--space-4); text-align: center; color: var(--text); background: linear-gradient(#0b1118 0%, #152536 70%, #0b1118 100%); font: 600 var(--fs-l) var(--font-ui); }
+      #loading[hidden] { display: none; }
+      #loading p { margin: 0; }
+      #loading::before { content: ""; width: 36px; height: 36px; box-sizing: border-box; border: 3px solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: loading-turn 1s linear infinite; }
+      @keyframes loading-turn { to { transform: rotate(1turn); } }
+      @media (prefers-reduced-motion: reduce) { #loading::before { animation: none; } }
+      #loading button { min-height: 44px; min-width: 160px; font: 600 14px var(--font-ui); color: var(--text); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius); cursor: pointer; }
+      #loading button:focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; }
       #title p { margin: 0; color: var(--dim); letter-spacing: 0.08em; }
       #title[hidden] { display: none; }
       #title button { min-height: 48px; min-width: 200px; font: 600 var(--fs-l) var(--font-ui); color: var(--cta-text); background: var(--cta); border: 0; border-radius: var(--radius); cursor: pointer; }
@@ -35,6 +43,7 @@
     <canvas id="hud"></canvas>
     <div id="hangar" hidden></div>
     <div id="title" hidden></div>
+    <div id="loading" role="status"><p>載入中…</p></div>
     <div id="rotate">請將裝置轉為橫向遊玩</div>
     <div id="safe-area" aria-hidden="true"></div>
     <div id="error" role="alert"></div>

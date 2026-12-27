@@ -15,18 +15,19 @@ import { formatIssue } from './data/schemaCheck';
 import { raySphere } from './combat/projectiles';
 import { boundingRadius } from './enemy/hitbox';
 import { FORWARD, length, rotate } from './core/math';
+import { debutHints } from './app/hints';
+import { chooseWingmen } from './combat/wingmen';
+import { WING_PREFIX } from './core/ports';
 import { Tutorial, tutorialText } from './app/tutorial';
 import { HitStop, IncomingGate } from './ui/hud/feedback';
 import { Hangar } from './hangar/hangar';
 import { InputDevices } from './input/devices';
-import { SceneView } from './render/scene';
 import { Saver, SaveStore, type StorageLike } from './save/save';
 import { Hud } from './ui/hud/hud';
 import { inRect } from './ui/hud/layout';
 import { HangarScreen } from './ui/screens/hangarScreen';
+import { LoadingScreen } from './ui/screens/loadingScreen';
 import { TitleScreen } from './ui/screens/titleScreen';
-import { AssetLibrary } from './assets/library';
-import { createRecipes } from './assets/procedural';
 import { FRAME_CAP_SEC } from './render/degrade';
 import { bindSortieAudio, GameAudio } from './audio/audio';
 import './ui/screens/hangar.css';
@@ -38,12 +39,22 @@ const HANGAR_BGM = 'bgm.hangar';
 
 /** Looks and sound shared by every screen. */
 interface Media {
-  library: AssetLibrary;
   audio: GameAudio;
+  /** The 3D part once it has arrived; `loadStage` fetches it. */
+  stage: Stage | null;
+  loadStage(): Promise<Stage>;
+}
+
+interface Stage {
+  SceneView: typeof import('./render/stage').SceneView;
+  UnitPreview: typeof import('./render/stage').UnitPreview;
+  library: InstanceType<typeof import('./render/stage').AssetLibrary>;
 }
 
 interface Campaign {
   missionId: string;
+  /** Characters who have joined; two of them fly along. */
+  joined: readonly string[];
   firstClear: boolean;
   /** Called once, the moment the result is known, so closing the page cannot lose it. */
   settle(result: MissionResult): void;
@@ -53,22 +64,41 @@ function createMedia(registry: Registry): Media {
   const report = (assetId: string, reason: string) => {
     if (import.meta.env.DEV) console.warn('asset:fallbackUsed', assetId, reason);
   };
-  const media = { library: new AssetLibrary(registry.assets, report, undefined, undefined, createRecipes(registry.visuals)), audio: new GameAudio(registry.asset, report) };
+  let assets = registry.assets;
+  let pending: Promise<Stage> | null = null;
+  const media: Media = {
+    audio: new GameAudio(registry.asset, report),
+    stage: null,
+    loadStage: () =>
+      (pending ??= import('./render/stage').then(
+        ({ SceneView, UnitPreview, AssetLibrary, createRecipes }) => {
+          media.stage = { SceneView, UnitPreview, library: new AssetLibrary(assets, report, undefined, undefined, createRecipes(registry.visuals)) };
+          if (import.meta.env.DEV) Object.assign(window, { __assets: media.stage.library });
+          return media.stage;
+        },
+        (error: unknown) => {
+          // The next sortie tries again.
+          pending = null;
+          const reason = error instanceof Error ? error.message : String(error);
+          throw new Error(`3D 模組載入失敗，請重新整理頁面（${reason}）`, { cause: error });
+        },
+      )),
+  };
   if (import.meta.env.DEV) {
     // data/assets.json and public/assets/ are watched: looks are swapped without a restart (01 §1.7).
     import.meta.hot?.on('sw:assets', (file: unknown) => {
       const problems = checkSchema('assets', file, schemas.assets);
       if (problems.length > 0) return problems.forEach((p) => console.warn(formatIssue(p)));
-      const { items } = file as { items: Registry['assets'][number][] };
-      media.library.update(items);
-      media.audio.update(items);
+      assets = (file as { items: Registry['assets'][number][] }).items;
+      media.stage?.library.update(assets);
+      media.audio.update(assets);
     });
-    Object.assign(window, { __assets: media.library });
   }
   return media;
 }
 
 function showError(title: string, lines: string[]): void {
+  document.getElementById('loading')!.hidden = true;
   const box = document.getElementById('error')!;
   box.textContent = [title, ...lines].join('\n');
   box.style.display = 'block';
@@ -91,6 +121,7 @@ function boot(): void {
 
   const registry = createRegistry(rawData);
   const media = createMedia(registry);
+  const loading = new LoadingScreen(document.getElementById('loading')!);
   const query = new URLSearchParams(window.location.search);
   const enemyWanted = query.get('enemy');
 
@@ -100,9 +131,17 @@ function boot(): void {
     const problems = sortieErrors(registry, selection);
     if (problems.length > 0) return showError('這套配裝無法出擊', problems);
     for (const key of QUERY_KEYS) query.delete(key);
-    startSortie(registry, media, selection, null, enemyWanted, null, () => {
-      window.location.search = query.toString();
-    });
+    media
+      .loadStage()
+      .then((stage) => {
+        loading.hide();
+        startSortie(registry, media, stage, selection, null, enemyWanted, null, () => {
+          window.location.search = query.toString();
+        });
+      })
+      .catch((error: unknown) =>
+        showError('啟動失敗', [error instanceof Error ? error.message : String(error)]),
+      );
     return;
   }
 
@@ -126,6 +165,10 @@ function boot(): void {
   const screen: HangarScreen = new HangarScreen(document.getElementById('hangar')!, registry, hangar, {
     retrySave: () => saver.flush(),
     settingsChanged: (settings) => media.audio.setVolumes(settings),
+    unitView: (canvas) =>
+      media.loadStage().then(({ UnitPreview, library }) =>
+        UnitPreview.open(canvas, library, window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+      ),
     sortie: (selection, missionId) => {
       saver.flush();
       screen.hide();
@@ -140,20 +183,40 @@ function boot(): void {
       };
       const campaign: Campaign = {
         missionId,
+        joined: hangar.save.unlocked.characterIds,
         firstClear: (hangar.save.missions[missionId]?.clearCount ?? 0) === 0,
         settle: (done) => {
           result = done;
           joined = hangar.settle(done);
         },
       };
-      try {
-        media.audio.playMusic(registry.mission(missionId).bgmId);
-        startSortie(registry, media, selection, hangar.save.settings, enemyWanted, campaign, back);
-      } catch (error) {
+      const failed = (error: unknown) => {
         console.error(error);
         back();
         screen.sortieFailed(error instanceof Error ? error.message : String(error));
-      }
+      };
+      const launch = (stage: Stage) => {
+        try {
+          media.audio.playMusic(registry.mission(missionId).bgmId);
+          startSortie(registry, media, stage, selection, hangar.save.settings, enemyWanted, campaign, back);
+        } catch (error) {
+          failed(error);
+        }
+      };
+      // Fetched since the title, so this normally starts at once.
+      if (media.stage) return launch(media.stage);
+      let waiting = true;
+      loading.show('正在載入 3D 模組…', () => {
+        waiting = false;
+        back();
+      });
+      // After giving up, a late arrival only serves the next sortie.
+      const settled = (next: () => void) => {
+        if (!waiting) return;
+        loading.hide();
+        next();
+      };
+      media.loadStage().then((stage) => settled(() => launch(stage)), (error: unknown) => settled(() => failed(error)));
     },
   });
   bus.on('save:failed', (e) => screen.saveFailed(e.reason));
@@ -173,9 +236,12 @@ function boot(): void {
     screen.show();
     screen.loadNotice(loaded);
   });
+  loading.hide();
   title.show();
-  // A fresh, repaired or replaced save is stored right away.
-  if (loaded.writable && (loaded.status === 'corrupt' || loaded.repairs.length > 0)) saver.request(true);
+  // The 3D part follows while the title is up. A failure is reported when a sortie needs it.
+  media.loadStage().catch((error: unknown) => console.warn('3D part not loaded yet', error));
+  // A fresh, repaired, recovered or replaced save is stored right away.
+  if (loaded.writable && (loaded.status === 'corrupt' || loaded.status === 'recovered' || loaded.repairs.length > 0)) saver.request(true);
 
   // Resource grants and mission clears exist in development builds only (05 §5.7).
   if (import.meta.env.DEV) {
@@ -201,6 +267,7 @@ function boot(): void {
 function startSortie(
   registry: Registry,
   media: Media,
+  stage: Stage,
   selection: Selection,
   settings: Settings | null,
   wanted: string | null,
@@ -216,7 +283,7 @@ function startSortie(
     document.getElementById('rotate')!.style.display = '';
   };
   try {
-    runSortie(registry, media, selection, settings, wanted, campaign, listeners.signal, cleanups, () => {
+    runSortie(registry, media, stage, selection, settings, wanted, campaign, listeners.signal, cleanups, () => {
       teardown();
       onExit();
     });
@@ -230,6 +297,7 @@ function startSortie(
 function runSortie(
   registry: Registry,
   media: Media,
+  stage: Stage,
   selection: Selection,
   settings: Settings | null,
   wanted: string | null,
@@ -260,27 +328,37 @@ function runSortie(
     registry,
     selection,
     bus,
-    mission ? { mission, difficulty: settings?.difficulty } : { spawns: enemy ? [{ enemyId: enemy.id, position: ENEMY_SPAWN }] : [], respawnSec: ENEMY_RESPAWN_SEC },
+    mission
+      ? {
+          mission,
+          difficulty: settings?.difficulty,
+          wingmen: (settings?.wingmen ?? true)
+            ? chooseWingmen(registry, campaign!.joined, selection.characterId, registry.tuning.wingman.count, mission.order)
+            : [],
+        }
+      : { spawns: enemy ? [{ enemyId: enemy.id, position: ENEMY_SPAWN }] : [], respawnSec: ENEMY_RESPAWN_SEC },
   );
   const { world } = simulation;
   const secondaryId = selection.loadout.secondaryWeaponId;
   const ultimate = world.player.ultimate && secondaryId ? registry.weapon(secondaryId).ultimate! : null;
   devices.ultimate = ultimate !== null;
+  devices.hidden = secondaryId ? [] : ['secondary'];
   const character = registry.character(selection.characterId);
   const touchDevice = window.matchMedia('(pointer: coarse)').matches;
   // Phones are capped at medium: the particle and pixel budgets are for a laptop (01 §1.2).
   const chosen = settings?.quality ?? 'medium';
   const quality = touchDevice && chosen === 'high' ? 'medium' : chosen;
-  const view = new SceneView(worldCanvas, registry, selection.loadout, character.visualId, world, {
+  const view = new stage.SceneView(worldCanvas, registry, selection.loadout, character.visualId, world, {
     mission,
     quality,
     reduceFlashes: settings?.reduceFlashes ?? false,
-    library: media.library,
+    library: stage.library,
   });
   cleanups.push(() => view.dispose());
   if (import.meta.env.DEV) Object.assign(window, { __view: view, __world: world });
   const hud = new Hud(hudCanvas, registry);
   hud.mission = mission;
+  hud.jetEngine = registry.striker(selection.loadout.strikerId).jetEngine;
   bindSortieAudio(media.audio, bus, registry);
   const nowSec = () => performance.now() / 1000;
   const hitStop = new HitStop(!(settings?.reduceFlashes ?? false));
@@ -290,11 +368,43 @@ function runSortie(
   // Hints only on a first clear attempt, and only when the player keeps them on.
   const steps = mission && campaign?.firstClear && (settings?.showTips ?? true) ? (mission.tutorial ?? []) : [];
   const tutorial = new Tutorial(steps);
+  const hints = mission && (settings?.showTips ?? true) ? debutHints(registry, mission) : new Map<string, string>();
+  bus.on('enemy:spawned', (e) => {
+    const line = hints.get(e.enemyId);
+    if (!line) return;
+    hints.delete(e.enemyId);
+    hud.hint(line);
+  });
+  bus.on('pickup:collected', (e) => hud.gain(`回收 ${e.kind === 'hp' ? 'HP' : 'MP'} ＋${e.amount}`));
+  bus.on('score:chainReward', (e) => hud.gain(`連擊 ${e.chain} 獎勵：MP ＋${e.mp}${e.hp > 0 ? `、HP ＋${e.hp}、固有魔法冷卻縮短` : ''}`));
+  bus.on('mission:bounty', (e) =>
+    hud.notify(e.state === 'active' ? `次要目標：${registry.enemy(e.enemyId).displayName}出現` : e.state === 'won' ? '次要目標達成：額外補給' : '次要目標已脫離'),
+  );
+  bus.on('enemy:tactic', (e) => {
+    if (e.kind === 'launch') hud.notify(`${registry.enemy(e.enemyId).displayName}：艙門開啟`);
+    else if (e.kind === 'launch_stopped') hud.notify('艙門破壞：出擊中止');
+    else if (e.kind === 'mirror') hud.notify(`${registry.enemy(e.enemyId).displayName}：鏡面展開，停火`);
+    else if (e.kind === 'mend') hud.notify(`${registry.enemy(e.enemyId).displayName}：開始修補友機`);
+    else if (e.kind === 'mended') hud.notify('敵機外殼修補完成');
+    else if (e.kind === 'mend_stopped') hud.notify('修補中斷：織補體僵直');
+    else if (e.kind === 'command_broken') hud.notify('指揮中斷：小型機墜落，其餘停火');
+  });
+  bus.on('mission:event', (e) => {
+    if (e.state === 'won') hud.notify('節點擊破：敵群停火，外殼龜裂');
+    else if (e.state === 'missed') hud.notify('節點已脫離');
+    else hud.notify(mission!.events!.find((x) => x.id === e.eventId)!.callout);
+  });
+  bus.on('combat:blast', (e) => view.showBlast(e.position, e.radiusM));
+  // Numbers, hit marks and hit stops answer the player's own rounds only.
+  let ownHit = true;
+  const own = (sourceId: string) => (ownHit = !sourceId.startsWith(WING_PREFIX));
   bus.on('enemy:plateHit', (e) => {
+    if (!own(e.sourceId)) return;
     hud.feedback.hit(e.actorId, e.plateId, e.kind, e.damage, e.position, nowSec());
     tutorial.complete('fired_hit');
   });
   bus.on('enemy:coreHit', (e) => {
+    if (!own(e.sourceId)) return;
     hud.feedback.hit(e.actorId, 'core', 'core', e.damage, e.position, nowSec());
     tutorial.complete('fired_hit');
     tutorial.complete('core_hit');
@@ -303,11 +413,15 @@ function runSortie(
     if (!world.mission?.result) hitStop.trigger(kind, nowSec());
   };
   bus.on('enemy:plateStateChanged', (e) => {
-    if (e.to !== 'BROKEN') return;
+    if (e.to !== 'BROKEN' || !ownHit) return;
     stop('plate');
     tutorial.complete('plate_broken');
   });
   bus.on('enemy:destroyed', (e) => {
+    const wing = world.wingmen.find((x) => x.actorId === e.sourceId);
+    if (wing) hud.gain(`${registry.character(wing.characterId).displayName} 擊破 ${registry.enemy(e.enemyId).displayName}`);
+    // What crumbles or falls with its parent is nobody's kill.
+    if (e.sourceId !== 'player') return;
     hud.feedback.killed(registry.enemy(e.enemyId).displayName, nowSec());
     if (e.sizeClass !== 'small') stop(e.sizeClass === 'fortress' ? 'boss' : 'kill');
   });
@@ -335,7 +449,7 @@ function runSortie(
   bus.on('mission:waveSpawned', (e) => {
     if (!mission) return;
     const index = mission.waves.findIndex((w) => w.id === e.waveId);
-    hud.notify(mission.waves[index]?.callout ?? `敵群出現（第 ${index + 1} 波）`);
+    hud.notify(mission.waves[index]?.callout ?? `敵群出現（第 ${world.mission!.nextWave} 波）`);
   });
   bus.on('mission:resupplied', (e) => hud.notify(`補給完成（剩 ${e.usesLeft} 次）`));
   const clock = new FixedClock(registry.tuning.sim.fixedHz, registry.tuning.sim.maxSubsteps);
@@ -361,7 +475,10 @@ function runSortie(
     .filter(Boolean)
     .join(' / ');
 
+  const over = () => !!world.mission?.result;
   const pause = () => {
+    // The pause screen would cover the result banner.
+    if (over()) return;
     modes.go('PAUSED');
     devices.clear();
     if (document.pointerLockElement) document.exitPointerLock();
@@ -373,6 +490,7 @@ function runSortie(
   };
   const pointer: PointerHost = {
     mode: () => modes.current,
+    over,
     locked: () => document.pointerLockElement === hudCanvas,
     requestLock: () => {
       // A refused lock leaves the game paused; the player can click again.

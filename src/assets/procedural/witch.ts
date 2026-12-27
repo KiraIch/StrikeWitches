@@ -19,6 +19,7 @@ const LENS = '#BFEFFF';
 const GOLD = '#DDB755';
 
 type Pieces = THREE.BufferGeometry[];
+const lighter = (color: string) => `#${new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.28).getHexString()}`;
 const sphere = (r: number, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h);
 
 function ears(kind: string, familiar: string): Pieces {
@@ -91,16 +92,26 @@ function ears(kind: string, familiar: string): Pieces {
 }
 
 function hair(style: string, color: string): Pieces {
-  const crown = piece(new THREE.SphereGeometry(0.156, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.6), color, {
+  // A cap on top and a shell round the back and sides: nothing reaches down over the eyes.
+  const crown = piece(new THREE.SphereGeometry(0.156, 16, 5, 0, Math.PI * 2, 0, Math.PI * 0.35), color, {
     at: [0, 0.016, 0.01],
-    scale: [1.03, 1.02, 1.05],
+    scale: [1.03, 1.04, 1.05],
   });
-  // Multi-strand feathered anime bangs across the forehead.
-  const bangs: Pieces = [-0.09, -0.045, 0, 0.045, 0.09].map((x, i) =>
-    piece(tube(0.014, 0.032, 0.105 + (i % 2) * 0.02, 6), color, {
-      at: [x, 0.092, -0.125 + Math.abs(x) * 0.28],
-      turn: [0.34, 0, x * 1.4],
-      scale: [1.0, 1.0, 0.55],
+  const shell = piece(new THREE.SphereGeometry(0.157, 14, 6, -Math.PI * 0.1, Math.PI * 1.2, Math.PI * 0.33, Math.PI * 0.36), color, {
+    at: [0, 0.016, 0.01],
+    scale: [1.03, 1.04, 1.05],
+  });
+  // A lighter band where the light falls, the way drawn hair is shaded.
+  const sheen = piece(new THREE.SphereGeometry(0.1595, 16, 1, 0, Math.PI * 2, Math.PI * 0.2, Math.PI * 0.045), lighter(color), {
+    at: [0, 0.016, 0.01],
+    scale: [1.03, 1.04, 1.05],
+  });
+  // Feathered bangs, parted over the nose and longer toward the temples.
+  const bangs: Pieces = [-0.108, -0.072, -0.036, 0, 0.036, 0.072, 0.108].map((x, i) =>
+    piece(tube(0.022, 0.003, 0.078 + Math.abs(x) * 0.35 + (i % 2) * 0.012, 5), color, {
+      at: [x, 0.083 - Math.abs(x) * 0.12, -0.138 + Math.abs(x) * 0.42],
+      turn: [-0.12, 0, x * -1.1],
+      scale: [1.15, 1.0, 0.5],
     }),
   );
   // Sculpted cheek locks framing the face.
@@ -109,13 +120,14 @@ function hair(style: string, color: string): Pieces {
     piece(tube(0.014, 0.034, 0.19, 6), color, { at: [s * 0.135, -0.04, 0.02], turn: [0.05, 0, s * -0.06] }),
   ]);
   const backCap = piece(sphere(0.145, 12, 8), color, { at: [0, 0.0, 0.045], scale: [1.04, 1.02, 0.9] });
-  const base = [crown, ...bangs, ...locks, backCap];
+  const base = [crown, shell, sheen, ...bangs, ...locks, backCap];
 
   switch (style) {
     case 'short_bob':
       return [
         ...base,
-        piece(tube(0.148, 0.168, 0.18, 12), color, { at: [0, -0.075, 0.035], scale: [1.02, 1, 0.92] }),
+        // Open at the front, so the chin and mouth stay clear.
+        piece(new THREE.CylinderGeometry(0.15, 0.168, 0.18, 12, 1, false, -Math.PI * 0.62, Math.PI * 1.24), color, { at: [0, -0.075, 0.03], scale: [1.02, 1, 0.92] }),
       ];
     case 'long_straight':
       return [
@@ -284,11 +296,14 @@ function uniform(style: string, { main, sub, accent, shoulderM }: CharacterLook)
   const half = shoulderM / 2;
   const body = [
     // Hourglass upper torso / chest
-    piece(tube(half * 0.94, half * 0.62, 0.26, 12), main, { at: [0, 0.29, 0], scale: [1, 1, 0.68] }),
+    piece(tube(half * 0.8, half * 0.56, 0.26, 12), main, { at: [0, 0.29, 0], scale: [1, 1, 0.72] }),
+    // Rounded shoulders and a pleated hem
+    piece(sphere(half * 0.8, 12, 6), main, { at: [0, 0.405, 0], scale: [1, 0.3, 0.72] }),
+    ...Array.from({ length: 10 }, (_, i) => piece(box(0.012, 0.1, 0.016), sub, { at: [Math.sin((i * Math.PI) / 5) * half * 0.775, 0.02, Math.cos((i * Math.PI) / 5) * half * 0.558], turn: [0, (i * Math.PI) / 5, 0] })),
     // Waist taper
-    piece(tube(half * 0.62, half * 0.72, 0.14, 12), main, { at: [0, 0.11, 0], scale: [1, 1, 0.69] }),
+    piece(tube(half * 0.56, half * 0.68, 0.14, 12), main, { at: [0, 0.11, 0], scale: [1, 1, 0.69] }),
     // Pleated skirt/tunic hem
-    piece(tube(half * 0.72, half * 0.84, 0.11, 12), main, { at: [0, 0.02, 0], scale: [1, 1, 0.72] }),
+    piece(tube(half * 0.68, half * 0.88, 0.11, 12), main, { at: [0, 0.02, 0], scale: [1, 1, 0.72] }),
     // Classic Strike Witches dark zubon (shorts)
     piece(tube(half * 0.74, half * 0.78, 0.15, 12), DARK, { at: [0, -0.06, 0], scale: [1, 1, 0.74] }),
     // Belt & buckle
@@ -364,27 +379,32 @@ export function buildWitch(look: CharacterLook): THREE.Group {
   const head = joint('head', [0, 0.6, 0], solid('head', [
     piece(sphere(0.136, 16, 12), SKIN),
     ...[-0.052, 0.052].flatMap((x) => [
-      piece(box(0.05, 0.046, 0.016), WHITE, { at: [x, 0.01, -0.12] }),
-      piece(sphere(0.019, 8, 6), eyeColor, { at: [x, 0.01, -0.125], scale: [0.95, 1.15, 0.38] }),
-      piece(sphere(0.009, 6, 5), PUPIL, { at: [x, 0.01, -0.13], scale: [1, 1.15, 0.3] }),
-      piece(sphere(0.006, 5, 4), WHITE, { at: [x - 0.008, 0.022, -0.133] }),
-      piece(sphere(0.004, 4, 4), WHITE, { at: [x + 0.007, 0.001, -0.133] }),
-      piece(box(0.054, 0.009, 0.018), DARK, { at: [x, 0.036, -0.124], turn: [0, 0, x < 0 ? 0.08 : -0.08] }),
-      piece(box(0.046, 0.006, 0.014), hairColor, { at: [x, 0.058, -0.122], turn: [0, 0, x < 0 ? -0.06 : 0.06] }),
+      // Large drawn eyes, turned to follow the curve of the face.
+      piece(sphere(0.03, 10, 8), WHITE, { at: [x, 0.004, -0.118], turn: [0, x * -7, 0], scale: [0.95, 1.12, 0.42] }),
+      piece(sphere(0.022, 10, 8), eyeColor, { at: [x * 0.98, 0.002, -0.126], turn: [0, x * -7, 0], scale: [0.95, 1.32, 0.36] }),
+      piece(sphere(0.011, 8, 6), PUPIL, { at: [x * 0.98, 0.002, -0.132], scale: [0.95, 1.5, 0.32] }),
+      piece(sphere(0.007, 5, 4), WHITE, { at: [x * 0.98 - 0.008, 0.016, -0.135], scale: [1, 1.2, 0.5] }),
+      piece(sphere(0.004, 4, 4), WHITE, { at: [x * 0.98 + 0.007, -0.012, -0.135] }),
+      piece(box(0.058, 0.01, 0.018), DARK, { at: [x, 0.036, -0.124], turn: [0, x * -4, x < 0 ? 0.1 : -0.1] }),
+      piece(box(0.044, 0.006, 0.014), hairColor, { at: [x, 0.054, -0.13], turn: [0, x * -4, x < 0 ? -0.06 : 0.06] }),
       piece(sphere(0.016, 6, 4), BLUSH, { at: [x * 1.18, -0.028, -0.121], scale: [1.3, 0.55, 0.3] }),
     ]),
-    piece(box(0.01, 0.016, 0.012), SKIN_SHADE, { at: [0, -0.016, -0.134] }),
+    piece(box(0.01, 0.014, 0.012), SKIN_SHADE, { at: [0, -0.034, -0.133] }),
+    piece(box(0.024, 0.005, 0.008), '#B4605A', { at: [0, -0.068, -0.119] }),
     piece(tube(0.046, 0.054, 0.095, 10), SKIN, { at: [0, -0.135, 0] }),
   ]));
   head.add(solid('hair', [...hair(look.hairStyle, hairColor), ...headDetail(look.headDetail, look), ...ears(look.earType, familiarColor)]));
 
+  // A head a little too large for the body reads better from behind the shoulder.
+  head.scale.setScalar(1.14);
+
   const arm = (name: string, side: number) =>
-    joint(name, [side * (half + 0.025), 0.39, 0], solid(name, [
-      piece(sphere(0.06, 10, 7), main, { at: [0, 0.0, 0] }),
-      piece(tube(0.056, 0.046, 0.25, 10), main, { at: [0, -0.125, 0] }),
-      piece(sphere(0.046, 8, 6), main, { at: [0, -0.25, 0] }),
-      piece(tube(0.046, 0.04, 0.21, 10), main, { at: [0, -0.35, 0] }),
-      piece(tube(0.052, 0.052, 0.055, 10), accent, { at: [0, -0.43, 0] }),
+    joint(name, [side * (half - 0.005), 0.385, 0], solid(name, [
+      piece(sphere(0.058, 10, 7), main, { at: [0, -0.005, 0], scale: [1, 1.1, 1] }),
+      piece(tube(0.05, 0.039, 0.25, 10), main, { at: [0, -0.125, 0] }),
+      piece(sphere(0.039, 8, 6), main, { at: [0, -0.25, 0] }),
+      piece(tube(0.039, 0.035, 0.21, 10), main, { at: [0, -0.35, 0] }),
+      piece(tube(0.045, 0.045, 0.05, 10), accent, { at: [0, -0.43, 0] }),
       piece(sphere(0.036, 8, 6), SKIN, { at: [0, -0.51, 0], scale: [0.88, 1.15, 0.78] }),
     ]));
 
@@ -396,7 +416,9 @@ export function buildWitch(look: CharacterLook): THREE.Group {
       piece(tube(0.068, 0.066, 0.042, 12), accent, { at: [0, -0.335, 0] }),
       piece(sphere(0.062, 10, 6), sub, { at: [0, -0.36, 0] }),
       piece(tube(0.06, 0.046, 0.3, 12), sub, { at: [0, -0.51, 0] }),
-      piece(box(0.09, 0.1, 0.135), DARK, { at: [0, -0.69, -0.025] }),
+      // A shaft wide enough to take the sock, and the foot below it.
+      piece(tube(0.057, 0.053, 0.1, 10), DARK, { at: [0, -0.65, 0] }),
+      piece(box(0.084, 0.05, 0.13), DARK, { at: [0, -0.715, -0.025] }),
       piece(sphere(0.045, 8, 6), DARK, { at: [0, -0.71, -0.082], scale: [1, 0.72, 1.1] }),
     ]));
 

@@ -28,7 +28,8 @@ export function panelOf(registry: Registry, selection: Selection): Panel {
     boostMpPerSec:
       registry.striker(loadout.strikerId).boostMpPerSec *
       upgradeMods(registry.upgrades, levels?.striker ?? {}, 'striker').mul('boostMpPerSec') *
-      stats.mpCostMul,
+      stats.mpCostMul *
+      (stats.boostCostMul ?? 1),
     ...firepower(
       tuning,
       main,

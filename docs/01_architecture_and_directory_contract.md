@@ -90,7 +90,7 @@
 │  ├─ mission/                 波次、目標、船團、補給區、結算
 │  ├─ hangar/                  研發、購買、改裝、配裝驗證、面板計算
 │  ├─ save/                    存檔讀寫、遷移、修復
-│  ├─ render/                  Three.js 場景、相機、實體視圖
+│  ├─ render/                  Three.js 場景、相機、實體視圖；main.ts 只經 stage.ts 動態載入
 │  ├─ vfx/                     魔法陣、光束、粒子、碎裂
 │  ├─ audio/                   音效與音樂
 │  ├─ assets/                  素材解析、佔位生成、熱替換
@@ -208,6 +208,7 @@
 | `mission:started` | `missionId` | mission | ui audio |
 | `mission:waveSpawned` | `missionId, waveId` | mission | ui audio |
 | `mission:resupplied` | `actorId, usesLeft` | mission | combat ui audio |
+| `mission:event` | `missionId, eventId, kind, state` | mission | ui audio |
 | `mission:ended` | `missionId, success, reason, timeSec, rank, rewards, ammoUsed` | mission | app ui audio |
 | `hangar:loadoutChanged` | `characterId, loadout, panel` | hangar | ui app |
 | `hangar:transactionCompleted` | `kind: "unlock"｜"upgrade", targetId, cost` | hangar | app ui audio |
@@ -406,7 +407,7 @@
     "settings"
   ],
   "properties": {
-    "saveVersion": {"const": 1},
+    "saveVersion": {"const": 2},
     "contentVersion": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "寫入時的資料檔版本"},
     "revision": {"type": "integer", "minimum": 0, "maximum": 2147483647, "default": 0, "description": "每次寫入 +1"},
     "updatedAt": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$", "description": "ISO 8601 UTC"},
@@ -521,24 +522,30 @@
 
 ### 新存檔初始值
 
-初始解鎖規則：`availability = "mvp"` 的角色，以及 `unlockCost` 兩項皆 0 且無前置條件的機型與武器。目前資料產生的新存檔必須等於下列內容（`updatedAt` 除外）：
+初始解鎖規則：`availability = "mvp"` 的角色，以及 `unlockCost` 兩項皆 0 且無前置條件的機型與武器。預設裝備為各國最基本的一級（見 `03` §3.2）`[設計假設]`。目前資料產生的新存檔必須等於下列內容（`updatedAt` 除外）：
 
 ```json
 {
-  "saveVersion": 1,
+  "saveVersion": 2,
   "contentVersion": "0.1.0",
   "revision": 0,
   "updatedAt": "2026-01-01T00:00:00.000Z",
   "resources": {"supplyPoints": 1000, "coreSalvage": 0},
   "unlocked": {
     "characterIds": ["karibuchi_hikari", "kanno_naoe", "nikka_katajainen"],
-    "strikerIds": ["a6m3a_zero22ko", "spitfire_mk9"],
+    "strikerIds": ["nimrod", "cr32", "he51", "ki10_type95", "i16", "f2f", "s510", "fokker_d21"],
     "weaponIds": ["type99_2_2_kai", "boys_at_rifle", "fuso_gunto"]
   },
   "upgradeLevels": {
     "strikers": {
-      "a6m3a_zero22ko": {"engine_tuning": 0, "wing_reinforcement": 0, "magic_circuit": 0, "output_amplifier": 0},
-      "spitfire_mk9": {"engine_tuning": 0, "wing_reinforcement": 0, "magic_circuit": 0, "output_amplifier": 0}
+      "nimrod": {"engine_tuning": 0, "wing_reinforcement": 0, "magic_circuit": 0, "output_amplifier": 0},
+      "cr32": {"engine_tuning": 0, "wing_reinforcement": 0, "magic_circuit": 0, "output_amplifier": 0},
+      "he51": {"engine_tuning": 0, "wing_reinforcement": 0, "magic_circuit": 0, "output_amplifier": 0},
+      "ki10_type95": {"engine_tuning": 0, "wing_reinforcement": 0, "magic_circuit": 0, "output_amplifier": 0},
+      "i16": {"engine_tuning": 0, "wing_reinforcement": 0, "magic_circuit": 0, "output_amplifier": 0},
+      "f2f": {"engine_tuning": 0, "wing_reinforcement": 0, "magic_circuit": 0, "output_amplifier": 0},
+      "s510": {"engine_tuning": 0, "wing_reinforcement": 0, "magic_circuit": 0, "output_amplifier": 0},
+      "fokker_d21": {"engine_tuning": 0, "wing_reinforcement": 0, "magic_circuit": 0, "output_amplifier": 0}
     },
     "weapons": {
       "type99_2_2_kai": {"ammo_conversion": 0, "feed_system": 0, "barrel_cooling": 0},
@@ -548,7 +555,7 @@
   "activeCharacterId": "karibuchi_hikari",
   "loadouts": {
     "karibuchi_hikari": {
-      "strikerId": "a6m3a_zero22ko",
+      "strikerId": "ki10_type95",
       "mainWeaponId": "type99_2_2_kai",
       "dualWield": false,
       "mainAmmoType": "ball",
@@ -556,7 +563,7 @@
       "secondaryAmmoType": null
     },
     "kanno_naoe": {
-      "strikerId": "n1k2j_shidenkai",
+      "strikerId": "ki10_type95",
       "mainWeaponId": "type99_2_2_kai",
       "dualWield": false,
       "mainAmmoType": "ball",
@@ -564,8 +571,8 @@
       "secondaryAmmoType": null
     },
     "nikka_katajainen": {
-      "strikerId": "bf109g6",
-      "mainWeaponId": "mg42",
+      "strikerId": "fokker_d21",
+      "mainWeaponId": "type99_2_2_kai",
       "dualWield": false,
       "mainAmmoType": "ball",
       "secondaryWeaponId": null,
@@ -594,10 +601,10 @@
 ### 讀寫規則 `[設計假設]`
 
 1. 使用 `localStorage` 的 `sw.save.a` 與 `sw.save.b` 兩個鍵交替寫入；每次 `revision + 1`，寫入 `revision` 較小或無效的一份。
-2. 讀取時兩份都做 Schema 驗證，採用有效且 `revision` 較大者。兩份皆無效時，把原文移到 `sw.save.corrupt`，提示玩家後建立新存檔，不得無聲覆蓋。
-3. 寫入時機：任務結算、整備庫交易成功、配裝或設定變更後 1 秒（防抖）。出擊中不寫入。
+2. 讀取時兩份都做 Schema 驗證，採用有效且 `revision` 較大者。任一份無效時，先把該份原文附加到 `sw.save.corrupt`，成功後才清空那一格（有效的一格不動），並提示玩家，不得無聲覆蓋；寫入前若發現某格在載入後損毀，同樣處理。兩份皆無效時，先依下述方式嘗試復原，沒有結果才建立新存檔。`[設計假設]` 讀取時，若兩格都沒有有效存檔，或沒有損毀的格且現有存檔零進度（資源為初始值，沒有任務紀錄、無盡紀錄、研發與改裝；設定與初始裝備的配裝不算進度），就從 `sw.save.corrupt` 復原可通過遷移與驗證、有進度且 `revision` 最大的一份，並提示玩家。現有存檔有任何進度時不動它。`sw.save.corrupt` 一律保留。
+3. 寫入時機：任務結算、整備庫交易成功、配裝或設定變更後 1 秒（防抖）。出擊中不寫入。`[設計假設]` 寫入前若格內最大 `revision` 高於本分頁載入時（或上次寫入成功後）所見，視為其他分頁已更新，拒絕寫入；不以記憶體中存檔的 `revision` 判斷，因為復原的存檔可能遠高於格內。
 4. 一次交易的扣款與解鎖必須在記憶體中同時完成，再寫入同一份 `revision`。寫入失敗時發送 `save:failed`，保留記憶體狀態並允許重試。
-5. `saveVersion` 低於目前版本時，逐版執行純函式遷移；高於目前版本時拒絕載入並保留原檔。
+5. `saveVersion` 低於目前版本時，逐版執行純函式遷移；高於目前版本時拒絕載入並保留原檔。版本 1→2 `[設計假設]`：收回舊版免費贈送、現需研發的 `a6m3a_zero22ko` 與 `spitfire_mk9`，使用它們的配裝改回角色預設；改裝等級與資源不變。版本 2→3 退款以帳戶上限（9,999,999／99,999）為限，並在驗證前補上目前的免費初始飛行腳，避免清單變空而驗證失敗。
 6. 語意修復：移除資料檔中不存在的 ID；改裝等級限制在該改裝的 `maxLevel` 內；配裝不合法時改用角色的 `defaultLoadout`，若其中裝備尚未解鎖則一併解鎖。每次修復都要記錄。
 7. 近戰武器沒有 `upgradeLevels.weapons` 項目。新解鎖的機型或槍械立即建立全為 0 的等級紀錄。
 8. `[設計假設]` 新存檔為 `missions.json` 的每個任務建立紀錄。Phase 4 的舊存檔只有部分紀錄，讀取時靜默補上缺少的任務（不列為修復訊息），既有紀錄與不在資料中的紀錄都保留；`saveVersion` 維持 1。
@@ -630,4 +637,4 @@
 - 新檔：`src/core/formation.ts`（`formationPoints`，供 `enemy` 召喚與 `mission` 共用）、`src/mission/score.ts`、`src/app/tutorial.ts`、`src/ui/hud/feedback.ts`、`src/audio/synth.ts`。
 - 計分以 `ScorePort` 同步呼叫（`EnemyContext.score`、`createDamagePort` 的 `score`），不經事件。
 - 事件：`enemy:plateHit` 加 `sourceId`、`kind`；`enemy:coreHit` 加 `sourceId`、`hidden`；`enemy:destroyed` 加 `sourceId`、`sizeClass`；`combat:actorDamaged` 加 `toSource`；新增 `enemy:phaseChanged`、`combat:perfectEvade`、`score:chainChanged`。
-- `settings.difficulty`、`settings.showTips`：`saveVersion` 不變，讀檔時於 Schema 驗證前補預設值。
+- `settings.difficulty`、`settings.showTips`、`settings.wingmen`（僚機同行，預設 `true`）：`saveVersion` 不變，讀檔時於 Schema 驗證前補預設值。
