@@ -14,7 +14,7 @@ export class TitleScreen {
   show(): void {
     const button = el('button', { key: 'start', text: '開始遊戲', onClick: () => this.done() });
     this.root.replaceChildren(
-      el('h1', { text: '蒼穹防線' }),
+      el('h1', { text: 'Witches Squadron' }),
       el('p', { text: '空域防衛作戰・同人非官方作品' }),
       button,
     );
