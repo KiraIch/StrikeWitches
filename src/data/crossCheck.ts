@@ -137,6 +137,23 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
   for (const [kind, ids] of Object.entries(required)) {
     for (const id of ids.split(' ')) asset('assets', '/items', id, [kind]);
   }
+  const characterByVisual = new Map(characters.map((c) => [c.visualId, c]));
+  assets.forEach((a, i) => {
+    const src = a.source;
+    if (!src) return;
+    if (src.format === 'vrm') {
+      if (!src.url.endsWith('.vrm')) fail('assets', `/items/${i}/source/url`, 'V-04', `vrm asset ${a.id} must point to a .vrm file`);
+      const owner = characterByVisual.get(a.id);
+      if (owner) {
+        const expected = `characters/${owner.unit ?? 'other'}/${owner.id}.vrm`;
+        if (src.url !== expected) {
+          warnings.push({ file: 'assets.json', path: `/items/${i}/source/url`, rule: 'V-04', message: `expected unit path ${expected}, got ${src.url}` });
+        }
+      }
+    } else if (src.vrmFit !== undefined) {
+      warnings.push({ file: 'assets.json', path: `/items/${i}/source/vrmFit`, rule: 'V-04', message: `vrmFit ignored for non-vrm format ${src.format}` });
+    }
+  });
 
   strikers.forEach((s, i) => {
     s.prerequisiteStrikerIds.forEach((pre, j) => {
@@ -196,6 +213,9 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
     }
     if (dualWield && weaponById.get(mainWeaponId)?.dualWieldable === false) {
       fail('characters', `${at}/dualWield`, 'V-06', `${mainWeaponId} cannot be dual wielded`);
+    }
+    if (dualWield && !c.tags.includes('weapon.dual')) {
+      fail('characters', `${at}/dualWield`, 'V-06', `${c.id} needs tag weapon.dual`);
     }
     if (
       c.availability !== 'reserved' &&
@@ -263,7 +283,8 @@ export function crossCheck(raw: RawData, required: RequiredAssets = {}): CheckRe
     if (id && !knownMission(id)) fail('weapons', `/items/${i}/ultimate/requiresMissionId`, 'V-03', `unknown mission ${id}`);
     if (w.ultimate && !w.melee) fail('weapons', `/items/${i}/ultimate`, 'V-06', 'only melee weapons have an ultimate');
   });
-  checkMissions(missions, enemies, fail, asset);
+  checkMissions(missions, enemies, characters, strikers, fail, asset);
+  checkSideStories(raw, fail);
   enemies.forEach((e, i) => asset('enemies', `/items/${i}/visualId`, e.visualId, ['mesh', 'sprite']));
   attacks.forEach((a, i) => {
     asset('enemy_attacks', `/items/${i}/visualId`, a.visualId, ['beam', 'particle']);
@@ -406,11 +427,15 @@ function checkVariants(
 function checkMissions(
   missions: MissionData[],
   enemies: EnemyData[],
+  characters: CharacterData[],
+  strikers: StrikerData[],
   fail: (file: string, path: string, rule: string, message: string) => void,
   asset: (file: string, path: string, id: string, kinds: string[]) => void,
 ): void {
   const byId = new Map(missions.map((m) => [m.id, m]));
   const enemyById = new Map(enemies.map((e) => [e.id, e]));
+  const characterIds = new Set(characters.map((c) => c.id));
+  const strikerIds = new Set(strikers.map((s) => s.id));
   missions.forEach((m, i) => {
     const at = `/items/${i}`;
     const bad = (path: string, message: string) => fail('missions', `${at}/${path}`, 'V-13', message);
@@ -461,6 +486,18 @@ function checkMissions(
       if (!enemyById.has(e.enemyId)) fail('missions', `${at}/events/${j}/enemyId`, 'V-03', `unknown enemy ${e.enemyId}`);
       if (Math.hypot(e.centerM[0], e.centerM[2]) > m.arenaRadiusM) bad(`events/${j}/centerM`, 'outside the arena');
     });
+    const race = m.objective.type === 'race';
+    if (!race && m.waves.length === 0) bad('waves', 'must have at least one wave');
+    if (race !== (m.objective.checkpoints !== undefined)) bad('objective/checkpoints', 'only for race');
+    if (race !== (m.objective.rival !== undefined)) bad('objective/rival', 'only for race');
+    if (m.objective.rival) {
+      if (!characterIds.has(m.objective.rival.characterId)) {
+        fail('missions', `${at}/objective/rival/characterId`, 'V-03', `unknown character ${m.objective.rival.characterId}`);
+      }
+      if (!strikerIds.has(m.objective.rival.strikerId)) {
+        fail('missions', `${at}/objective/rival/strikerId`, 'V-03', `unknown striker ${m.objective.rival.strikerId}`);
+      }
+    }
     const recon = m.objective.type === 'recon';
     if (recon !== (m.objective.reconPoints !== undefined)) bad('objective/reconPoints', 'only for recon');
     if (recon !== (m.objective.reconDwellSec !== undefined)) bad('objective/reconDwellSec', 'only for recon');
@@ -483,10 +520,93 @@ function checkMissions(
     m.objective.reconPoints?.forEach((p, j) => {
       if (outside(p.centerM)) bad(`objective/reconPoints/${j}/centerM`, 'outside the arena');
     });
+    m.objective.checkpoints?.forEach((p, j) => {
+      if (outside(p.centerM)) bad(`objective/checkpoints/${j}/centerM`, 'outside the arena');
+    });
     m.waves.forEach((w, j) =>
       w.spawns.forEach((spawn, k) => {
         if (outside(spawn.centerM)) bad(`waves/${j}/spawns/${k}/centerM`, 'outside the arena');
       }),
     );
+  });
+}
+
+/** V-19: side stories stay outside the campaign, and sortie restrictions and lent units point at usable data. */
+function checkSideStories(raw: RawData, fail: (file: string, path: string, rule: string, message: string) => void): void {
+  const list = <T>(name: keyof RawData) => (raw[name] as { items: T[] }).items;
+  const missions = list<MissionData>('missions');
+  const characters = list<CharacterData>('characters');
+  const strikers = list<StrikerData>('strikers');
+  const side = new Set(missions.filter((m) => m.sideStory).map((m) => m.id));
+  const characterById = new Map(characters.map((c) => [c.id, c]));
+  const strikerById = new Map(strikers.map((s) => [s.id, s]));
+  const bad = (file: string, path: string, message: string) => fail(file, path, 'V-19', message);
+
+  // Nothing of the campaign may wait for a side story.
+  characters.forEach((c, i) => {
+    if (c.requiresMissionId && side.has(c.requiresMissionId)) bad('characters', `/items/${i}/requiresMissionId`, 'a side story cannot open a join');
+  });
+  strikers.forEach((s, i) => {
+    if (s.requiresMissionId && side.has(s.requiresMissionId)) bad('strikers', `/items/${i}/requiresMissionId`, 'a side story cannot open research');
+  });
+  list<WeaponData>('weapons').forEach((w, i) => {
+    if (w.ultimate && side.has(w.ultimate.requiresMissionId)) bad('weapons', `/items/${i}/ultimate/requiresMissionId`, 'a side story cannot open an ultimate');
+  });
+
+  missions.forEach((m, i) => {
+    const at = `/items/${i}`;
+    if (m.sideStory) {
+      if (m.objective.type === 'endless') bad('missions', `${at}/objective/type`, 'a side story cannot be endless');
+      if (m.prerequisiteMissionId === null) bad('missions', `${at}/prerequisiteMissionId`, 'a side story opens after a mission');
+    } else if (m.prerequisiteMissionId !== null && side.has(m.prerequisiteMissionId)) {
+      bad('missions', `${at}/prerequisiteMissionId`, 'the campaign cannot wait for a side story');
+    }
+    const r = m.restrictions;
+    if (!r) return;
+    const where = `${at}/restrictions`;
+    const pilot = (id: string, path: string, joined: boolean) => {
+      const c = characterById.get(id);
+      if (!c) fail('missions', path, 'V-03', `unknown character ${id}`);
+      else if (joined && c.availability !== 'mvp') bad('missions', path, `${id} is not playable`);
+    };
+    r.leaderIds?.forEach((id, j) => pilot(id, `${where}/leaderIds/${j}`, true));
+    r.wingmen?.fixedIds?.forEach((id, j) => pilot(id, `${where}/wingmen/fixedIds/${j}`, false));
+    r.wingmen?.poolIds?.forEach((id, j) => pilot(id, `${where}/wingmen/poolIds/${j}`, true));
+    if (r.wingmen?.fixedIds) {
+      const { max, fixedIds } = r.wingmen;
+      // The leader may be one of the fixed companions; she does not fly beside herself.
+      const most = Math.max(...(r.leaderIds ?? ['']).map((id) => fixedIds.filter((x) => x !== id).length));
+      if (most > max) bad('missions', `${where}/wingmen/max`, 'fewer than the fixed companions');
+    }
+    r.strikerIds?.forEach((id, j) => {
+      const s = strikerById.get(id);
+      if (!s) fail('missions', `${where}/strikerIds/${j}`, 'V-03', `unknown striker ${id}`);
+      else if (s.loanOnly) bad('missions', `${where}/strikerIds/${j}`, `${id} is only lent; use loanStrikerId`);
+    });
+    if (r.loanStrikerId !== undefined) {
+      const lent = strikerById.get(r.loanStrikerId);
+      if (!lent) fail('missions', `${where}/loanStrikerId`, 'V-03', `unknown striker ${r.loanStrikerId}`);
+      if (r.strikerIds) bad('missions', `${where}/strikerIds`, 'a lent unit already fixes the striker');
+      const tag = lent?.requiredCharacterTag;
+      if (tag && !r.leaderIds) bad('missions', `${where}/leaderIds`, `${r.loanStrikerId} needs named leaders who can fly it`);
+      for (const id of r.leaderIds ?? []) {
+        if (tag && !characterById.get(id)?.tags.includes(tag)) bad('missions', `${where}/loanStrikerId`, `${id} cannot fly ${r.loanStrikerId}`);
+      }
+    }
+  });
+
+  // A lent unit stands outside the research tree and every loadout.
+  const lentIds = new Set(strikers.filter((s) => s.loanOnly).map((s) => s.id));
+  strikers.forEach((s, i) => {
+    const at = `/items/${i}`;
+    if (s.loanOnly && (s.prerequisiteStrikerIds.length > 0 || s.requiresMissionId !== null || s.variantOf !== undefined)) {
+      bad('strikers', at, 'a lent unit has no prerequisite, mission gate or family');
+    }
+    for (const id of [...s.prerequisiteStrikerIds, ...(s.variantOf ? [s.variantOf] : [])]) {
+      if (lentIds.has(id)) bad('strikers', at, `${id} is only lent`);
+    }
+  });
+  characters.forEach((c, i) => {
+    if (lentIds.has(c.defaultLoadout.strikerId)) bad('characters', `/items/${i}/defaultLoadout/strikerId`, `${c.defaultLoadout.strikerId} is only lent`);
   });
 }

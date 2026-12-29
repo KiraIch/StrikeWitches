@@ -1,6 +1,7 @@
 /** Composition root: the only file that wires every module together. */
 import { GameModes } from './app/gameMode';
-import { QUERY_KEYS, selectionFromQuery, sortieErrors } from './app/loadout';
+import { enterFullscreen } from './app/fullscreen';
+import { missionFromQuery, QUERY_KEYS, selectionFromQuery, sortieErrors } from './app/loadout';
 import { canvasClicked, DefeatRestart, pointerLockChanged, TapToStart, type PointerHost } from './app/pointerControl';
 import { shieldRefused } from './app/shieldToggle';
 import { ENEMY_RESPAWN_SEC, ENEMY_SPAWN } from './app/sandbox';
@@ -16,7 +17,7 @@ import { raySphere } from './combat/projectiles';
 import { boundingRadius } from './enemy/hitbox';
 import { FORWARD, length, rotate } from './core/math';
 import { debutHints } from './app/hints';
-import { chooseWingmen } from './combat/wingmen';
+import { missionErrors, missionWingmen } from './hangar/sortieRules';
 import { WING_PREFIX } from './core/ports';
 import { Tutorial, tutorialText } from './app/tutorial';
 import { HitStop, IncomingGate } from './ui/hud/feedback';
@@ -128,14 +129,19 @@ function boot(): void {
   // Development only: URL parameters start a sortie directly, without touching the save.
   if (import.meta.env.DEV && QUERY_KEYS.some((key) => query.has(key))) {
     const selection = selectionFromQuery(registry, window.location.search);
-    const problems = sortieErrors(registry, selection);
+    const missionId = missionFromQuery(window.location.search);
+    const problems = sortieErrors(registry, selection, missionId);
     if (problems.length > 0) return showError('這套配裝無法出擊', problems);
     for (const key of QUERY_KEYS) query.delete(key);
+    // ?mission= flies the mission without a save: everyone counts as joined and nothing is paid out.
+    const campaign: Campaign | null = missionId
+      ? { missionId, joined: registry.characters.map((c) => c.id), firstClear: true, settle: () => {} }
+      : null;
     media
       .loadStage()
       .then((stage) => {
         loading.hide();
-        startSortie(registry, media, stage, selection, null, enemyWanted, null, () => {
+        startSortie(registry, media, stage, selection, null, enemyWanted, campaign, () => {
           window.location.search = query.toString();
         });
       })
@@ -169,7 +175,14 @@ function boot(): void {
       media.loadStage().then(({ UnitPreview, library }) =>
         UnitPreview.open(canvas, library, window.matchMedia('(prefers-reduced-motion: reduce)').matches),
       ),
+    setVrmOverride: (characterVisualId, source) => {
+      void media.loadStage().then(({ library }) => library.setOverride(characterVisualId, source));
+    },
+    updateVrmFit: (characterVisualId, fit) => {
+      media.stage?.library.updateOverrideFit(characterVisualId, fit);
+    },
     sortie: (selection, missionId) => {
+      enterFullscreen();
       saver.flush();
       screen.hide();
       modes.go('BRIEFING');
@@ -230,6 +243,7 @@ function boot(): void {
   for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(type, () => media.audio.unlock(), { capture: true });
   modes.go('TITLE');
   const title = new TitleScreen(document.getElementById('title')!, () => {
+    enterFullscreen();
     media.audio.unlock();
     media.audio.playMusic(HANGAR_BGM);
     modes.go('HANGAR');
@@ -324,6 +338,9 @@ function runSortie(
       ? undefined
       : (registry.enemies.find((e) => e.id === wanted) ?? registry.enemies.find((e) => e.core)!);
   const mission = campaign ? registry.mission(campaign.missionId) : null;
+  // The last guard of every way in (briefing, again, next, development URL): a restriction is never bypassed.
+  const broken = mission ? missionErrors(mission, selection.characterId, selection.loadout.strikerId) : [];
+  if (broken.length > 0) throw new Error(`不符合「${mission!.displayName}」的出擊限定（${broken.join('、')}）`);
   const simulation = createSimulation(
     registry,
     selection,
@@ -332,9 +349,7 @@ function runSortie(
       ? {
           mission,
           difficulty: settings?.difficulty,
-          wingmen: (settings?.wingmen ?? true)
-            ? chooseWingmen(registry, campaign!.joined, selection.characterId, registry.tuning.wingman.count, mission.order)
-            : [],
+          wingmen: missionWingmen(registry, mission, campaign!.joined, selection.characterId, registry.tuning.wingman.count, settings?.wingmen ?? true),
         }
       : { spawns: enemy ? [{ enemyId: enemy.id, position: ENEMY_SPAWN }] : [], respawnSec: ENEMY_RESPAWN_SEC },
   );
@@ -550,7 +565,10 @@ function runSortie(
     }
     if (restart.up(e.pointerId)) return leave();
     if (defeated()) return;
-    if (tap.up(e.pointerId, modes.current, isLandscape())) resume();
+    if (tap.up(e.pointerId, modes.current, isLandscape())) {
+      enterFullscreen();
+      resume();
+    }
   }, { signal });
   hudCanvas.addEventListener('pointercancel', (e) => {
     tap.cancel(e.pointerId);
@@ -655,7 +673,7 @@ function runSortie(
     const overlay = touch
       ? { layout: devices.layout(), controls: devices.touch, insets: devices.insets }
       : null;
-    const markers = { lock: view.lock, lead: view.lead, cores: view.coreMarks, contacts: view.contacts, zone: view.zone, recon: view.recon };
+    const markers = { lock: view.lock, lead: view.lead, cores: view.coreMarks, contacts: view.contacts, zone: view.zone, recon: view.recon, checkpoint: view.checkpoint, rival: view.rival };
     hud.tip = tutorial.current ? tutorialText(tutorial.current, devices.device) : '';
     hud.draw(world, modes.current, view.nose, label, devices.device, maxRatio, overlay, view.threats, markers);
     frameId = requestAnimationFrame(frame);

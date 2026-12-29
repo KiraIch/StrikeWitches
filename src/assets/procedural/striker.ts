@@ -309,6 +309,69 @@ const HULL: Record<'inline' | 'radial' | 'round', Outline> = {
   round: [[-0.5, 0.54], [-0.24, 0.86], [0.08, 1], [0.34, 0.98], [0.5, 0.86]],
 };
 
+export interface StrikerDimensions {
+  /** Radius of the main cylindrical fuselage housing (meters). */
+  hullRadiusM: number;
+  /** Length of the main fuselage housing (meters). */
+  hullLengthM: number;
+  /** Distance from unit center to the top collar/front edge along +Y (meters). */
+  cuffTopOffsetM: number;
+  /** Half-width of the striker including wings/nacelles/floats (meters). */
+  totalSpanHalfM: number;
+  /** True for jet-powered striker units. */
+  isJet: boolean;
+}
+
+/** Baseline dimensions matching the default procedural striker (`girth = 1`, `lengthScale = 1`, tier 1). */
+export const DEFAULT_STRIKER_DIMENSIONS: Readonly<StrikerDimensions> = {
+  hullRadiusM: 0.075,
+  hullLengthM: 0.42,
+  cuffTopOffsetM: 0.21,
+  totalSpanHalfM: 0.24,
+  isJet: false,
+};
+
+/** Computes the real outer half-span of a striker's wing/pod layout from its look parameters. */
+function computeSpanHalf(look: ShapedLook, form: Silhouette, r: number): number {
+  const reach = look.role === 'liaison' ? 1.35 : look.role === 'land_twin' || look.role === 'flying_boat' ? 1.4 : look.role.startsWith('recon') ? 1.2 : 1;
+  const wingSpan = (form.jets ? 0.19 : 0.18) * look.finScale * (form.jets ? 1 : reach);
+  const root = form.wing === 'biplane' || form.wing === 'parasol' ? 0 : form.wing === 'disc' ? r * 0.4 : form.wing === 'flying' ? r * 0.5 : r * 0.75;
+  const effectiveSpan =
+    form.wing === 'gull'
+      ? gullSpan(wingSpan)
+      : form.wing === 'biplane' || form.wing === 'parasol'
+        ? wingSpan * 1.05 + r * 0.75
+        : form.wing === 'flying'
+          ? wingSpan * 1.5
+          : wingSpan;
+  const wingHalf = root + effectiveSpan * (look.nation === 'gallia' ? 1.15 : 1.01);
+  const podHalf = look.extra === 'sidepods' || form.tail === 'booms' ? r * 2.3 : form.jets === 'wing' ? r * 1.6 : 0;
+  return Math.max(r * 1.25, wingHalf, podHalf);
+}
+
+/** Reads measured dimensions stored on a procedural striker (or measures its `hull` mesh bounds). */
+export function measureStrikerDimensions(node: THREE.Object3D | null | undefined): StrikerDimensions {
+  if (!node) return { ...DEFAULT_STRIKER_DIMENSIONS };
+  let tagged: StrikerDimensions | undefined;
+  node.traverse((child) => {
+    if (!tagged && child.userData.strikerDims) tagged = child.userData.strikerDims as StrikerDimensions;
+  });
+  if (tagged) return { ...tagged };
+  const hull = node.getObjectByName('hull') ?? node;
+  const box = new THREE.Box3().setFromObject(hull);
+  if (box.isEmpty()) return { ...DEFAULT_STRIKER_DIMENSIONS };
+  const size = box.getSize(new THREE.Vector3());
+  // Use the tighter of X/Z as the fuselage cross-section estimate when wings dominate X.
+  const radius = Math.max(0.04, Math.min(size.x, size.z) * 0.5);
+  return {
+    hullRadiusM: radius,
+    hullLengthM: Math.max(0.2, size.y),
+    cuffTopOffsetM: Math.max(0.1, box.max.y),
+    totalSpanHalfM: Math.max(radius, size.x * 0.5),
+    isJet: false,
+  };
+}
+
 export function buildStriker(source: ShapedLook): THREE.Group {
   // Night machines wear a darker coat of the same paint.
   const look = source.role === 'night' ? { ...source, hull: `#${new THREE.Color(source.hull).multiplyScalar(0.3).getHexString()}` } : source;
@@ -385,7 +448,15 @@ export function buildStriker(source: ShapedLook): THREE.Group {
   const flame = glow('exhaust', [piece(tube(r * 0.55, 0.004, 1, 8, true), '#5FC8FF', { at: [0, -0.5, 0] })]);
   flame.position.y = -front - 0.16;
   flame.scale.y = 0.5;
-  return joint('flightUnit', [0, 0, 0], solid('hull', pieces), vanes, flame);
+  const unit = joint('flightUnit', [0, 0, 0], solid('hull', pieces), vanes, flame);
+  unit.userData.strikerDims = {
+    hullRadiusM: r,
+    hullLengthM: length,
+    cuffTopOffsetM: front,
+    totalSpanHalfM: computeSpanHalf(look, form, r),
+    isJet: false,
+  } satisfies StrikerDimensions;
+  return unit;
 }
 
 /** Jet units: a smooth hull with the engines in the nose, under the wings or on the back, and no thrust ring. */
@@ -436,5 +507,13 @@ function buildJet(look: StrikerLook, form: Silhouette, r: number, length: number
   ]);
   flame.position.y = -front - 0.22;
   flame.scale.y = 0.65;
-  return joint('flightUnit', [0, 0, 0], solid('hull', pieces), vanes, flame);
+  const unit = joint('flightUnit', [0, 0, 0], solid('hull', pieces), vanes, flame);
+  unit.userData.strikerDims = {
+    hullRadiusM: r,
+    hullLengthM: length,
+    cuffTopOffsetM: front,
+    totalSpanHalfM: computeSpanHalf(look, form, r),
+    isJet: true,
+  } satisfies StrikerDimensions;
+  return unit;
 }

@@ -116,6 +116,7 @@
                     "type": "string",
                     "enum": [
                       "glb",
+                      "vrm",
                       "png",
                       "webp",
                       "ktx2",
@@ -150,6 +151,46 @@
                       },
                       "minItems": 3,
                       "maxItems": 3
+                    }
+                  },
+                  "vrmFit": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "VRM 角色高度正規化與程式生成戰鬥腳防穿模微調",
+                    "properties": {
+                      "heightM": {
+                        "type": "number",
+                        "minimum": 0.8,
+                        "maximum": 2.5
+                      },
+                      "strikerScale": {
+                        "type": "number",
+                        "minimum": 0.4,
+                        "maximum": 2.5
+                      },
+                      "strikerClearance": {
+                        "type": "number",
+                        "minimum": 1.0,
+                        "maximum": 2.0
+                      },
+                      "strikerOffsetY": {
+                        "type": "number",
+                        "minimum": -0.6,
+                        "maximum": 0.6
+                      },
+                      "strikerOffsetZ": {
+                        "type": "number",
+                        "minimum": -0.4,
+                        "maximum": 0.4
+                      },
+                      "legSpreadDeg": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 35
+                      },
+                      "hideFeet": {
+                        "type": "boolean"
+                      }
                     }
                   }
                 }

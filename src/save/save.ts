@@ -127,7 +127,7 @@ export function defaultSavedLoadout(registry: Registry, characterId: string): Sa
 
 export function newSave(registry: Registry, schema: object, now: Date): SaveData {
   const unlocked = initialUnlocks(registry);
-  const missionIds = registry.missions.map((m) => m.id);
+  const missionIds = [...registry.missions, ...registry.sideMissions].map((m) => m.id);
   return {
     saveVersion: SAVE_VERSION,
     contentVersion: registry.contentVersion,
@@ -233,6 +233,13 @@ export function repairSave(registry: Registry, input: SaveData): { save: SaveDat
     }
   }
 
+  // Only the dual wield is dropped, also for those yet to join, so an older loadout survives.
+  for (const [id, loadout] of Object.entries(loadouts)) {
+    if (!loadout.dualWield || registry.character(id).tags.includes('weapon.dual')) continue;
+    loadouts[id] = { ...loadout, dualWield: false };
+    repairs.push(`取消雙持 ${id}`);
+  }
+
   const rebuildLevels = () => {
     save.upgradeLevels = {
       strikers: levels(save.upgradeLevels.strikers, 'striker', registry.strikers.map((s) => s.id)),
@@ -255,7 +262,7 @@ export function repairSave(registry: Registry, input: SaveData): { save: SaveDat
 
   // Saves written before the campaign existed only know some missions. Adding the rest loses
   // nothing, so it is not reported as a repair; records of other ids are kept (01 §1.8).
-  for (const { id } of registry.missions) {
+  for (const { id } of [...registry.missions, ...registry.sideMissions]) {
     save.missions[id] ??= { clearCount: 0, bestRank: null, bestTimeSec: null };
   }
 

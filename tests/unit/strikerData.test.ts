@@ -47,8 +47,13 @@ describe('the eight-nation research tree', () => {
     }
   });
 
-  it('leaves the pure rocket interceptors out', () => {
-    for (const id of ['me163', 'j8m_shusui', 'bi1']) expect(strikers.map((s) => s.id)).not.toContain(id);
+  it('gives the pure rocket interceptors a short, costly burn', () => {
+    for (const id of ['me163', 'j8m_shusui', 'bi1']) {
+      const s = registry.striker(id);
+      expect(s.category, id).toBe('rocket');
+      expect(s.boostMpPerSec, id).toBeGreaterThan(registry.striker('me262').boostMpPerSec);
+      expect(s.jetEngine, id).toBeDefined();
+    }
   });
 
   it('has no unit that beats every other one', () => {

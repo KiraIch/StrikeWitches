@@ -1,5 +1,5 @@
 /** Hangar DOM screen (05 §5.7). Text and plain controls only; every data string goes through textContent. */
-import type { AmmoType, CharacterData, Cost, Levels, SaveData, SavedLoadout, Selection, StrikerData, UpgradeData, WeaponData , MissionData } from '../../core/types';
+import type { AmmoType, AssetSource, CharacterData, Cost, Levels, SaveData, SavedLoadout, Selection, StrikerData, UpgradeData, VrmFitConfig, WeaponData, MissionData } from '../../core/types';
 import type { Registry } from '../../data/registry';
 import { patchLoadout, type Hangar } from '../../hangar/hangar';
 import { panelOf, type Panel } from '../../hangar/panel';
@@ -12,6 +12,7 @@ import type { Loaded } from '../../save/save';
 import { el, isGhostClick, neighbour, type Direction } from './dom';
 import { roman, treeView } from './treeView';
 import { UnitViewer, type OpenUnitView } from './unitViewer';
+import { VrmPreviewPanel } from './vrmPreviewPanel';
 import {
   affordable,
   moduleId,
@@ -59,6 +60,7 @@ import {
   loadNoticeLines,
 } from './labels';
 import { followingMission, missionUnlocked, nextMission, strikersOpenedBy } from '../../hangar/settlement';
+import { restrictionLines } from '../../hangar/sortieRules';
 import { findStrikers, STRIKER_FILTERS, STRIKER_SORTS, type StrikerFilter, type StrikerQuery } from './strikerFilter';
 import type { MissionResult, Settings } from '../../core/types';
 
@@ -68,6 +70,9 @@ export interface HangarActions {
   settingsChanged(settings: Settings): void;
   /** Opens the 3D view of a flight unit on a canvas. */
   unitView: OpenUnitView;
+  /** Optional in-memory VRM preview override hooks (never persisted to disk or save). */
+  setVrmOverride?: (characterVisualId: string, source: AssetSource | null) => void;
+  updateVrmFit?: (characterVisualId: string, fit: VrmFitConfig) => void;
 }
 
 const TABS = [
@@ -156,6 +161,7 @@ export class HangarScreen {
   private readonly header = el('header', { class: 'hg-header' });
   private readonly dialogBox = el('div', { class: 'hg-dialog' });
   private readonly unitViewer: UnitViewer;
+  private readonly vrmPreview: VrmPreviewPanel;
 
   constructor(
     private readonly root: HTMLElement,
@@ -164,6 +170,14 @@ export class HangarScreen {
     private readonly actions: HangarActions,
   ) {
     this.unitViewer = new UnitViewer(actions.unitView);
+    this.vrmPreview = new VrmPreviewPanel({
+      onOverride: (characterVisualId, source) => actions.setVrmOverride?.(characterVisualId, source),
+      onFitChange: (characterVisualId, fit) => {
+        actions.updateVrmFit?.(characterVisualId, fit);
+        this.unitViewer.updateVrmFit(characterVisualId, fit);
+      },
+      onChanged: () => this.renderPanel(),
+    });
     const main = el('div', { class: 'hg-main' }, this.content, this.panelBox);
     this.panelBox.append(this.unitViewer.box, this.panelInfo, this.quickBox);
     this.dialogBox.hidden = true;
@@ -208,6 +222,7 @@ export class HangarScreen {
     cancelAnimationFrame(this.frame);
     this.root.hidden = true;
     this.unitViewer.show(null);
+    if (this.vrmPreview.hasActivePreview) this.vrmPreview.clear();
     document.body.classList.remove('in-hangar');
     (document.activeElement as HTMLElement | null)?.blur();
   }
@@ -390,21 +405,30 @@ export class HangarScreen {
   /** Briefing: the mission, and whether this loadout may fly it. */
   private trySortie(): void {
     const mission = this.registry.mission(this.selectedMission());
-    const check = this.hangar.sortie();
+    const check = this.hangar.sortie(mission.id);
     const selection = check.selection;
+    const rules = restrictionLines(this.registry, mission);
     if (!selection) {
-      this.open({ title: '無法出擊', lines: check.errors.map((code) => `${ERROR_TEXT[code]}（${code}）`), confirm: null });
+      const lines = check.errors.map((code) => `${ERROR_TEXT[code]}（${code}）`);
+      if (check.characterId !== this.hangar.characterId) {
+        lines.push(`以 ${this.registry.character(check.characterId).displayName} 的配裝檢查，請切換到她調整`);
+      }
+      this.open({ title: '無法出擊', lines: rules.length > 0 ? [...lines, `「${mission.displayName}」的出擊限定：`, ...rules] : lines, confirm: null });
       return;
     }
     const { rankTimeSec: rank, clearReward: reward } = mission;
+    // A called-in leader and a lent unit last this sortie only.
+    const stand = check.characterId !== this.hangar.characterId;
     const lines = [
       mission.briefing,
+      ...rules.map((line) => `◆ ${line}`),
+      ...(stand ? [`本任務由 ${this.registry.character(check.characterId).displayName} 以她的配裝出擊；目前角色與配裝不變`] : []),
       `目標：${objectiveText(mission)}`,
       `評價時間 S ${clock(rank.s)} / A ${clock(rank.a)} / B ${clock(rank.b)}`,
       `通關獎勵 補給 ${reward.supplyPoints}・殘骸 ${reward.coreSalvage}（另計擊墜，依評價調整）`,
     ];
     if (check.overload) {
-      const s = this.hangar.panel().stats;
+      const s = check.panel!.stats;
       lines.push(
         `⚠ 魔力過載 ${Math.round(s.magicLoad * 100)}%：耗魔 ×${s.mpCostMul.toFixed(2)}・護盾 ×${s.shieldDecayMul.toFixed(2)}・回魔 ×${s.mpRegenMul.toFixed(2)}`,
       );
@@ -456,7 +480,7 @@ export class HangarScreen {
   /** Straight back into the same mission; the briefing only returns when there is something to confirm. */
   private flyAgain(missionId: string): void {
     this.missionId = missionId;
-    const { selection, overload } = this.hangar.sortie();
+    const { selection, overload } = this.hangar.sortie(missionId);
     if (selection && !overload) this.actions.sortie(selection, missionId);
     else this.trySortie();
   }
@@ -465,7 +489,8 @@ export class HangarScreen {
     const { save } = this.hangar;
     const selected = this.selectedMission();
     const chapters = new Map<string, MissionData[]>();
-    for (const m of this.registry.missions) chapters.set(m.chapter, [...(chapters.get(m.chapter) ?? []), m]);
+    // Side stories come after the campaign, one page each.
+    for (const m of [...this.registry.missions, ...this.registry.sideMissions]) chapters.set(m.chapter, [...(chapters.get(m.chapter) ?? []), m]);
     const names = [...chapters.keys()];
     const chapter = researchPage(names, this.chapter, this.registry.mission(selected).chapter);
     const missions = chapters.get(chapter)!;
@@ -481,10 +506,11 @@ export class HangarScreen {
             ? `✔ 已完成 ${record.clearCount} 次・最佳 ${record.bestRank} ${clock(record.bestTimeSec ?? 0)}`
             : '○ 尚未完成';
       const reward = m.clearReward.supplyPoints > 0 ? `獎勵 ${costText(m.clearReward)}` : '';
+      const title = m.objective.type === 'endless' ? m.displayName : m.sideStory ? `支線 ${missions.indexOf(m) + 1}. ${m.displayName}` : `${m.order}. ${m.displayName}`;
       const button = this.option(
         `mission:${m.id}`,
-        m.objective.type === 'endless' ? m.displayName : `${m.order}. ${m.displayName}`,
-        [objectiveText(m), reward, record?.clearCount ? '' : this.unlockText(m.id), note].filter(Boolean).join('\n'),
+        title,
+        [objectiveText(m), ...restrictionLines(this.registry, m), reward, record?.clearCount ? '' : this.unlockText(m.id), note].filter(Boolean).join('\n'),
         open && m.id === selected,
         null,
         () => {
@@ -507,7 +533,7 @@ export class HangarScreen {
         const open = list.some((m) => missionUnlocked(this.registry, save, m.id));
         return [
           `chapter:${name}`,
-          `${open ? '' : '🔒 '}${name.split(' ')[0]} ${done === list.length ? '✔' : `${done}/${list.length}`}`,
+          `${open ? '' : '🔒 '}${list[0]!.sideStory ? name : name.split(' ')[0]} ${done === list.length ? '✔' : `${done}/${list.length}`}`,
           name === chapter,
           () => {
             this.chapter = name;
@@ -522,6 +548,7 @@ export class HangarScreen {
       pages,
       group,
       el('p', { class: 'hg-note', text: '再按一次已選的任務，或按右上角「出擊」，即可閱讀簡報並出發。' }),
+      ...(missions[0]!.sideStory ? [el('p', { class: 'hg-note', text: '支線不影響主線進度與角色加入；限定的角色與借用機只用於該次出擊，結束後原本的角色與配裝不變。' })] : []),
     ];
   }
 
@@ -965,7 +992,9 @@ export class HangarScreen {
         () => (locked ? this.open({ title, lines: [locked], confirm: null }) : this.apply(patch)),
       );
     if (id === 'dual') {
-      const locked = weapon.dualWieldable ? null : '此武器不可雙持';
+      const locked = !registry.character(hangar.characterId).tags.includes('weapon.dual')
+        ? '此角色不可雙持'
+        : weapon.dualWieldable ? null : '此武器不可雙持';
       return choice('雙持', '同型兩挺', loadout.dualWield, locked, { dualWield: !loadout.dualWield }, '○ 點擊啟用');
     }
     const ammo = id.slice(id.indexOf(':') + 1) as AmmoType;
@@ -1458,8 +1487,15 @@ export class HangarScreen {
       ...(to.melee ? [`近戰每次：裝甲 ${to.melee.armor.toFixed(0)}・核心 ${to.melee.core.toFixed(0)}`] : []),
     ];
     const spec = (this.tree || this.resultBox.isConnected) && /^(research:(?!weapons)|loadout:striker)/.test(this.treeKey) ? this.specView() : null;
-    // The same unit as the figures below, so a locked one can be looked at before it is researched.
-    this.unitViewer.show(spec && !this.root.hidden ? this.registry.striker(this.specId ?? this.hangar.loadout.strikerId).visualId : null);
+    const inspectedChar = this.tab === 'roster' ? this.registry.character(this.inspected ?? this.hangar.characterId) : null;
+    // In roster tab with VRM preview open/active, display the character wearing her procedural strikers.
+    if (inspectedChar && (this.vrmPreview.open || this.vrmPreview.isPreviewing(inspectedChar.id)) && !this.root.hidden) {
+      const strikerId = inspectedChar.id === this.hangar.characterId ? this.hangar.loadout.strikerId : inspectedChar.defaultLoadout.strikerId;
+      this.unitViewer.showCharacter(inspectedChar.visualId, this.registry.striker(strikerId).visualId);
+    } else {
+      // The same unit as the figures below, so a locked one can be looked at before it is researched.
+      this.unitViewer.show(spec && !this.root.hidden ? this.registry.striker(this.specId ?? this.hangar.loadout.strikerId).visualId : null);
+    }
     this.panelInfo.replaceChildren(
       el('div', { class: 'hg-heading', text: heading }),
       ...this.metrics(from, to),
@@ -1603,6 +1639,7 @@ export class HangarScreen {
       'div',
       { class: 'hg-detail' },
       el('h2', { text: c.displayName }),
+      this.vrmPreview.render(c),
       ...this.pilotRows(c),
       ...this.characterLines(c).map((text) => el('p', { text })),
       ...this.dedicatedLines(c.id),

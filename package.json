@@ -10,11 +10,13 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src scripts tests",
     "validate-data": "vite-node scripts/validate-data.ts",
+    "import-vrm": "vite-node --script scripts/import-vrm.ts",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "check": "npm run typecheck && npm run lint && npm run validate-data && npm run test:unit && npm run test:integration && npm run build"
   },
   "dependencies": {
+    "@pixiv/three-vrm": "^3.7.0",
     "ajv": "8.20.0",
     "three": "0.170.0"
   },

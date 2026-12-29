@@ -118,7 +118,10 @@ export function ratePerformance(
     mission.objective.type === 'survive'
       ? k.timeS * Math.min(1, score.killedThreat / Math.max(1, score.spawnedThreat))
       : o.timeSec <= s ? k.timeS : o.timeSec <= a ? k.timeA : o.timeSec <= b ? k.timeB : k.timeC;
-  const chain = k.chainMax * Math.min(1, score.maxChain / Math.max(1, mission.chainPar ?? 8));
+  const chain =
+    mission.objective.type === 'race'
+      ? k.chainMax
+      : k.chainMax * Math.min(1, score.maxChain / Math.max(1, mission.chainPar ?? 8));
   const survival = o.hpMax > 0 ? k.survivalMax * (1 - Math.min(1, score.damageTaken / o.hpMax)) : 0;
   const bonusResults = (mission.bonusObjectives ?? []).map((x) => bonusMet(x, score, o));
   const bonus = bonusResults.length > 0 ? (k.bonusMax * bonusResults.filter(Boolean).length) / bonusResults.length : k.bonusMax;

@@ -149,7 +149,8 @@
                   "survive",
                   "recon",
                   "hunt",
-                  "endless"
+                  "endless",
+                  "race"
                 ]
               },
               "targetEnemyId": {
@@ -203,6 +204,100 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 99
+              },
+              "checkpoints": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 12,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "centerM",
+                    "radiusM"
+                  ],
+                  "properties": {
+                    "centerM": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": -5000,
+                        "maximum": 5000
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "radiusM": {
+                      "type": "number",
+                      "minimum": 80,
+                      "maximum": 500
+                    }
+                  }
+                }
+              },
+              "rival": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "characterId",
+                  "strikerId",
+                  "cruiseSpeedMps",
+                  "boostSpeedMps",
+                  "burstSec",
+                  "faultSec",
+                  "faultSpeedMps",
+                  "gateRadiusM"
+                ],
+                "properties": {
+                  "characterId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                  },
+                  "strikerId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{2,47}$"
+                  },
+                  "spawnOffsetM": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": -500,
+                      "maximum": 500
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "cruiseSpeedMps": {
+                    "type": "number",
+                    "minimum": 20,
+                    "maximum": 200
+                  },
+                  "boostSpeedMps": {
+                    "type": "number",
+                    "minimum": 20,
+                    "maximum": 250
+                  },
+                  "burstSec": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 60
+                  },
+                  "faultSec": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 30
+                  },
+                  "faultSpeedMps": {
+                    "type": "number",
+                    "minimum": 10,
+                    "maximum": 150
+                  },
+                  "gateRadiusM": {
+                    "type": "number",
+                    "minimum": 20,
+                    "maximum": 500
+                  }
+                }
               }
             }
           },
@@ -449,7 +544,7 @@
                 }
               }
             },
-            "minItems": 1,
+            "minItems": 0,
             "maxItems": 12
           },
           "clearReward": {
@@ -611,6 +706,58 @@
                   "minimum": 1,
                   "maximum": 120
                 }
+              }
+            }
+          },
+          "sideStory": { "type": "boolean", "description": "角色支線：不在主線解鎖鏈、章節與角色加入之中，任務選單另外分組" },
+          "restrictions": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "出擊限定；省略的欄位不限制",
+            "properties": {
+              "leaderIds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 12,
+                "uniqueItems": true,
+                "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$" },
+                "description": "可出戰的主角"
+              },
+              "wingmen": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["max"],
+                "description": "僚機；省略時照一般規則",
+                "properties": {
+                  "max": { "type": "integer", "minimum": 0, "maximum": 3, "description": "上限；0 為單機出擊" },
+                  "fixedIds": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$" },
+                    "description": "必定同行（主角本人除外），不需已加入，也不受僚機開關影響"
+                  },
+                  "poolIds": {
+                    "type": "array",
+                    "maxItems": 24,
+                    "uniqueItems": true,
+                    "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$" },
+                    "description": "補滿上限時可選的已加入角色；省略為一般規則的人選，空陣列為只帶固定僚機"
+                  }
+                }
+              },
+              "strikerIds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 24,
+                "uniqueItems": true,
+                "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{2,47}$" },
+                "description": "只能使用這些已擁有的機型"
+              },
+              "loanStrikerId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{2,47}$",
+                "description": "任務借用：出擊時強制使用，不需解鎖，不寫入存檔"
               }
             }
           },

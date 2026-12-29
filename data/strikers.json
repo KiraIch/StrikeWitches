@@ -6234,6 +6234,45 @@
       "universalAffinity": true
     },
     {
+      "id": "me163",
+      "displayName": "Me 163 彗星",
+      "nationality": "karlsland",
+      "category": "rocket",
+      "year": 1944,
+      "tier": 7,
+      "massKg": 22,
+      "thrustN": 4000,
+      "refPayloadKg": 16,
+      "maxSpeedMps": 104,
+      "turnRateDegPerSec": 94,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 17,
+      "reqMpMax": 150,
+      "reqMpRegenPerSec": 6.9,
+      "prerequisiteStrikerIds": ["bf109g6"],
+      "requiresMissionId": "mission_18",
+      "unlockCost": {
+        "supplyPoints": 12450,
+        "coreSalvage": 28
+      },
+      "visualId": "vis.striker.v_me163",
+      "jetEngine": {
+        "heatPerSec": 24,
+        "superAccelHeatPerSec": 38,
+        "coolPerSec": 10,
+        "overheatThreshold": 68,
+        "faultChancePerSec": 0.5,
+        "faultDurationSec": 8,
+        "faultSpeedMul": 0.4,
+        "superAccelBonusMul": 1.2,
+        "wearPerFault": 8
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
       "id": "b6n2_tenzan",
       "displayName": "天山一二型",
       "nationality": "fuso",
@@ -6893,6 +6932,940 @@
       "lowSpeed": {
         "ratio": 0.5,
         "turnMul": 0.75
+      }
+    },
+    {
+      "id": "j8m_shusui",
+      "displayName": "秋水 J8M",
+      "nationality": "fuso",
+      "category": "rocket",
+      "year": 1945,
+      "tier": 9,
+      "massKg": 23,
+      "thrustN": 3900,
+      "refPayloadKg": 14,
+      "maxSpeedMps": 100,
+      "turnRateDegPerSec": 88,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 17,
+      "reqMpMax": 140,
+      "reqMpRegenPerSec": 6.4,
+      "prerequisiteStrikerIds": ["j2m_raiden"],
+      "requiresMissionId": "mission_23",
+      "unlockCost": {
+        "supplyPoints": 26300,
+        "coreSalvage": 88
+      },
+      "visualId": "vis.striker.v_j8m_shusui",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 24,
+        "superAccelHeatPerSec": 38,
+        "coolPerSec": 10,
+        "overheatThreshold": 68,
+        "faultChancePerSec": 0.5,
+        "faultDurationSec": 8,
+        "faultSpeedMul": 0.4,
+        "superAccelBonusMul": 1.2,
+        "wearPerFault": 8
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
+      "id": "ki202_shusui_kai",
+      "displayName": "秋水改（Ki-202）",
+      "nationality": "fuso",
+      "category": "rocket",
+      "year": 1945,
+      "tier": 10,
+      "massKg": 27,
+      "thrustN": 4100,
+      "refPayloadKg": 16,
+      "maxSpeedMps": 101,
+      "turnRateDegPerSec": 84,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 16.5,
+      "reqMpMax": 152,
+      "reqMpRegenPerSec": 7,
+      "prerequisiteStrikerIds": ["j8m_shusui"],
+      "requiresMissionId": "mission_31",
+      "unlockCost": {
+        "supplyPoints": 33500,
+        "coreSalvage": 112
+      },
+      "visualId": "vis.striker.v_ki202_shusui_kai",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 24,
+        "superAccelHeatPerSec": 38,
+        "coolPerSec": 10,
+        "overheatThreshold": 68,
+        "faultChancePerSec": 0.5,
+        "faultDurationSec": 8,
+        "faultSpeedMul": 0.4,
+        "superAccelBonusMul": 1.2,
+        "wearPerFault": 8
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
+      "id": "j4m_senden",
+      "displayName": "閃電 J4M",
+      "nationality": "fuso",
+      "category": "land_single",
+      "year": 1944,
+      "tier": 8,
+      "massKg": 33,
+      "thrustN": 2900,
+      "refPayloadKg": 30,
+      "maxSpeedMps": 83,
+      "turnRateDegPerSec": 90,
+      "boostSpeedMul": 1.22,
+      "boostMpPerSec": 7.6,
+      "reqMpMax": 130,
+      "reqMpRegenPerSec": 6,
+      "prerequisiteStrikerIds": ["j2m_raiden"],
+      "requiresMissionId": "mission_23",
+      "unlockCost": {
+        "supplyPoints": 18450,
+        "coreSalvage": 62
+      },
+      "visualId": "vis.striker.v_j4m_senden",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 13,
+        "superAccelHeatPerSec": 24,
+        "coolPerSec": 14,
+        "overheatThreshold": 70,
+        "faultChancePerSec": 0.3,
+        "faultDurationSec": 6,
+        "faultSpeedMul": 0.65,
+        "superAccelBonusMul": 1
+      }
+    },
+    {
+      "id": "j5n_tenrai",
+      "displayName": "天雷 J5N",
+      "nationality": "fuso",
+      "category": "land_twin",
+      "year": 1944,
+      "tier": 7,
+      "massKg": 39,
+      "thrustN": 2500,
+      "refPayloadKg": 36,
+      "maxSpeedMps": 71.5,
+      "turnRateDegPerSec": 80,
+      "boostSpeedMul": 1.22,
+      "boostMpPerSec": 5,
+      "reqMpMax": 90,
+      "reqMpRegenPerSec": 4.1,
+      "prerequisiteStrikerIds": ["j1n1s_gekko"],
+      "requiresMissionId": "mission_18",
+      "unlockCost": {
+        "supplyPoints": 14450,
+        "coreSalvage": 48
+      },
+      "visualId": "vis.striker.v_j5n_tenrai",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 13,
+        "superAccelHeatPerSec": 24,
+        "coolPerSec": 14,
+        "overheatThreshold": 70,
+        "faultChancePerSec": 0.3,
+        "faultDurationSec": 6,
+        "faultSpeedMul": 0.65,
+        "superAccelBonusMul": 1
+      }
+    },
+    {
+      "id": "ki87",
+      "displayName": "Ki-87",
+      "nationality": "fuso",
+      "category": "land_single",
+      "year": 1945,
+      "tier": 9,
+      "massKg": 38,
+      "thrustN": 2850,
+      "refPayloadKg": 31,
+      "maxSpeedMps": 82,
+      "turnRateDegPerSec": 84,
+      "boostSpeedMul": 1.22,
+      "boostMpPerSec": 8,
+      "reqMpMax": 132,
+      "reqMpRegenPerSec": 6.1,
+      "prerequisiteStrikerIds": ["ki84_hayate"],
+      "requiresMissionId": "mission_23",
+      "unlockCost": {
+        "supplyPoints": 23350,
+        "coreSalvage": 78
+      },
+      "visualId": "vis.striker.v_ki87",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 13,
+        "superAccelHeatPerSec": 24,
+        "coolPerSec": 14,
+        "overheatThreshold": 70,
+        "faultChancePerSec": 0.3,
+        "faultDurationSec": 6,
+        "faultSpeedMul": 0.65,
+        "superAccelBonusMul": 1
+      }
+    },
+    {
+      "id": "ki94_ii",
+      "displayName": "Ki-94-II",
+      "nationality": "fuso",
+      "category": "land_single",
+      "year": 1945,
+      "tier": 9,
+      "massKg": 37,
+      "thrustN": 2850,
+      "refPayloadKg": 30,
+      "maxSpeedMps": 84.5,
+      "turnRateDegPerSec": 86,
+      "boostSpeedMul": 1.22,
+      "boostMpPerSec": 7.8,
+      "reqMpMax": 134,
+      "reqMpRegenPerSec": 6.2,
+      "prerequisiteStrikerIds": ["ki84_hayate"],
+      "requiresMissionId": "mission_23",
+      "unlockCost": {
+        "supplyPoints": 23350,
+        "coreSalvage": 78
+      },
+      "visualId": "vis.striker.v_ki94_ii",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 13,
+        "superAccelHeatPerSec": 24,
+        "coolPerSec": 14,
+        "overheatThreshold": 70,
+        "faultChancePerSec": 0.3,
+        "faultDurationSec": 6,
+        "faultSpeedMul": 0.65,
+        "superAccelBonusMul": 1
+      }
+    },
+    {
+      "id": "ki64",
+      "displayName": "Ki-64",
+      "nationality": "fuso",
+      "category": "land_single",
+      "year": 1943,
+      "tier": 6,
+      "massKg": 37,
+      "thrustN": 2600,
+      "refPayloadKg": 24,
+      "maxSpeedMps": 81,
+      "turnRateDegPerSec": 78,
+      "boostSpeedMul": 1.22,
+      "boostMpPerSec": 8.5,
+      "reqMpMax": 120,
+      "reqMpRegenPerSec": 5.5,
+      "prerequisiteStrikerIds": ["ki61_hien"],
+      "requiresMissionId": "mission_13",
+      "unlockCost": {
+        "supplyPoints": 11000,
+        "coreSalvage": 37
+      },
+      "visualId": "vis.striker.v_ki64",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 13,
+        "superAccelHeatPerSec": 24,
+        "coolPerSec": 14,
+        "overheatThreshold": 70,
+        "faultChancePerSec": 0.3,
+        "faultDurationSec": 6,
+        "faultSpeedMul": 0.65,
+        "superAccelBonusMul": 1
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
+      "id": "he280",
+      "displayName": "He 280",
+      "nationality": "karlsland",
+      "category": "jet",
+      "year": 1941,
+      "tier": 6,
+      "massKg": 31,
+      "thrustN": 2900,
+      "refPayloadKg": 24,
+      "maxSpeedMps": 90,
+      "turnRateDegPerSec": 92,
+      "boostSpeedMul": 1.35,
+      "boostMpPerSec": 11,
+      "reqMpMax": 120,
+      "reqMpRegenPerSec": 5.5,
+      "prerequisiteStrikerIds": ["bf109f"],
+      "requiresMissionId": "mission_13",
+      "unlockCost": {
+        "supplyPoints": 12150,
+        "coreSalvage": 41
+      },
+      "visualId": "vis.striker.v_he280",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 19,
+        "superAccelHeatPerSec": 30,
+        "coolPerSec": 12,
+        "overheatThreshold": 75,
+        "faultChancePerSec": 0.42,
+        "faultDurationSec": 6,
+        "faultSpeedMul": 0.5,
+        "superAccelBonusMul": 1.2,
+        "wearPerFault": 5
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
+      "id": "me263",
+      "displayName": "Me 263",
+      "nationality": "karlsland",
+      "category": "rocket",
+      "year": 1945,
+      "tier": 9,
+      "massKg": 24,
+      "thrustN": 4100,
+      "refPayloadKg": 18,
+      "maxSpeedMps": 105,
+      "turnRateDegPerSec": 90,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 15.5,
+      "reqMpMax": 162,
+      "reqMpRegenPerSec": 7.5,
+      "prerequisiteStrikerIds": ["me163"],
+      "requiresMissionId": "mission_27",
+      "unlockCost": {
+        "supplyPoints": 26300,
+        "coreSalvage": 88
+      },
+      "visualId": "vis.striker.v_me263",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 24,
+        "superAccelHeatPerSec": 38,
+        "coolPerSec": 10,
+        "overheatThreshold": 68,
+        "faultChancePerSec": 0.5,
+        "faultDurationSec": 8,
+        "faultSpeedMul": 0.4,
+        "superAccelBonusMul": 1.2,
+        "wearPerFault": 8
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
+      "id": "ba349",
+      "displayName": "Ba 349 毒蛇",
+      "nationality": "karlsland",
+      "category": "rocket",
+      "year": 1945,
+      "tier": 9,
+      "massKg": 19,
+      "thrustN": 4300,
+      "refPayloadKg": 20,
+      "maxSpeedMps": 106,
+      "turnRateDegPerSec": 70,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 19,
+      "reqMpMax": 158,
+      "reqMpRegenPerSec": 7.3,
+      "prerequisiteStrikerIds": ["me163"],
+      "requiresMissionId": "mission_27",
+      "unlockCost": {
+        "supplyPoints": 26300,
+        "coreSalvage": 88
+      },
+      "visualId": "vis.striker.v_ba349",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 24,
+        "superAccelHeatPerSec": 38,
+        "coolPerSec": 10,
+        "overheatThreshold": 68,
+        "faultChancePerSec": 0.5,
+        "faultDurationSec": 8,
+        "faultSpeedMul": 0.4,
+        "superAccelBonusMul": 1.2,
+        "wearPerFault": 8
+      },
+      "lowSpeed": {
+        "ratio": 0.55,
+        "turnMul": 0.6
+      }
+    },
+    {
+      "id": "me309",
+      "displayName": "Me 309",
+      "nationality": "karlsland",
+      "category": "land_single",
+      "year": 1942,
+      "tier": 5,
+      "massKg": 33,
+      "thrustN": 2500,
+      "refPayloadKg": 28,
+      "maxSpeedMps": 77,
+      "turnRateDegPerSec": 84,
+      "boostSpeedMul": 1.22,
+      "boostMpPerSec": 6.6,
+      "reqMpMax": 104,
+      "reqMpRegenPerSec": 4.8,
+      "prerequisiteStrikerIds": ["bf109g2"],
+      "requiresMissionId": "mission_08",
+      "unlockCost": {
+        "supplyPoints": 8350,
+        "coreSalvage": 28
+      },
+      "visualId": "vis.striker.v_me309",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 13,
+        "superAccelHeatPerSec": 24,
+        "coolPerSec": 14,
+        "overheatThreshold": 70,
+        "faultChancePerSec": 0.3,
+        "faultDurationSec": 6,
+        "faultSpeedMul": 0.65,
+        "superAccelBonusMul": 1
+      }
+    },
+    {
+      "id": "ta283",
+      "displayName": "Ta 283",
+      "nationality": "karlsland",
+      "category": "rocket",
+      "year": 1945,
+      "tier": 10,
+      "massKg": 30,
+      "thrustN": 4200,
+      "refPayloadKg": 24,
+      "maxSpeedMps": 108,
+      "turnRateDegPerSec": 82,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 18,
+      "reqMpMax": 182,
+      "reqMpRegenPerSec": 8.4,
+      "prerequisiteStrikerIds": ["me163"],
+      "requiresMissionId": "mission_36",
+      "unlockCost": {
+        "supplyPoints": 33500,
+        "coreSalvage": 112
+      },
+      "visualId": "vis.striker.v_ta283",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 24,
+        "superAccelHeatPerSec": 38,
+        "coolPerSec": 10,
+        "overheatThreshold": 68,
+        "faultChancePerSec": 0.5,
+        "faultDurationSec": 8,
+        "faultSpeedMul": 0.4,
+        "superAccelBonusMul": 1.2,
+        "wearPerFault": 8
+      },
+      "lowSpeed": {
+        "ratio": 0.55,
+        "turnMul": 0.6
+      }
+    },
+    {
+      "id": "e381",
+      "displayName": "Arado E.381",
+      "nationality": "karlsland",
+      "category": "rocket",
+      "year": 1944,
+      "tier": 8,
+      "massKg": 17,
+      "thrustN": 3700,
+      "refPayloadKg": 10,
+      "maxSpeedMps": 106,
+      "turnRateDegPerSec": 76,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 16,
+      "reqMpMax": 145,
+      "reqMpRegenPerSec": 6.7,
+      "prerequisiteStrikerIds": ["me163"],
+      "requiresMissionId": "mission_23",
+      "unlockCost": {
+        "supplyPoints": 20750,
+        "coreSalvage": 69
+      },
+      "visualId": "vis.striker.v_e381",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 24,
+        "superAccelHeatPerSec": 38,
+        "coolPerSec": 10,
+        "overheatThreshold": 68,
+        "faultChancePerSec": 0.5,
+        "faultDurationSec": 8,
+        "faultSpeedMul": 0.4,
+        "superAccelBonusMul": 1.2,
+        "wearPerFault": 8
+      },
+      "lowSpeed": {
+        "ratio": 0.55,
+        "turnMul": 0.6
+      }
+    },
+    {
+      "id": "xp79b",
+      "displayName": "XP-79B",
+      "nationality": "liberion",
+      "category": "jet",
+      "year": 1945,
+      "tier": 9,
+      "massKg": 31,
+      "thrustN": 3600,
+      "refPayloadKg": 26,
+      "maxSpeedMps": 97,
+      "turnRateDegPerSec": 78,
+      "boostSpeedMul": 1.35,
+      "boostMpPerSec": 11,
+      "reqMpMax": 160,
+      "reqMpRegenPerSec": 7.4,
+      "prerequisiteStrikerIds": ["p59_airacomet"],
+      "requiresMissionId": "mission_31",
+      "unlockCost": {
+        "supplyPoints": 26300,
+        "coreSalvage": 88
+      },
+      "visualId": "vis.striker.v_xp79b",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 14,
+        "superAccelHeatPerSec": 24,
+        "coolPerSec": 12,
+        "overheatThreshold": 82,
+        "faultChancePerSec": 0.25,
+        "faultDurationSec": 4,
+        "faultSpeedMul": 0.5,
+        "superAccelBonusMul": 1.2,
+        "spoolSec": 1.5,
+        "wearPerFault": 2
+      },
+      "lowSpeed": {
+        "ratio": 0.55,
+        "turnMul": 0.6
+      }
+    },
+    {
+      "id": "xp56",
+      "displayName": "XP-56 黑色子彈",
+      "nationality": "liberion",
+      "category": "land_single",
+      "year": 1943,
+      "tier": 6,
+      "massKg": 37,
+      "thrustN": 2600,
+      "refPayloadKg": 30,
+      "maxSpeedMps": 80,
+      "turnRateDegPerSec": 82,
+      "boostSpeedMul": 1.22,
+      "boostMpPerSec": 7,
+      "reqMpMax": 118,
+      "reqMpRegenPerSec": 5.4,
+      "prerequisiteStrikerIds": ["p39_airacobra"],
+      "requiresMissionId": "mission_13",
+      "unlockCost": {
+        "supplyPoints": 11000,
+        "coreSalvage": 37
+      },
+      "visualId": "vis.striker.v_xp56",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 13,
+        "superAccelHeatPerSec": 24,
+        "coolPerSec": 14,
+        "overheatThreshold": 70,
+        "faultChancePerSec": 0.3,
+        "faultDurationSec": 6,
+        "faultSpeedMul": 0.65,
+        "superAccelBonusMul": 1
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
+      "id": "xp77",
+      "displayName": "XP-77",
+      "nationality": "liberion",
+      "category": "land_single",
+      "year": 1944,
+      "tier": 7,
+      "massKg": 19,
+      "thrustN": 1700,
+      "refPayloadKg": 12,
+      "maxSpeedMps": 66,
+      "turnRateDegPerSec": 118,
+      "boostSpeedMul": 1.22,
+      "boostMpPerSec": 5,
+      "reqMpMax": 70,
+      "reqMpRegenPerSec": 3.2,
+      "prerequisiteStrikerIds": ["p40_warhawk"],
+      "requiresMissionId": "mission_18",
+      "unlockCost": {
+        "supplyPoints": 14450,
+        "coreSalvage": 48
+      },
+      "visualId": "vis.striker.v_xp77",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 9,
+        "superAccelHeatPerSec": 18,
+        "coolPerSec": 14,
+        "overheatThreshold": 85,
+        "faultChancePerSec": 0.12,
+        "faultDurationSec": 4,
+        "faultSpeedMul": 0.75,
+        "superAccelBonusMul": 1
+      }
+    },
+    {
+      "id": "xp62",
+      "displayName": "XP-62",
+      "nationality": "liberion",
+      "category": "land_single",
+      "year": 1943,
+      "tier": 6,
+      "massKg": 43,
+      "thrustN": 2900,
+      "refPayloadKg": 42,
+      "maxSpeedMps": 80.5,
+      "turnRateDegPerSec": 80,
+      "boostSpeedMul": 1.22,
+      "boostMpPerSec": 8,
+      "reqMpMax": 130,
+      "reqMpRegenPerSec": 6,
+      "prerequisiteStrikerIds": ["p47_thunderbolt"],
+      "requiresMissionId": "mission_13",
+      "unlockCost": {
+        "supplyPoints": 11000,
+        "coreSalvage": 37
+      },
+      "visualId": "vis.striker.v_xp62",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 13,
+        "superAccelHeatPerSec": 24,
+        "coolPerSec": 14,
+        "overheatThreshold": 70,
+        "faultChancePerSec": 0.3,
+        "faultDurationSec": 6,
+        "faultSpeedMul": 0.65,
+        "superAccelBonusMul": 1
+      }
+    },
+    {
+      "id": "e28_39",
+      "displayName": "格洛斯特 E.28/39",
+      "nationality": "britannia",
+      "category": "jet",
+      "year": 1941,
+      "tier": 6,
+      "massKg": 24,
+      "thrustN": 2700,
+      "refPayloadKg": 10,
+      "maxSpeedMps": 83,
+      "turnRateDegPerSec": 102,
+      "boostSpeedMul": 1.35,
+      "boostMpPerSec": 10,
+      "reqMpMax": 105,
+      "reqMpRegenPerSec": 4.8,
+      "prerequisiteStrikerIds": ["spitfire_mk5"],
+      "requiresMissionId": "mission_13",
+      "unlockCost": {
+        "supplyPoints": 12150,
+        "coreSalvage": 41
+      },
+      "visualId": "vis.striker.v_e28_39",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 19,
+        "superAccelHeatPerSec": 30,
+        "coolPerSec": 12,
+        "overheatThreshold": 75,
+        "faultChancePerSec": 0.42,
+        "faultDurationSec": 6,
+        "faultSpeedMul": 0.5,
+        "superAccelBonusMul": 1.2,
+        "wearPerFault": 5
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
+      "id": "m52",
+      "displayName": "Miles M.52",
+      "nationality": "britannia",
+      "category": "jet",
+      "year": 1945,
+      "tier": 9,
+      "massKg": 34,
+      "thrustN": 4200,
+      "refPayloadKg": 10,
+      "maxSpeedMps": 112,
+      "turnRateDegPerSec": 68,
+      "boostSpeedMul": 1.35,
+      "boostMpPerSec": 16,
+      "reqMpMax": 188,
+      "reqMpRegenPerSec": 8.6,
+      "prerequisiteStrikerIds": ["meteor_f1"],
+      "requiresMissionId": "mission_31",
+      "unlockCost": {
+        "supplyPoints": 26300,
+        "coreSalvage": 88
+      },
+      "visualId": "vis.striker.v_m52",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 17,
+        "superAccelHeatPerSec": 28,
+        "coolPerSec": 11,
+        "overheatThreshold": 76,
+        "faultChancePerSec": 0.36,
+        "faultDurationSec": 5,
+        "faultSpeedMul": 0.5,
+        "superAccelBonusMul": 1.3,
+        "spoolSec": 4,
+        "wearPerFault": 4
+      },
+      "lowSpeed": {
+        "ratio": 0.55,
+        "turnMul": 0.6
+      }
+    },
+    {
+      "id": "spiteful",
+      "displayName": "怨恨 Spiteful",
+      "nationality": "britannia",
+      "category": "land_single",
+      "year": 1944,
+      "tier": 7,
+      "massKg": 30,
+      "thrustN": 2800,
+      "refPayloadKg": 24,
+      "maxSpeedMps": 85,
+      "turnRateDegPerSec": 96,
+      "boostSpeedMul": 1.22,
+      "boostMpPerSec": 7.6,
+      "reqMpMax": 126,
+      "reqMpRegenPerSec": 5.8,
+      "prerequisiteStrikerIds": ["spitfire_mk14"],
+      "requiresMissionId": "mission_18",
+      "unlockCost": {
+        "supplyPoints": 14450,
+        "coreSalvage": 48
+      },
+      "visualId": "vis.striker.v_spiteful",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 9,
+        "superAccelHeatPerSec": 18,
+        "coolPerSec": 14,
+        "overheatThreshold": 85,
+        "faultChancePerSec": 0.12,
+        "faultDurationSec": 4,
+        "faultSpeedMul": 0.75,
+        "superAccelBonusMul": 1
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
+      "id": "bi1",
+      "displayName": "BI-1 火箭攔截機",
+      "nationality": "orussia",
+      "category": "rocket",
+      "year": 1942,
+      "tier": 6,
+      "massKg": 20,
+      "thrustN": 3400,
+      "refPayloadKg": 14,
+      "maxSpeedMps": 90,
+      "turnRateDegPerSec": 92,
+      "boostSpeedMul": 1.6,
+      "boostMpPerSec": 18,
+      "reqMpMax": 110,
+      "reqMpRegenPerSec": 5.1,
+      "prerequisiteStrikerIds": ["yak1"],
+      "requiresMissionId": "mission_13",
+      "unlockCost": {
+        "supplyPoints": 12300,
+        "coreSalvage": 41
+      },
+      "visualId": "vis.striker.v_bi1",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 24,
+        "superAccelHeatPerSec": 38,
+        "coolPerSec": 10,
+        "overheatThreshold": 68,
+        "faultChancePerSec": 0.5,
+        "faultDurationSec": 8,
+        "faultSpeedMul": 0.4,
+        "superAccelBonusMul": 1.2,
+        "wearPerFault": 8
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
+      "id": "caproni_n1",
+      "displayName": "卡普羅尼-坎皮尼 N.1",
+      "nationality": "romagna",
+      "category": "jet",
+      "year": 1940,
+      "tier": 5,
+      "massKg": 36,
+      "thrustN": 1800,
+      "refPayloadKg": 8,
+      "maxSpeedMps": 50,
+      "turnRateDegPerSec": 70,
+      "boostSpeedMul": 1.35,
+      "boostMpPerSec": 8,
+      "reqMpMax": 55,
+      "reqMpRegenPerSec": 2.5,
+      "prerequisiteStrikerIds": ["c200"],
+      "requiresMissionId": "mission_08",
+      "unlockCost": {
+        "supplyPoints": 9200,
+        "coreSalvage": 31
+      },
+      "visualId": "vis.striker.v_caproni_n1",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 10,
+        "superAccelHeatPerSec": 16,
+        "coolPerSec": 13,
+        "overheatThreshold": 85,
+        "faultChancePerSec": 0.15,
+        "faultDurationSec": 4,
+        "faultSpeedMul": 0.75,
+        "superAccelBonusMul": 1.15,
+        "wearPerFault": 1
+      }
+    },
+    {
+      "id": "r2y2_keiun_kai2",
+      "displayName": "噴射式景雲改二",
+      "nationality": "fuso",
+      "category": "jet",
+      "year": 1945,
+      "tier": 10,
+      "massKg": 42.4,
+      "thrustN": 4140,
+      "refPayloadKg": 33,
+      "maxSpeedMps": 103.5,
+      "turnRateDegPerSec": 63,
+      "boostSpeedMul": 1.35,
+      "boostMpPerSec": 11,
+      "reqMpMax": 168,
+      "reqMpRegenPerSec": 7.7,
+      "prerequisiteStrikerIds": ["r2y2_keiun_kai"],
+      "requiresMissionId": "mission_36",
+      "unlockCost": {
+        "supplyPoints": 33500,
+        "coreSalvage": 112
+      },
+      "visualId": "vis.striker.v_r2y2_keiun_kai2",
+      "radar": {
+        "lockRangeMul": 1.3,
+        "senseRangeM": 4000,
+        "senseCount": 3
+      },
+      "variantOf": "r2y_keiun",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 17,
+        "superAccelHeatPerSec": 28,
+        "coolPerSec": 11,
+        "overheatThreshold": 76,
+        "faultChancePerSec": 0.36,
+        "faultDurationSec": 5,
+        "faultSpeedMul": 0.5,
+        "superAccelBonusMul": 1.3,
+        "spoolSec": 4,
+        "wearPerFault": 4
+      },
+      "lowSpeed": {
+        "ratio": 0.5,
+        "turnMul": 0.75
+      }
+    },
+    {
+      "id": "r2y2_keiun_kai3",
+      "displayName": "噴射式景雲改三",
+      "nationality": "fuso",
+      "category": "jet",
+      "year": 1945,
+      "tier": 10,
+      "massKg": 43.7,
+      "thrustN": 4390,
+      "refPayloadKg": 35,
+      "maxSpeedMps": 106.7,
+      "turnRateDegPerSec": 61,
+      "boostSpeedMul": 1.35,
+      "boostMpPerSec": 12.2,
+      "reqMpMax": 178,
+      "reqMpRegenPerSec": 8.1,
+      "prerequisiteStrikerIds": ["r2y2_keiun_kai2"],
+      "requiresMissionId": "mission_36",
+      "unlockCost": {
+        "supplyPoints": 33500,
+        "coreSalvage": 112
+      },
+      "visualId": "vis.striker.v_r2y2_keiun_kai3",
+      "radar": {
+        "lockRangeMul": 1.3,
+        "senseRangeM": 4000,
+        "senseCount": 3
+      },
+      "variantOf": "r2y_keiun",
+      "variantClass": "paper",
+      "jetEngine": {
+        "heatPerSec": 17,
+        "superAccelHeatPerSec": 28,
+        "coolPerSec": 11,
+        "overheatThreshold": 76,
+        "faultChancePerSec": 0.36,
+        "faultDurationSec": 5,
+        "faultSpeedMul": 0.5,
+        "superAccelBonusMul": 1.3,
+        "spoolSec": 4,
+        "wearPerFault": 4
+      },
+      "lowSpeed": {
+        "ratio": 0.55,
+        "turnMul": 0.6
       }
     },
     {
@@ -17836,6 +18809,89 @@
           "mpRegenMul": 1.1
         }
       ]
+    },
+    {
+      "id": "xj46_jackrabbit",
+      "displayName": "XJ-46「野兔」試製噴射腳（架空）",
+      "nationality": "liberion",
+      "tier": 7,
+      "massKg": 33,
+      "thrustN": 3800,
+      "refPayloadKg": 24,
+      "maxSpeedMps": 101,
+      "turnRateDegPerSec": 90,
+      "boostSpeedMul": 1.38,
+      "boostMpPerSec": 15,
+      "reqMpMax": 182,
+      "reqMpRegenPerSec": 8.4,
+      "prerequisiteStrikerIds": [],
+      "requiresMissionId": null,
+      "requiredCharacterTag": "pilot.jet_test",
+      "unlockCost": {
+        "supplyPoints": 0,
+        "coreSalvage": 0
+      },
+      "jetEngine": {
+        "heatPerSec": 26,
+        "superAccelHeatPerSec": 9,
+        "coolPerSec": 9,
+        "overheatThreshold": 66,
+        "faultChancePerSec": 0.65,
+        "faultDurationSec": 9,
+        "faultSpeedMul": 0.42,
+        "superAccelBonusMul": 1.3,
+        "spoolSec": 5,
+        "wearPerFault": 8
+      },
+      "lowSpeed": {
+        "ratio": 0.62,
+        "turnMul": 0.55
+      },
+      "loanOnly": true,
+      "visualId": "vis.striker.xj46_jackrabbit",
+      "category": "jet",
+      "year": 1945
+    },
+    {
+      "id": "me262v1",
+      "displayName": "試製 Me 262 V1",
+      "nationality": "karlsland",
+      "tier": 7,
+      "massKg": 34.5,
+      "thrustN": 3550,
+      "refPayloadKg": 26,
+      "maxSpeedMps": 93,
+      "turnRateDegPerSec": 94,
+      "boostSpeedMul": 1.32,
+      "boostMpPerSec": 13.5,
+      "reqMpMax": 162,
+      "reqMpRegenPerSec": 7.5,
+      "prerequisiteStrikerIds": [],
+      "requiresMissionId": null,
+      "unlockCost": {
+        "supplyPoints": 0,
+        "coreSalvage": 0
+      },
+      "jetEngine": {
+        "heatPerSec": 23,
+        "superAccelHeatPerSec": 34,
+        "coolPerSec": 10,
+        "overheatThreshold": 65,
+        "faultChancePerSec": 0.55,
+        "faultDurationSec": 7,
+        "faultSpeedMul": 0.48,
+        "superAccelBonusMul": 1.15,
+        "spoolSec": 4.5,
+        "wearPerFault": 6
+      },
+      "lowSpeed": {
+        "ratio": 0.56,
+        "turnMul": 0.68
+      },
+      "loanOnly": true,
+      "visualId": "vis.striker.me262v1",
+      "category": "jet",
+      "year": 1941
     }
   ]
 }

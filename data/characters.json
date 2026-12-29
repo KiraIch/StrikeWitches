@@ -200,7 +200,8 @@
       "gripLimitKg": 60,
       "strengthOffset": 0.5,
       "tags": [
-        "strength.superhuman"
+        "strength.superhuman",
+        "weapon.dual"
       ],
       "ability": {
         "type": "strength_burst",
@@ -965,7 +966,7 @@
       "displayName": "雁淵孝美",
       "nationality": "fuso",
       "familiar": "丹頂鶴",
-      "unit": "507",
+      "unit": "508",
       "drawbackSummary": "耗魔極劇且持續反噬扣血、施放期間護盾大幅削弱",
       "availability": "mvp",
       "requiresMissionId": "mission_03",

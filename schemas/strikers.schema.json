@@ -217,6 +217,7 @@
             }
           },
           "universalAffinity": { "type": "boolean", "description": "跨國相容：任何角色都享有同國籍補正" },
+          "loanOnly": { "type": "boolean", "description": "任務借用限定：不進研發樹、不可購買或改裝，只由任務 restrictions.loanStrikerId 出借" },
           "radar": {
             "type": "object",
             "additionalProperties": false,

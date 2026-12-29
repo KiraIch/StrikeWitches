@@ -30,6 +30,7 @@ export interface TouchLayout {
 const STICK_ZONE = 0.45;
 /** Extra touch slop around a button, in CSS px. */
 const HIT_SLOP = 6;
+const LOOK_DRAG: ReadonlySet<string> = new Set(['look', 'fire', 'boost', 'up', 'down', 'brake']);
 
 /**
  * 02 §2.3 touch layout. The cluster is anchored to the bottom-right safe corner: [left of it, above it, radius].
@@ -129,8 +130,8 @@ export class TouchControls {
   move(pointerId: number, x: number, y: number): void {
     const finger = this.fingers.get(pointerId);
     if (!finger) return;
-    // Dragging from the fire button also turns the view, so one thumb can track while shooting.
-    if (finger.role === 'look' || finger.role === 'fire') {
+    // A thumb holding an action still turns the view, so it can track while shooting, boosting or climbing.
+    if (LOOK_DRAG.has(finger.role)) {
       this.lookDx += x - finger.x;
       this.lookDy += y - finger.y;
     }

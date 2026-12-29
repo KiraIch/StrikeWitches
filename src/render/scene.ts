@@ -76,6 +76,8 @@ export class SceneView {
   private readonly enemyLayer: EnemyLayer;
   private readonly combatLayer: CombatLayer;
   private readonly wing: { body: THREE.Group; view: WitchView; flyer: { player: Flyer } }[] = [];
+  private rivalActor: { body: THREE.Group; view: WitchView; flyer: { player: Flyer } } | null = null;
+  private rivalSmokeClock = 0;
   readonly threats: ScreenThreat[] = [];
   /** Screen markers for the locked enemy, its intercept point and revealed cores. */
   lock: Marker | null = null;
@@ -106,7 +108,11 @@ export class SceneView {
   zone: Marker | null = null;
   /** Screen position of the recon point still to scan. */
   recon: Marker | null = null;
+  /** Screen position of the next race gate and the rival racer. */
+  checkpoint: Marker | null = null;
+  rival: Marker | null = null;
   private reconBeacon: THREE.Group | null = null;
+  private raceBeacon: THREE.Group | null = null;
   /** Screen position of the point straight ahead of the body. */
   readonly nose: Marker = { x: 0, y: 0, visible: false };
 
@@ -165,6 +171,7 @@ export class SceneView {
     this.enemyLayer = new EnemyLayer(this.scene, registry, character.shieldRadiusM, this.particles, this.reduceFlashes, budget.shards);
     this.combatLayer = new CombatLayer(this.scene, registry);
     this.buildWing(world);
+    this.buildRival(world);
     this.chargeRing = new THREE.Mesh(
       new THREE.RingGeometry(0.85, 1, 6),
       new THREE.MeshBasicMaterial({ color: '#8fffd0', side: THREE.DoubleSide, forceSinglePass: true, transparent: true, depthTest: false }),
@@ -229,6 +236,21 @@ export class SceneView {
       this.reconBeacon.position.set(...first.centerM);
       this.scene.add(this.reconBeacon);
     }
+    const firstGate = mission.objective.checkpoints?.[0];
+    if (firstGate) {
+      this.raceBeacon = new THREE.Group();
+      const outer = new THREE.Mesh(
+        new THREE.TorusGeometry(firstGate.radiusM, 4.5, 6, 40),
+        new THREE.MeshBasicMaterial({ color: '#ffd45e', transparent: true, opacity: 0.85, depthWrite: false }),
+      );
+      const inner = new THREE.Mesh(
+        new THREE.TorusGeometry(firstGate.radiusM * 0.82, 2.2, 4, 32),
+        new THREE.MeshBasicMaterial({ color: '#7dfff0', transparent: true, opacity: 0.55, depthWrite: false }),
+      );
+      this.raceBeacon.add(outer, inner);
+      this.raceBeacon.position.set(...firstGate.centerM);
+      this.scene.add(this.raceBeacon);
+    }
     for (const miasma of mission.miasmaZones) {
       const cloud = new THREE.Mesh(
         new THREE.IcosahedronGeometry(miasma.radiusM, 4),
@@ -262,6 +284,14 @@ export class SceneView {
     if (this.reconBeacon) {
       this.reconBeacon.visible = !!point;
       if (point) this.reconBeacon.position.set(...point.centerM);
+    }
+    const gate = mission.objective.checkpoints?.[state.raceIndex ?? 0];
+    if (this.raceBeacon) {
+      this.raceBeacon.visible = !!gate;
+      if (gate) {
+        this.raceBeacon.position.set(...gate.centerM);
+        this.raceBeacon.lookAt(this.camera.position);
+      }
     }
     const spent = state.usesLeft <= 0;
     const filled = state.dwellSec / mission.resupplyZone.dwellSec;
@@ -384,6 +414,54 @@ export class SceneView {
       flyer.player.velocity = w.velocity;
       view.update(flyer, dt);
     });
+  }
+
+  private buildRival(world: WorldState): void {
+    const r = world.mission?.rival;
+    if (!r) return;
+    const data = this.registry.character(r.characterId);
+    const body = new THREE.Group();
+    const part = (id: string) => {
+      const node = this.library.node(id);
+      body.add(node);
+      return node;
+    };
+    const unit = this.registry.striker(r.strikerId).visualId;
+    const look = this.registry.visuals.characters.find((c) => c.assetId === data.visualId);
+    const view = new WitchView(
+      part(data.visualId), [part(unit), part(unit)], [part(this.registry.weapon(data.defaultLoadout.mainWeaponId).visualId)],
+      null, look?.idle ?? 'still', look?.leanDeg ?? 0, 0.4,
+    );
+    const flyer = {
+      player: {
+        flightState: 'BOOST' as const, flightTimer: 0, shieldState: 'DOWN' as const, recoilPitchDeg: 0,
+        orientation: r.orientation, velocity: r.velocity, weapons: { main: { reloadTimer: 0 }, secondary: null },
+      },
+    };
+    this.rivalActor = { body, view, flyer };
+    this.scene.add(body);
+  }
+
+  private updateRival(world: WorldState, alpha: number, dt: number): void {
+    const r = world.mission?.rival;
+    if (!r || !this.rivalActor) return;
+    const { body, view, flyer } = this.rivalActor;
+    const { previous: a, position: b } = r;
+    body.position.set(a.x + (b.x - a.x) * alpha, a.y + (b.y - a.y) * alpha, a.z + (b.z - a.z) * alpha);
+    body.quaternion.set(r.orientation.x, r.orientation.y, r.orientation.z, r.orientation.w);
+    flyer.player.flightState = r.phase === 'burst' ? 'BOOST' : 'CRUISE';
+    flyer.player.orientation = r.orientation;
+    flyer.player.velocity = r.velocity;
+    view.update(flyer, dt);
+    this.rivalSmokeClock += dt;
+    if (this.rivalSmokeClock >= 0.08) {
+      this.rivalSmokeClock = 0;
+      const color = r.phase === 'fault' ? '#50555c' : '#ff9c4a';
+      this.particles.emit(
+        { x: body.position.x, y: body.position.y, z: body.position.z },
+        { count: r.phase === 'fault' ? 3 : 2, speed: r.phase === 'fault' ? 4 : 2, life: r.phase === 'fault' ? 1.1 : 0.4, color, drift: { x: 0, y: r.phase === 'fault' ? 6 : 0, z: 0 } },
+      );
+    }
   }
 
   /** A blast: sparks over its reach and a kick. */
@@ -623,6 +701,7 @@ export class SceneView {
     this.updateUltimate(world, position, frameSec);
     this.combatLayer.update(world);
     this.updateWing(world, alpha, worldSec);
+    this.updateRival(world, alpha, worldSec);
     this.enemyLayer.update(world, position, toQuat(orientation), frameSec);
     this.applyShake(worldSec);
     this.camera.updateMatrixWorld();
@@ -633,6 +712,10 @@ export class SceneView {
     this.zone = zone ? this.project(v3(...zone.centerM)) : null;
     const recon = this.options.mission?.objective.reconPoints?.[world.mission?.reconIndex ?? 0];
     this.recon = recon ? this.project(v3(...recon.centerM)) : null;
+    const gate = this.options.mission?.objective.checkpoints?.[world.mission?.raceIndex ?? 0];
+    this.checkpoint = gate ? this.project(v3(...gate.centerM)) : null;
+    const rival = world.mission?.rival;
+    this.rival = rival ? this.project(rival.position) : null;
     const ahead = rotate(orientation, FORWARD);
     const point = new THREE.Vector3(ahead.x, ahead.y, ahead.z).multiplyScalar(1000).add(position).project(this.camera);
     this.nose.visible = point.z < 1;

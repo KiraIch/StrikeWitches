@@ -4,6 +4,7 @@ import type { NodeStatus, StrikerGroup } from '../../hangar/tree';
 import { isCostEffect } from '../../data/crossCheck';
 import type { TwrGrade } from '../../hangar/panel';
 import type { LoadoutError } from '../../hangar/rules';
+import type { MissionError } from '../../hangar/sortieRules';
 import type { Loaded } from '../../save/save';
 
 /** What to tell the player about the save after loading; empty when all is well. */
@@ -93,11 +94,13 @@ export const STATUS: Record<NodeStatus, string> = {
 /** A tagged item nobody in the squad can use yet. */
 export const NO_PILOT = '⚠ 目前無隊員可用';
 
-export const ERROR_TEXT: Record<LoadoutError, string> = {
+export const ERROR_TEXT: Record<LoadoutError | MissionError, string> = {
+  E_LEADER_RESTRICTED: '此任務限定的角色尚未加入，或目前角色不能出戰',
+  E_STRIKER_RESTRICTED: '此任務限定機型，目前機型不能出擊',
   E_NOT_UNLOCKED: '有尚未解鎖的角色、機型、武器或彈種',
   E_RESERVED_CHARACTER: '此角色尚未開放',
   E_SLOT_MISMATCH: '武器裝在不支援的欄位',
-  E_DUAL_NOT_ALLOWED: '主武器不可雙持',
+  E_DUAL_NOT_ALLOWED: '此角色或主武器不可雙持',
   E_TAG_REQUIRED: '此角色無法使用該武器',
   E_SECONDARY_AMMO: '副武器彈種設定不符',
   E_TWR_TOO_LOW: '推重比不足，裝備太重無法起飛',
@@ -148,6 +151,7 @@ export const END_TEXT: Record<MissionEndReason, string> = {
   defeated: '體力耗盡，撤退',
   time_limit: '超過作戰時限',
   convoy_lost: '船團損失過大',
+  rival_won: '對手率先抵達終點',
 };
 
 export const clock = (sec: number): string =>
@@ -160,6 +164,7 @@ export function objectiveText(mission: MissionData): string {
   if (type === 'survive') return `生存 ${mission.objective.surviveSec} 秒`;
   if (type === 'recon') return `偵察 ${mission.objective.reconPoints!.length} 處空域，各停留 ${mission.objective.reconDwellSec} 秒`;
   if (type === 'hunt') return `擊落指定敵種 ${mission.objective.targetCount} 架`;
+  if (type === 'race') return `競速對決：率先通過全部 ${mission.objective.checkpoints!.length} 個檢查點`;
   return type === 'destroy_core' ? '摧毀巢體核心' : '擊破所有敵機';
 }
 

@@ -18,6 +18,9 @@ const HAND = {
   vg39: { category: 'land_single', year: 1940 }, vg39bis: { category: 'land_single', year: 1941 },
   mig60: { category: 'land_single', year: 1942 }, i225: { category: 'land_single', year: 1944 },
   p80_jet: {},
+  // Lent by a side story only (loanOnly); kept as written.
+  xj46_jackrabbit: { category: 'jet', year: 1945 },
+  me262v1: { category: 'jet', year: 1941 },
 };
 /**
  * Performance on the same scale as the generated units, so research along a line never goes backwards
@@ -46,7 +49,7 @@ const BULK = ['flying_boat', 'recon_sea', 'recon_land', 'liaison'];
 const BULK_MTOW_KG = 12000;
 /** Piston fighters with a rocket booster: filed as rockets, but powerHp is the piston's horsepower. */
 const COMPOSITE = ['i250', 'su5'];
-/** Pure rocket interceptors are not in the game for now; research files keep them (composites are jets). */
+/** Pure rocket interceptors come from the tables of docs/10 (gen-variants), not from the research files. */
 const REMOVED = ['me163', 'j8m_shusui', 'bi1'];
 
 /**

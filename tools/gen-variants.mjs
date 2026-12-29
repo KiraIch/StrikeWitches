@@ -45,7 +45,9 @@ const patches = new Map(rows('patches').map(([id, ...rest]) => [id, rest]));
 const made = new Set([...rows('bases'), ...rows('units'), ...rows('variants')].map(([id]) => id));
 const folds = new Map(rows('folds'));
 // Units a previous run folded stay; every other variant is rebuilt from the tables.
-const items = json('data/strikers.json').items.filter((s) => !made.has(s.id) && (!s.variantClass || folds.has(s.id)));
+// Units a side story lends (loanOnly) stand outside the tree: no tier, gate or price is rebuilt for them.
+const lent = json('data/strikers.json').items.filter((s) => s.loanOnly);
+const items = json('data/strikers.json').items.filter((s) => !s.loanOnly && !made.has(s.id) && (!s.variantClass || folds.has(s.id)));
 const byId = new Map(items.map((s) => [s.id, s]));
 
 for (const [id, [mission, engine, low, extra]] of patches) {
@@ -75,7 +77,7 @@ const add = (s) => {
 for (const [table, variantClass] of [['bases'], ['units', 'paper']]) for (const row of rows(table)) {
   if (row.length !== 19) throw new Error(`${table}: ${row[0]} has ${row.length} fields`);
   const [id, displayName, nationality, category, pre, tier, year, spd, turn, thr, mass, pay, mul, boost, req, engine, low, mission] = row;
-  const jet = category === 'jet';
+  const jet = category === 'jet' || category === 'rocket';
   add({
     id, displayName, nationality, category, year: +year, tier: +tier,
     massKg: +mass, thrustN: +thr, refPayloadKg: +pay, maxSpeedMps: +spd, turnRateDegPerSec: +turn,
@@ -146,7 +148,7 @@ const FIXED_TIER = { j7w1_shinden: 9 };
 const yearTier = (y) => (y <= 1936 ? 1 : y <= 1938 ? 2 : y <= 1940 ? 3 : y <= 1942 ? 4 : y === 1943 ? 5 : y === 1944 ? 6 : 7);
 const baseTier = (s) => {
   if (FIXED_TIER[s.id]) return FIXED_TIER[s.id];
-  const t = yearTier(s.year) + (s.category === 'jet' ? 1 : 0) + (prototypes.has(s.id) || s.variantClass === 'paper' ? 1 : 0);
+  const t = yearTier(s.year) + (s.category === 'jet' || s.category === 'rocket' ? 1 : 0) + (prototypes.has(s.id) || s.variantClass === 'paper' ? 1 : 0);
   const planned = s.variantClass === 'paper' && s.year >= 1944 ? s.tier : 0;
   // A jet added by these tables always sits above the early American one.
   const late = made.has(s.id) && s.jetEngine?.spoolSec !== undefined ? 9 : 0;
@@ -187,9 +189,10 @@ items.forEach(settle);
 
 for (const s of items) {
   if (free(s)) continue;
-  const jet = s.category === 'jet' || s.jetEngine?.spoolSec !== undefined;
+  const rocketry = s.category === 'jet' || s.category === 'rocket';
+  const jet = rocketry || s.jetEngine?.spoolSec !== undefined;
   if (s.variantClass) {
-    s.unlockCost = cost(s.tier, s.year, s.variantClass, jet && (made.has(s.id) || s.category === 'jet'));
+    s.unlockCost = cost(s.tier, s.year, s.variantClass, jet && (made.has(s.id) || rocketry));
     continue;
   }
   const mul = (jet ? 1.4 : s.category === 'liaison' ? 0.5 : 1) * (s.id === 'j7w1_shinden' ? 1.5 : 1);
@@ -221,7 +224,7 @@ const looks = new Map(kept.map((l) => [l.assetId, l]));
 const previous = new Map(visuals.strikers.map((l) => [l.assetId, l]));
 for (const s of items.filter((x) => x.visualId.startsWith('vis.striker.v_'))) {
   const base = s.variantOf ? looks.get(byId.get(s.variantOf).visualId) : null;
-  const jet = s.jetEngine?.spoolSec !== undefined;
+  const jet = s.jetEngine?.spoolSec !== undefined || (made.has(s.id) && (s.category === 'jet' || s.category === 'rocket'));
   const old = previous.get(s.visualId);
   looks.set(s.visualId, {
     ...(base ?? { hull: HULL[s.nationality], nose: 'sharp', girth: 1, lengthScale: 1, finScale: 1, extra: 'none', pushVanes: false }),
@@ -243,7 +246,7 @@ write('data/visuals.json', read('data/visuals.json').replace(/"strikers": \[\n[\
 /** The repository's JSON style: two spaces, arrays of scalars on one line. */
 const pretty = (v) =>
   JSON.stringify(v, null, 2).replace(/\[\n\s+([^[\]{}]*?)\n\s*\]/g, (_, body) => `[${body.replace(/,\n\s+/g, ', ')}]`) + '\n';
-write('data/strikers.json', pretty({ schemaVersion: 1, items }));
+write('data/strikers.json', pretty({ schemaVersion: 1, items: [...items, ...lent] }));
 const assets = json('data/assets.json');
 assets.items = [
   ...assets.items.filter((a) => !a.id.startsWith('vis.striker.v_')),

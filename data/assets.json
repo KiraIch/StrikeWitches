@@ -1152,6 +1152,26 @@
       "source": null
     },
     {
+      "id": "vis.striker.xj46_jackrabbit",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#d8c9a8",
+        "sizeM": [0.32, 1.2, 0.32]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.me262v1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#a4aab0",
+        "sizeM": [0.32, 1.2, 0.32]
+      },
+      "source": null
+    },
+    {
       "id": "vis.enemy.neuroi_behemoth_l",
       "kind": "mesh",
       "placeholder": {
@@ -3342,6 +3362,16 @@
       "source": null
     },
     {
+      "id": "vis.striker.v_me163",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
       "id": "vis.striker.v_b6n2_tenzan",
       "kind": "mesh",
       "placeholder": {
@@ -3513,6 +3543,246 @@
     },
     {
       "id": "vis.striker.v_so8000_narval",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j8m_shusui",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki202_shusui_kai",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j4m_senden",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_j5n_tenrai",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki87",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki94_ii",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ki64",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_he280",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_me263",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ba349",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_me309",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_ta283",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_e381",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_xp79b",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_xp56",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_xp77",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_xp62",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_e28_39",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_m52",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_spiteful",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_bi1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_caproni_n1",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_r2y2_keiun_kai2",
+      "kind": "mesh",
+      "placeholder": {
+        "primitive": "cone",
+        "color": "#4a6a4a",
+        "sizeM": [0.3, 1, 0.3]
+      },
+      "source": null
+    },
+    {
+      "id": "vis.striker.v_r2y2_keiun_kai3",
       "kind": "mesh",
       "placeholder": {
         "primitive": "cone",

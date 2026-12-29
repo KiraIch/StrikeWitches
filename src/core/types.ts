@@ -144,7 +144,7 @@ export interface CharacterData {
   shieldMpMul?: number;
   /** A raised shield also blocks for escorted ships this close; absent means none. */
   shieldCoverM?: number;
-  unit?: '501' | '502' | '507';
+  unit?: '501' | '502' | '508';
   drawbackSummary?: string;
   visualId: string;
 }
@@ -234,6 +234,8 @@ export interface StrikerData {
   pilotBonus?: PilotBonus[];
   /** Turning suffers below this share of top speed. */
   lowSpeed?: { ratio: number; turnMul: number };
+  /** Lent by a mission only: never researched, bought, refitted or saved. */
+  loanOnly?: boolean;
 }
 
 export interface RangedData {
@@ -334,13 +336,32 @@ export interface AssetData {
   source: AssetSource | null;
 }
 
+/** Per-character fitting overrides for VRM models wearing procedural Striker Units. */
+export interface VrmFitConfig {
+  /** Normalized standing height in meters (default 1.55). */
+  heightM?: number;
+  /** Multiplier applied on top of the auto-fitted Striker Unit scale (default 1.0). */
+  strikerScale?: number;
+  /** Radial clearance multiplier over measured calf radius (default 1.12). */
+  strikerClearance?: number;
+  /** Vertical offset along the lower leg bone axis, in meters. */
+  strikerOffsetY?: number;
+  /** Fore/aft offset relative to the lower leg bone axis, in meters (+Z dorsal / back, -Z front). */
+  strikerOffsetZ?: number;
+  /** Extra minimum outward leg spread angle (degrees) to avoid left/right striker overlap. */
+  legSpreadDeg?: number;
+  /** Hide foot/shoe sub-meshes when bulky boots clip through the striker cowling. */
+  hideFeet?: boolean;
+}
+
 export interface AssetSource {
   /** Relative to public/assets/. */
   url: string;
-  format: 'glb' | 'png' | 'webp' | 'ktx2' | 'ogg' | 'mp3';
+  format: 'glb' | 'vrm' | 'png' | 'webp' | 'ktx2' | 'ogg' | 'mp3';
   scale: number;
   rotationDeg: [number, number, number];
   anchors: Record<string, [number, number, number]>;
+  vrmFit?: VrmFitConfig;
 }
 
 /** data/tuning.json (02 appendix A). Only the groups' key names are fixed by the schema. */
@@ -921,9 +942,39 @@ export const emptyInput = (): InputSnapshot => ({
 });
 
 export type Rank = 'S' | 'A' | 'B' | 'C';
-export type ObjectiveType = 'destroy_all' | 'protect_convoy' | 'destroy_core' | 'survive' | 'recon' | 'hunt' | 'endless';
+export type ObjectiveType = 'destroy_all' | 'protect_convoy' | 'destroy_core' | 'survive' | 'recon' | 'hunt' | 'endless' | 'race';
 export type Environment = 'channel_day' | 'channel_overcast' | 'sea_dusk' | 'storm_front' | 'night_clear';
 export type Formation = 'single' | 'line' | 'vee' | 'sphere';
+
+export interface RaceCheckpoint {
+  centerM: [number, number, number];
+  radiusM: number;
+}
+
+export interface RaceRivalData {
+  characterId: string;
+  strikerId: string;
+  spawnOffsetM?: [number, number, number];
+  cruiseSpeedMps: number;
+  boostSpeedMps: number;
+  burstSec: number;
+  faultSec: number;
+  faultSpeedMps: number;
+  gateRadiusM: number;
+}
+
+export interface RivalState {
+  characterId: string;
+  strikerId: string;
+  position: Vec3;
+  previous: Vec3;
+  orientation: Quat;
+  velocity: Vec3;
+  checkpointIndex: number;
+  phase: 'burst' | 'fault';
+  phaseTimer: number;
+  finished: boolean;
+}
 
 /** data/missions.json (04 §4.5). */
 export interface MissionData {
@@ -954,6 +1005,9 @@ export interface MissionData {
     reconDwellSec?: number;
     /** hunt only: how many targetEnemyId to shoot down. */
     targetCount?: number;
+    /** race only: ordered aerial gates and the rival racer. */
+    checkpoints?: RaceCheckpoint[];
+    rival?: RaceRivalData;
   };
   convoy: {
     count: number;
@@ -990,6 +1044,28 @@ export interface MissionData {
   events?: MissionEvent[];
   bonusObjectives?: BonusObjective[];
   tutorial?: TutorialStep[];
+  /** A character side story: outside the campaign chain, its chapters and the joins; listed apart. */
+  sideStory?: boolean;
+  restrictions?: SortieRestrictions;
+}
+
+/** Who and what may fly a mission; an absent field does not restrict. */
+export interface SortieRestrictions {
+  /** Who may lead. */
+  leaderIds?: string[];
+  /** Absent: the usual companions. */
+  wingmen?: {
+    /** 0 is a solo sortie. */
+    max: number;
+    /** Always fly (the leader excepted), joined or not, whatever the companion setting. */
+    fixedIds?: string[];
+    /** Joined characters that may fill the rest; absent means the usual choice, [] only the fixed ones. */
+    poolIds?: string[];
+  };
+  /** Only these owned units. */
+  strikerIds?: string[];
+  /** Always flown, needs no unlock and is never written to the save. */
+  loanStrikerId?: string;
 }
 
 export type MissionEvent = {
@@ -1044,7 +1120,7 @@ export interface ConvoyShip extends ActorState {
   alive: boolean;
 }
 
-export type MissionEndReason = 'cleared' | 'defeated' | 'time_limit' | 'convoy_lost';
+export type MissionEndReason = 'cleared' | 'defeated' | 'time_limit' | 'convoy_lost' | 'rival_won';
 
 export interface MissionResult {
   missionId: string;
@@ -1082,6 +1158,9 @@ export interface MissionState {
   reconSec: number;
   /** hunt: targets shot down. */
   huntKills: number;
+  /** race: player checkpoints passed, and rival state. */
+  raceIndex?: number;
+  rival?: RivalState | null;
   /** Only in missions with an optional target. */
   bounty?: { state: 'waiting' | 'active' | 'won' | 'missed'; actorId: string | null; timeLeft: number };
   /** In the order of the mission's events; only in missions that have some. */

@@ -1,7 +1,7 @@
 /** Waves, convoy, resupply zone, miasma, victory and settlement of one mission (04 §4.5, §4.6). */
 import type { EventBus } from '../core/eventBus';
 import { formationPoints } from '../core/formation';
-import { add, FORWARD, length, rotate, sub, v3 } from '../core/math';
+import { add, FORWARD, length, normalize, quatLookAt, rotate, scale, sub, v3 } from '../core/math';
 import type { DamagePort, EnemyPort } from '../core/ports';
 import { createEventStates, createMissionEvents } from './events';
 import { ratePerformance } from './score';
@@ -15,6 +15,7 @@ import type {
   MissionResult,
   MissionState,
   Rank,
+  RivalState,
   Tuning,
   WitchState,
 } from '../core/types';
@@ -43,6 +44,29 @@ export function createConvoy(mission: MissionData): ConvoyShip[] {
     hpMax: c.hpEach,
     alive: true,
   }));
+}
+
+export function createRival(mission: MissionData): RivalState | null {
+  const r = mission.objective.rival;
+  const first = mission.objective.checkpoints?.[0];
+  if (!r || !first) return null;
+  const [sx, sy, sz] = mission.playerSpawnM;
+  const [ox, oy, oz] = r.spawnOffsetM ?? [45, 0, 0];
+  const position = v3(sx + ox, sy + oy, sz + oz);
+  const toFirst = sub(v3(...first.centerM), position);
+  const dir = length(toFirst) > EPS ? normalize(toFirst) : FORWARD;
+  return {
+    characterId: r.characterId,
+    strikerId: r.strikerId,
+    position,
+    previous: position,
+    orientation: quatLookAt(dir),
+    velocity: scale(dir, r.cruiseSpeedMps),
+    checkpointIndex: 0,
+    phase: 'burst',
+    phaseTimer: r.burstSec,
+    finished: false,
+  };
 }
 
 /** S, A, B within the limits, otherwise C; a lost ship caps the rank at A (04 §4.6). */
@@ -112,6 +136,7 @@ export function createMission(ctx: MissionContext): Mission {
     reconIndex: 0,
     reconSec: 0,
     huntKills: 0,
+    ...(mission.objective.type === 'race' ? { raceIndex: 0, rival: createRival(mission) } : {}),
     ...(mission.bounty ? { bounty: { state: 'waiting' as const, actorId: null, timeLeft: mission.bounty.windowSec } } : {}),
     result: null,
   };
@@ -242,6 +267,55 @@ export function createMission(ctx: MissionContext): Mission {
     state.reconIndex += 1;
   }
 
+  /** Fly-through checkpoint race against a rival with prototype jet burst/fault cycles. */
+  function raceStep(player: WitchState, dt: number): void {
+    const checkpoints = mission.objective.checkpoints;
+    const rivalData = mission.objective.rival;
+    if (!checkpoints || !rivalData) return;
+    const playerGate = checkpoints[state.raceIndex ?? 0];
+    if (playerGate && player.hp > 0) {
+      const dist = length(sub(player.position, v3(...playerGate.centerM)));
+      if (dist <= playerGate.radiusM) state.raceIndex = (state.raceIndex ?? 0) + 1;
+    }
+    const rival = state.rival;
+    if (!rival || rival.finished) return;
+    rival.previous = rival.position;
+    if (rivalData.faultSec > 0) {
+      rival.phaseTimer -= dt;
+      if (rival.phaseTimer <= EPS) {
+        if (rival.phase === 'burst') {
+          rival.phase = 'fault';
+          rival.phaseTimer = rivalData.faultSec;
+        } else {
+          rival.phase = 'burst';
+          rival.phaseTimer = rivalData.burstSec;
+        }
+      }
+    }
+    const speed =
+      rivalData.faultSec <= 0
+        ? rivalData.cruiseSpeedMps
+        : rival.phase === 'burst'
+          ? rivalData.boostSpeedMps
+          : rivalData.faultSpeedMps;
+    const gate = checkpoints[rival.checkpointIndex];
+    if (!gate) {
+      rival.finished = true;
+      return;
+    }
+    const toGate = sub(v3(...gate.centerM), rival.position);
+    const dist = length(toGate);
+    const step = speed * dt;
+    const dir = dist > EPS ? normalize(toGate) : FORWARD;
+    rival.position = add(rival.position, scale(dir, step));
+    rival.velocity = scale(dir, speed);
+    rival.orientation = quatLookAt(dir);
+    if (dist <= Math.max(rivalData.gateRadiusM, step)) {
+      rival.checkpointIndex += 1;
+      if (rival.checkpointIndex >= checkpoints.length) rival.finished = true;
+    }
+  }
+
   return {
     state,
     stepSpawns(dt) {
@@ -308,6 +382,7 @@ export function createMission(ctx: MissionContext): Mission {
       }
       resupplyStep(player, dt);
       if (type === 'recon') reconStep(player, dt);
+      if (type === 'race') raceStep(player, dt);
 
       if (type === 'endless') {
         if (state.nextWave > 0 && state.nextWave % 3 === 0 && enemies.countAlive(state.waveActorIds) === 0 && state.clearedSec === 0) {
@@ -326,11 +401,14 @@ export function createMission(ctx: MissionContext): Mission {
             ? player.hp > 0 && state.timeSec >= mission.objective.surviveSec! - EPS
             : type === 'recon'
               ? player.hp > 0 && state.reconIndex >= mission.objective.reconPoints!.length
-              : type === 'hunt'
-                ? state.huntKills >= mission.objective.targetCount!
-                : cleared && survivors() >= minShips;
+              : type === 'race'
+                ? player.hp > 0 && (state.raceIndex ?? 0) >= mission.objective.checkpoints!.length
+                : type === 'hunt'
+                  ? state.huntKills >= mission.objective.targetCount!
+                  : cleared && survivors() >= minShips;
       if (won) return end(true, 'cleared');
       if (player.hp <= 0) end(false, 'defeated');
+      else if (type === 'race' && state.rival?.finished) end(false, 'rival_won');
       else if (survivors() < minShips) end(false, 'convoy_lost');
       else if (mission.timeLimitSec !== undefined && state.timeSec > mission.timeLimitSec + EPS) end(false, 'time_limit');
     },

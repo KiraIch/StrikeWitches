@@ -275,7 +275,7 @@ describe('settlement and the campaign save', () => {
       saveSchema,
     ).load();
     expect([loaded.status, loaded.repairs]).toEqual(['ok', []]);
-    expect(Object.keys(loaded.save.missions).sort()).toEqual(registry.missions.map((m) => m.id).sort());
+    expect(Object.keys(loaded.save.missions).sort()).toEqual([...registry.missions, ...registry.sideMissions].map((m) => m.id).sort());
     expect(loaded.save.missions[SIEGE.id]!.clearCount).toBe(1);
   });
 });

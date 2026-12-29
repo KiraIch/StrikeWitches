@@ -222,7 +222,7 @@ describe('added magic in the simulation step', () => {
   });
 });
 
-describe('502nd and 507th magic and drawbacks', () => {
+describe('502nd and 508th magic and drawbacks', () => {
   it('Hikari Contact Magic Eye fails past 80m and works within 80m', () => {
     const far = run('karibuchi_hikari', 200, {}, true);
     far.cast();

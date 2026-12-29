@@ -212,6 +212,25 @@ describe('sortie lifecycle', () => {
     expect(state.enemies).toEqual([0]);
   });
 
+  it('refuses a side story sortie that breaks its restrictions on the real path', async () => {
+    await start();
+    const side = registry.sideMissions[0]!;
+    // The active character is not the side story's leader; the launch itself must refuse.
+    state.actions!.sortie(state.hangar!.sortie().selection as Selection, side.id);
+    expect(state.failures).toHaveLength(1);
+    expect(state.failures[0]).toContain('出擊限定');
+    expect(state.views).toHaveLength(0);
+  });
+
+  it('?mission= flies a side story with its leader and lent unit, and refuses a wrong leader', async () => {
+    const side = registry.sideMissions[0]!;
+    await start(`?mission=${side.id}`);
+    expect(elements.error!.textContent ?? '').toBe('');
+    expect(state.views).toHaveLength(1);
+    await start(`?mission=${side.id}&character=karibuchi_hikari`);
+    expect(elements.error!.textContent).toContain('E_LEADER_RESTRICTED');
+  });
+
   // Smoke test of 05 §5.8 through the real composition root, the DOM and renderer being stand-ins.
   it('title, hangar, sortie, forced clear, debrief and hangar again, with the save paid', async () => {
     const stored = new Map<string, string>();

@@ -32,7 +32,10 @@ export interface Registry {
   tuning: Tuning;
   contentVersion: string;
   characters: readonly CharacterData[];
+  /** Units that can be researched; `striker()` also finds the lent ones. */
   strikers: readonly StrikerData[];
+  /** Units only a mission lends (`loanOnly`). */
+  loanStrikers: readonly StrikerData[];
   weapons: readonly WeaponData[];
   ammoTypes: readonly AmmoData[];
   upgrades: readonly UpgradeData[];
@@ -40,8 +43,11 @@ export interface Registry {
   visuals: VisualData;
   enemies: readonly EnemyData[];
   enemyAttacks: readonly EnemyAttackData[];
-  /** Sorted by order. */
+  /** The campaign and endless mode, sorted by order; side stories are apart. */
   missions: readonly MissionData[];
+  /** Character side stories, sorted by order. */
+  sideMissions: readonly MissionData[];
+  /** Either kind. */
   mission(id: string): MissionData;
   enemy(id: string): EnemyData;
   enemyAttack(id: string): EnemyAttackData;
@@ -73,19 +79,22 @@ export function createRegistry(raw: RawData): Registry {
     };
   };
   const characters = items<CharacterData>('characters');
-  const strikers = items<StrikerData>('strikers');
+  const allStrikers = items<StrikerData>('strikers');
+  const strikers = allStrikers.filter((s) => !s.loanOnly);
   const weapons = items<WeaponData>('weapons');
   const ammoTypes = items<AmmoData>('ammo_types');
   const assets = items<AssetData>('assets');
   const enemies = items<EnemyData>('enemies');
   const enemyAttacks = items<EnemyAttackData>('enemy_attacks');
-  const missions = [...items<MissionData>('missions')].sort((a, b) => a.order - b.order);
+  const allMissions = [...items<MissionData>('missions')].sort((a, b) => a.order - b.order);
+  const missions = allMissions.filter((m) => !m.sideStory);
   const assetMap = new Map(assets.map((a) => [a.id, a]));
   return {
     tuning: data.tuning as Tuning,
     contentVersion: (data.version as { contentVersion: string }).contentVersion,
     characters,
     strikers,
+    loanStrikers: allStrikers.filter((s) => s.loanOnly),
     weapons,
     ammoTypes,
     upgrades: items<UpgradeData>('upgrades'),
@@ -94,11 +103,12 @@ export function createRegistry(raw: RawData): Registry {
     enemies,
     enemyAttacks,
     missions,
-    mission: lookup(missions, 'mission'),
+    sideMissions: allMissions.filter((m) => m.sideStory),
+    mission: lookup(allMissions, 'mission'),
     enemy: lookup(enemies, 'enemy'),
     enemyAttack: lookup(enemyAttacks, 'enemy attack'),
     character: lookup(characters, 'character'),
-    striker: lookup(strikers, 'striker'),
+    striker: lookup(allStrikers, 'striker'),
     weapon: lookup(weapons, 'weapon'),
     ammo: lookup(ammoTypes, 'ammo type'),
     asset: (id) => assetMap.get(id),

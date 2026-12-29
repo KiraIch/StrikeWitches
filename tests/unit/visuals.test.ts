@@ -225,7 +225,7 @@ describe('procedural models', () => {
 
   it('gives every mission exactly one theater', () => {
     const listed = visuals.theaters.flatMap((t) => t.missions);
-    expect([...listed].sort()).toEqual(registry.missions.map((m) => m.id).sort());
+    expect([...listed].sort()).toEqual([...registry.missions, ...registry.sideMissions].map((m) => m.id).sort());
   });
 });
 

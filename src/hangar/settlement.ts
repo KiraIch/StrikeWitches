@@ -18,9 +18,10 @@ export function nextMission(registry: Registry, save: SaveData): string {
   return (open.find((m) => !save.missions[m.id]?.clearCount) ?? open[open.length - 1]!).id;
 }
 
-/** The mission that opens after this one, if the save may fly it. */
+/** The mission that opens after this one in the same line (campaign or side story), if the save may fly it. */
 export const followingMission = (registry: Registry, save: SaveData, missionId: string): string | null =>
-  registry.missions.find((m) => m.prerequisiteMissionId === missionId && missionUnlocked(registry, save, m.id))?.id ?? null;
+  (registry.mission(missionId).sideStory ? registry.sideMissions : registry.missions)
+    .find((m) => m.prerequisiteMissionId === missionId && missionUnlocked(registry, save, m.id))?.id ?? null;
 
 /** Units whose research waits for this mission. */
 export const strikersOpenedBy = (registry: Registry, missionId: string): StrikerData[] =>

@@ -1,8 +1,11 @@
-/** The 3D view of a flight unit in the side panel. The 3D part arrives late, or not at all. */
+/** The 3D view of a flight unit (or character + flight units) in the side panel. */
+import type { VrmFitConfig } from '../../core/types';
 import { el } from './dom';
 
 export interface UnitView {
   show(visualId: string): void;
+  showCharacter?(characterVisualId: string, strikerVisualId: string): void;
+  updateVrmFit?(characterVisualId: string, fit: VrmFitConfig): void;
   dispose(): void;
 }
 
@@ -17,6 +20,7 @@ export class UnitViewer {
   readonly box = el('div', { class: 'hg-unit-view' });
   private view: UnitView | null = null;
   private visualId: string | null = null;
+  private characterVisualId: string | null = null;
   /** Bumped by every open and close, so a late arrival can tell that nobody waits for it. */
   private turn = 0;
   private pending = false;
@@ -30,8 +34,24 @@ export class UnitViewer {
   show(visualId: string | null): void {
     if (!visualId) return this.close();
     this.visualId = visualId;
+    this.characterVisualId = null;
     if (this.view) this.view.show(visualId);
     else if (!this.pending && !this.unsupported) this.start();
+  }
+
+  /** Displays a character (procedural or live VRM override) wearing a pair of procedural strikers. */
+  showCharacter(characterVisualId: string, strikerVisualId: string): void {
+    this.characterVisualId = characterVisualId;
+    this.visualId = strikerVisualId;
+    if (this.view) {
+      if (this.view.showCharacter) this.view.showCharacter(characterVisualId, strikerVisualId);
+      else this.view.show(strikerVisualId);
+    } else if (!this.pending && !this.unsupported) this.start();
+  }
+
+  /** Live-updates VRM fit overrides without recreating the turntable view. */
+  updateVrmFit(characterVisualId: string, fit: VrmFitConfig): void {
+    this.view?.updateVrmFit?.(characterVisualId, fit);
   }
 
   private start(): void {
@@ -52,7 +72,11 @@ export class UnitViewer {
         this.view = view;
         this.box.replaceChildren(canvas);
         this.box.hidden = false;
-        view.show(this.visualId!);
+        if (this.characterVisualId && view.showCharacter) {
+          view.showCharacter(this.characterVisualId, this.visualId!);
+        } else {
+          view.show(this.visualId!);
+        }
       },
       // Left pending: the next opening tries again. A sortie reports the same failure to the player.
       (error: unknown) => console.warn('unit view not available', error),
@@ -63,6 +87,7 @@ export class UnitViewer {
     this.turn++;
     this.pending = false;
     this.visualId = null;
+    this.characterVisualId = null;
     this.view?.dispose();
     this.view = null;
     this.box.replaceChildren();

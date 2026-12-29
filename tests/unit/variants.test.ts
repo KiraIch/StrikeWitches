@@ -55,9 +55,9 @@ const pick = (items: StrikerData[], id: string) => items.find((s) => s.id === id
 
 describe('refits and paper units', () => {
   it('counts the units and pins the hand-tuned ones', () => {
-    expect(strikers).toHaveLength(560);
+    expect(strikers).toHaveLength(585);
     expect(HAND).toHaveLength(20);
-    expect(added).toHaveLength(340);
+    expect(added).toHaveLength(364);
     expect(HAND.map((r) => row(get(r.split('|')[0]!)))).toEqual(HAND);
     expect(get('n1k2j_shidenkai').displayName).toBe('紫電改（試製機）');
     expect(get('n1k2j_model21').variantOf).toBe('n1k1j_shiden');

@@ -97,9 +97,10 @@ describe('category technology tree', () => {
       const t = strikerCategoryTree(registry, nation);
       const rows = new Set(t.nodes.map((n) => n.row));
       expect(Math.max(...rows)).toBe(rows.size - 1);
-      // Rows of units: every one but the thin folder rows. The busiest nation once took 29 full rows.
+      // Rows of units: every one but the thin folder rows. The busiest nation once took 29 full rows;
+      // Karlsland's rocket and jet proposals share one column group and need 15.
       const full = new Set(t.nodes.filter((n) => !isFolder(n.id)).map((n) => n.row)).size;
-      expect(full, nation).toBeLessThanOrEqual(13);
+      expect(full, nation).toBeLessThanOrEqual(15);
     }
   });
 

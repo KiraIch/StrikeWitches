@@ -109,11 +109,10 @@ describe('timeline', () => {
     atLeast('g55_centauro', 'c205v', ['maxSpeedMps', 'thrustN', 'turnRateDegPerSec']);
   });
 
-  it('has no pure rocket interceptor', () => {
-    expect(strikers.filter((s) => s.category === 'rocket')).toEqual([]);
-    for (const id of ['me163', 'j8m_shusui', 'bi1', 'me263', 'j8m2_shusuikai']) {
-      expect(strikers.some((s) => s.id === id), id).toBe(false);
-    }
+  it('keeps rocket interceptors behind a chapter gate and composites with the jets', () => {
+    const rockets = strikers.filter((s) => s.category === 'rocket');
+    expect(rockets.length).toBeGreaterThan(0);
+    for (const s of rockets) expect(s.requiresMissionId, s.id).not.toBeNull();
     for (const id of ['i250', 'su5']) expect(get(id).category).toBe('jet');
   });
 });

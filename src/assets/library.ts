@@ -4,14 +4,18 @@
  * collision and muzzle positions always come from game data.
  */
 import * as THREE from 'three';
-import type { AssetData, AssetSource } from '../core/types';
+import type { AssetData, AssetSource, VrmFitConfig } from '../core/types';
 import { createPlaceholder } from './placeholders';
 import type { Recipes } from './procedural';
+import { applyVrmHeight, loadVrmObject, type VrmRig } from './vrm';
 
 export type AssetLoader = (source: AssetSource, url: string) => Promise<THREE.Object3D>;
 
-/** glTF and images; the loaders are fetched only when a source is actually listed. */
+/** glTF, VRM and images; the loaders are fetched only when a source is actually listed. */
 export const loadAsset: AssetLoader = async (source, url) => {
+  if (source.format === 'vrm') {
+    return loadVrmObject(url, source.vrmFit);
+  }
   if (source.format === 'glb') {
     const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
     return (await new GLTFLoader().loadAsync(url)).scene;
@@ -23,9 +27,26 @@ export const loadAsset: AssetLoader = async (source, url) => {
   throw new Error(`unsupported visual format ${source.format}`);
 };
 
-/** Frees every geometry, material and texture under a node. */
+/** Frees every geometry, material and texture under a node (handles VRM rigs safely). */
 export function disposeObject(root: THREE.Object3D): void {
+  const disposedVrmRoots = new Set<THREE.Object3D>();
   root.traverse((node) => {
+    const rig = node.userData.vrm as VrmRig | undefined;
+    if (rig) {
+      disposedVrmRoots.add(rig.scene);
+      rig.dispose();
+    }
+  });
+  const underVrm = (node: THREE.Object3D): boolean => {
+    let cur: THREE.Object3D | null = node;
+    while (cur) {
+      if (disposedVrmRoots.has(cur)) return true;
+      cur = cur.parent;
+    }
+    return false;
+  };
+  root.traverse((node) => {
+    if (underVrm(node)) return;
     const mesh = node as Partial<THREE.Mesh>;
     if (node instanceof THREE.InstancedMesh) node.dispose();
     if (!mesh.geometry?.userData.shared) mesh.geometry?.dispose();
@@ -46,6 +67,8 @@ interface Live {
 
 export class AssetLibrary {
   private assets = new Map<string, AssetData>();
+  /** Temporary in-memory source overrides (e.g. hangar VRM local preview, never saved). */
+  private readonly overrides = new Map<string, AssetSource>();
   private readonly live = new Map<THREE.Group, Live>();
   /** Added to URLs after a reload, so a changed file is fetched again. */
   private stamp = 0;
@@ -96,6 +119,41 @@ export class AssetLibrary {
     }
   }
 
+  /** Sets or clears a temporary in-memory override (e.g. blob URL for local VRM preview). */
+  setOverride(id: string, source: AssetSource | null): void {
+    if (source) this.overrides.set(id, { ...source, vrmFit: source.vrmFit ? { ...source.vrmFit } : undefined });
+    else this.overrides.delete(id);
+    for (const [node, entry] of this.live) {
+      if (entry.id !== id) continue;
+      entry.version += 1;
+      this.fill(node);
+    }
+  }
+
+  /** Updates only the `vrmFit` parameters on an existing override without reloading the mesh. */
+  updateOverrideFit(id: string, vrmFit: VrmFitConfig): void {
+    const existing = this.overrides.get(id);
+    if (existing) existing.vrmFit = { ...vrmFit };
+    for (const [node, entry] of this.live) {
+      if (entry.id !== id) continue;
+      for (const child of node.children) {
+        if (child.userData.vrm) {
+          child.userData.vrmFit = { ...vrmFit };
+          applyVrmHeight(child, vrmFit);
+        }
+      }
+    }
+  }
+
+  clearOverride(id: string): void {
+    this.setOverride(id, null);
+  }
+
+  private resolveUrl(url: string): string {
+    if (/^(?:blob:|data:|https?:\/\/)/.test(url)) return url;
+    return `${this.baseUrl}${url}${this.stamp ? `?v=${this.stamp}` : ''}`;
+  }
+
   private clear(node: THREE.Group): void {
     for (const child of [...node.children]) {
       node.remove(child);
@@ -108,17 +166,18 @@ export class AssetLibrary {
     const { id, version } = entry;
     const asset = this.assets.get(id);
     this.clear(node);
-    // External source, then procedural recipe, then the plain placeholder.
+    // External source (override first), then procedural recipe, then the plain placeholder.
     node.add(this.recipes(id) ?? createPlaceholder(asset));
-    const source = asset?.source;
+    const source = this.overrides.get(id) ?? asset?.source;
     if (!source) return;
-    const url = `${this.baseUrl}${source.url}${this.stamp ? `?v=${this.stamp}` : ''}`;
+    const url = this.resolveUrl(source.url);
     this.loader(source, url).then(
       (object) => {
         if (this.live.get(node)?.version !== version) return disposeObject(object);
         object.scale.setScalar(source.scale);
         const [x, y, z] = source.rotationDeg;
         object.rotation.set(THREE.MathUtils.degToRad(x), THREE.MathUtils.degToRad(y), THREE.MathUtils.degToRad(z));
+        if (source.vrmFit) object.userData.vrmFit = { ...source.vrmFit };
         this.clear(node);
         node.add(object);
       },

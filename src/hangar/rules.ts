@@ -86,17 +86,21 @@ export function isOwned(
 
 /**
  * Every error of the loadout, in the order of 03 §3.7. Without a save the unlock checks are skipped.
- * Ids that no data file knows count as not unlocked.
+ * Ids that no data file knows count as not unlocked. A unit lent by the mission counts as owned;
+ * any other lent-only unit is never owned.
  */
 export function loadoutErrors(
   registry: Registry,
   save: SaveData | null,
   characterId: string,
   loadout: SavedLoadout,
+  loanStrikerId: string | null = null,
 ): LoadoutError[] {
   const found = new Set<LoadoutError>();
   const character = registry.characters.find((c) => c.id === characterId);
-  const striker = registry.strikers.find((s) => s.id === loadout.strikerId);
+  const striker =
+    registry.strikers.find((s) => s.id === loadout.strikerId) ??
+    (loadout.strikerId === loanStrikerId ? registry.loanStrikers.find((s) => s.id === loanStrikerId) : undefined);
   const main = registry.weapons.find((w) => w.id === loadout.mainWeaponId);
   const secondaryId = loadout.secondaryWeaponId;
   const secondary = secondaryId === null ? null : registry.weapons.find((w) => w.id === secondaryId);
@@ -109,7 +113,7 @@ export function loadoutErrors(
       ammo !== null && !!weapon.ranged && !unlockedAmmo(registry, weapon, save.upgradeLevels.weapons[weapon.id]).includes(ammo);
     if (
       !characterIds.includes(characterId) ||
-      !owns('striker', striker.id) ||
+      (striker.id !== loanStrikerId && !owns('striker', striker.id)) ||
       !owns('weapon', main.id) ||
       (secondary && !owns('weapon', secondary.id)) ||
       ammoLocked(main, loadout.mainAmmoType) ||
@@ -121,7 +125,7 @@ export function loadoutErrors(
   if (character.availability === 'reserved') found.add('E_RESERVED_CHARACTER');
   if (striker.requiredCharacterTag && !character.tags.includes(striker.requiredCharacterTag)) found.add('E_TAG_REQUIRED');
   if (!main.slots.includes('main') || (secondary && !secondary.slots.includes('secondary'))) found.add('E_SLOT_MISMATCH');
-  if (loadout.dualWield && !main.dualWieldable) found.add('E_DUAL_NOT_ALLOWED');
+  if (loadout.dualWield && (!main.dualWieldable || !character.tags.includes('weapon.dual'))) found.add('E_DUAL_NOT_ALLOWED');
   for (const w of [main, secondary]) {
     if (w?.requiredCharacterTag && !character.tags.includes(w.requiredCharacterTag)) found.add('E_TAG_REQUIRED');
   }

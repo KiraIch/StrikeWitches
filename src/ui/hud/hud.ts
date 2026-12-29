@@ -68,6 +68,8 @@ const PICKUP_RANGE_M = 900;
 export interface Markers {
   zone?: Marker | null;
   recon?: Marker | null;
+  checkpoint?: Marker | null;
+  rival?: Marker | null;
   lock: Marker | null;
   lead: Marker | null;
   cores: readonly Marker[];
@@ -203,7 +205,7 @@ export class Hud {
     const danger = this.drawField(world, w, h, touch);
     // Advice waits while a blast is about to go off.
     if (!danger) this.drawAdvice(w, listEnd, touch);
-    this.drawMission(world, w, h, touch, markers.zone ?? null, markers.recon ?? null);
+    this.drawMission(world, w, h, touch, markers.zone ?? null, markers.recon ?? null, markers.checkpoint ?? null, markers.rival ?? null);
     this.drawSniperScope(world, w, h);
     this.drawJetGauge(world, w, h, touch);
     if (performance.now() < this.notice.until) this.text(this.notice.text, w / 2, h / 2 + 78, 16, COLOR.warn, 'center', w - 24);
@@ -248,7 +250,16 @@ export class Hud {
   }
 
   /** Objective, waves, resupply, convoy and the result banner. */
-  private drawMission(world: WorldState, w: number, h: number, touch: TouchOverlay | null, zone: Marker | null, recon: Marker | null): void {
+  private drawMission(
+    world: WorldState,
+    w: number,
+    h: number,
+    touch: TouchOverlay | null,
+    zone: Marker | null,
+    recon: Marker | null,
+    checkpoint: Marker | null,
+    rivalMarker: Marker | null,
+  ): void {
     const state = world.mission;
     const mission = this.mission;
     if (!state || !mission) return;
@@ -261,6 +272,7 @@ export class Hud {
     const ships = mission.convoy ? `  船 ${world.convoy.filter((s) => s.alive).length}/${mission.convoy.count}` : '';
     const { objective } = mission;
     const point = objective.reconPoints?.[state.reconIndex];
+    const gate = objective.checkpoints?.[state.raceIndex ?? 0];
     let goal = '';
     if (objective.surviveSec) goal = `  撐過 ${clock(Math.max(0, objective.surviveSec - state.timeSec))}`;
     else if (objective.targetCount) goal = `  目標 ${Math.min(state.huntKills, objective.targetCount)}/${objective.targetCount}`;
@@ -269,24 +281,47 @@ export class Hud {
       const away = Math.round(Math.hypot(p.position.x - px, p.position.y - py, p.position.z - pz));
       const scan = state.reconSec > 0 ? `掃描 ${state.reconSec.toFixed(1)}/${objective.reconDwellSec} s` : `${away} m`;
       goal = `  偵察 ${state.reconIndex + 1}/${objective.reconPoints!.length} ${scan}`;
+    } else if (objective.type === 'race' && gate) {
+      const [gx, gy, gz] = gate.centerM;
+      const away = Math.round(Math.hypot(p.position.x - gx, p.position.y - gy, p.position.z - gz));
+      goal = `  檢查點 ${Math.min((state.raceIndex ?? 0) + 1, objective.checkpoints!.length)}/${objective.checkpoints!.length}  ${away} m`;
     }
     if (state.bounty?.state === 'active') goal += `  金紋目標 ${Math.ceil(state.bounty.timeLeft)} s`;
+    const rival = state.rival;
+    const rivalName = rival ? this.registry.character(rival.characterId).displayName : '';
     const line =
       mission.objective.type === 'endless'
         ? `無限模式  第 ${Math.max(1, state.nextWave)} 波  分數 ${world.score?.points ?? 0}  敵 ${alive}`
-        : `${clock(state.timeSec)}  波 ${state.nextWave}/${mission.waves.length}  敵 ${alive}${ships}${goal}`;
+        : objective.type === 'race' && rival
+          ? `${clock(state.timeSec)}${goal}  ${rivalName} ${Math.min(rival.checkpointIndex, objective.checkpoints!.length)}/${objective.checkpoints!.length}`
+          : `${clock(state.timeSec)}  波 ${state.nextWave}/${mission.waves.length}  敵 ${alive}${ships}${goal}`;
     this.text(line, x, y, 12, COLOR.text, 'left', width);
-    const [zx, zy, zz] = mission.resupplyZone.centerM;
-    const range = Math.round(Math.hypot(p.position.x - zx, p.position.y - zy, p.position.z - zz));
-    const supply =
-      state.dwellSec > 0
-        ? `補給中 ${state.dwellSec.toFixed(1)}/${mission.resupplyZone.dwellSec} s`
-        : state.usesLeft > 0 ? `補給區 ${range} m（剩 ${state.usesLeft}）` : '補給已用盡';
-    // The touch readouts fill the next rows, so the supply line sits below the vitals there.
-    this.text(supply, x, touch ? y + 150 : y + 20, 12, COLOR.ok, 'left', touch ? 150 : width);
-    if (zone?.visible && state.usesLeft > 0) {
-      corners(this.ctx, zone.x, zone.y - 4, 16, COLOR.ok);
-      this.text('補給', zone.x, zone.y, 12, COLOR.ok, 'center');
+    if (objective.type === 'race' && rival) {
+      const fault = rival.phase === 'fault' ? '（試製機過熱失速！）' : '';
+      const dist = Math.round(length(sub(rival.position, p.position)));
+      const status = `${rivalName} 距 ${dist} m${fault}`;
+      this.text(status, x, touch ? y + 150 : y + 20, 12, rival.phase === 'fault' ? COLOR.warn : COLOR.focus, 'left', touch ? 190 : width);
+      if (checkpoint?.visible && gate) {
+        corners(this.ctx, checkpoint.x, checkpoint.y - 4, 18, COLOR.focus);
+        this.text(`檢查點 ${(state.raceIndex ?? 0) + 1}`, checkpoint.x, checkpoint.y - 24, 12, COLOR.focus, 'center');
+      }
+      if (rivalMarker?.visible) {
+        this.chevron(rivalMarker.x, rivalMarker.y - 14, 6, COLOR.warn);
+        this.label(`${rivalName}${rival.phase === 'fault' ? ' 過熱' : ''}`, rivalMarker.x, 12, COLOR.warn, [rivalMarker.y - 24, rivalMarker.y + 18]);
+      }
+    } else {
+      const [zx, zy, zz] = mission.resupplyZone.centerM;
+      const range = Math.round(Math.hypot(p.position.x - zx, p.position.y - zy, p.position.z - zz));
+      const supply =
+        state.dwellSec > 0
+          ? `補給中 ${state.dwellSec.toFixed(1)}/${mission.resupplyZone.dwellSec} s`
+          : state.usesLeft > 0 ? `補給區 ${range} m（剩 ${state.usesLeft}）` : '補給已用盡';
+      // The touch readouts fill the next rows, so the supply line sits below the vitals there.
+      this.text(supply, x, touch ? y + 150 : y + 20, 12, COLOR.ok, 'left', touch ? 150 : width);
+      if (zone?.visible && state.usesLeft > 0) {
+        corners(this.ctx, zone.x, zone.y - 4, 16, COLOR.ok);
+        this.text('補給', zone.x, zone.y, 12, COLOR.ok, 'center');
+      }
     }
     if (recon?.visible && point) {
       corners(this.ctx, recon.x, recon.y - 4, 16, COLOR.text);

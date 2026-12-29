@@ -19,7 +19,7 @@ const LOST_M = 700;
 /** Who flies along: those already joined, the leader's own unit first, a different pair on every mission. */
 export function chooseWingmen(registry: Registry, joined: readonly string[], leaderId: string, count: number, turn = 0): string[] {
   const unit = registry.character(leaderId).unit;
-  const pool = registry.characters.filter((c) => c.availability === 'mvp' && c.id !== leaderId && joined.includes(c.id) && ['501', '502', '507'].includes(c.unit ?? ''));
+  const pool = registry.characters.filter((c) => c.availability === 'mvp' && c.id !== leaderId && joined.includes(c.id) && ['501', '502', '508'].includes(c.unit ?? ''));
   const near = pool.filter((c) => c.unit === unit);
   const rest = pool.filter((c) => c.unit !== unit);
   const shifted = near.map((_, i) => near[(i + turn) % near.length]!);

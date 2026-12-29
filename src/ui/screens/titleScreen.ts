@@ -1,4 +1,5 @@
 /** Title screen: one button, which also unlocks audio. Original name and no artwork. */
+import { needsHomeScreenHint } from '../../app/fullscreen';
 import { PadNavigator, readPad } from '../../input/padNav';
 import { el } from './dom';
 
@@ -17,6 +18,7 @@ export class TitleScreen {
       el('h1', { text: 'Witches Squadron' }),
       el('p', { text: '空域防衛作戰・同人非官方作品' }),
       button,
+      ...(needsHomeScreenHint() ? [el('p', { text: '全螢幕遊玩：Safari「分享」→「加入主畫面」，再從主畫面開啟（主畫面版的進度與 Safari 分開）' })] : []),
     );
     this.root.hidden = false;
     button.focus();

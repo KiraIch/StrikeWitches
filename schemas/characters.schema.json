@@ -170,7 +170,8 @@
                 "shield.compressed",
                 "heal.self",
                 "heal.warmth",
-                "pilot.jet_test"
+                "pilot.jet_test",
+                "weapon.dual"
               ]
             },
             "minItems": 0,
@@ -1083,7 +1084,7 @@
             "enum": [
               "501",
               "502",
-              "507"
+              "508"
             ],
             "default": "501"
           },

@@ -6,6 +6,8 @@
 import * as THREE from 'three';
 import type { AssetLibrary } from '../assets/library';
 import { releaseShared } from '../assets/procedural/materials';
+import type { VrmFitConfig } from '../core/types';
+import { WitchView, type Flyer } from './witchView';
 
 export const TURN_RAD_PER_SEC = 0.35;
 /** Camera height above the units' plane; the limits keep the plan view readable while dragging. */
@@ -21,14 +23,30 @@ export const MODELS_KEPT = 24;
 /** Gap between the wing tips of the pair, as a share of one unit's width. */
 const GAP = 0.08;
 
+const PREVIEW_FLYER: { player: Flyer } = {
+  player: {
+    flightState: 'CRUISE',
+    flightTimer: 0,
+    shieldState: 'DOWN',
+    orientation: { x: 0, y: 0, z: 0, w: 1 },
+    velocity: { x: 0, y: 0, z: -20 },
+    recoilPitchDeg: 0,
+    weapons: { main: { reloadTimer: 0 }, secondary: null },
+  },
+};
+
 export class UnitPreview {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.1, 50);
   /** Turns; the units inside lie flat with the nose away from the camera. */
   private readonly table = new THREE.Group();
   private units: THREE.Group[] = [];
+  private characterNode: THREE.Group | null = null;
+  private witchView: WitchView | null = null;
   private wanted: string | null = null;
+  private wantedCharacter: string | null = null;
   private built: string | null = null;
+  private builtCharacter: string | null = null;
   private readonly seen = new Set<string>();
   /** Half extents of the pair while turning: the swept radius, and the height. */
   private reach = { radius: 1, height: 0.2 };
@@ -75,6 +93,20 @@ export class UnitPreview {
   /** The model is swapped with the next drawn frame, so sweeping over many cards builds only what is seen. */
   show(visualId: string): void {
     this.wanted = visualId;
+    this.wantedCharacter = null;
+    this.invalidate();
+  }
+
+  /** Shows a character (procedural or VRM override) wearing a pair of procedural Striker Units. */
+  showCharacter(characterVisualId: string, strikerVisualId: string): void {
+    this.wantedCharacter = characterVisualId;
+    this.wanted = strikerVisualId;
+    this.invalidate();
+  }
+
+  /** Live-updates VRM fit overrides for the currently previewed character without rebuilding the scene. */
+  updateVrmFit(characterVisualId: string, fit: VrmFitConfig): void {
+    this.library.updateOverrideFit(characterVisualId, fit);
     this.invalidate();
   }
 
@@ -141,15 +173,24 @@ export class UnitPreview {
     const dt = Math.min(0.1, Math.max(0, now - this.last) / 1000);
     this.last = now;
     this.frame = 0;
-    if (this.wanted !== this.built) this.build();
+    if (this.wanted !== this.built || this.wantedCharacter !== this.builtCharacter) this.build();
     this.resize();
+    if (this.witchView) {
+      this.witchView.update(PREVIEW_FLYER, this.still ? 0 : dt);
+      this.units.forEach((unit) => {
+        const flame = unit.getObjectByName('exhaust');
+        if (flame) flame.scale.y = IDLE_FLAME;
+      });
+    }
     if (!this.still) {
       this.hold = Math.max(0, this.hold - dt);
       if (this.hold === 0) this.table.rotation.y += dt * TURN_RAD_PER_SEC;
-      this.units.forEach((unit, i) => {
-        const vanes = unit.getObjectByName('vanes');
-        if (vanes) vanes.rotation.y += dt * 4 * (i === 0 ? -1 : 1);
-      });
+      if (!this.witchView) {
+        this.units.forEach((unit, i) => {
+          const vanes = unit.getObjectByName('vanes');
+          if (vanes) vanes.rotation.y += dt * 4 * (i === 0 ? -1 : 1);
+        });
+      }
       this.dirty = true;
     }
     if (this.dirty) {
@@ -163,18 +204,43 @@ export class UnitPreview {
   private clear(): void {
     for (const unit of this.units) this.library.release(unit);
     this.units = [];
+    if (this.characterNode) {
+      this.library.release(this.characterNode);
+      this.characterNode = null;
+    }
+    this.witchView = null;
     this.table.clear();
   }
 
   private build(): void {
     this.clear();
     const id = this.wanted!;
+    const charId = this.wantedCharacter;
     this.built = id;
-    if (!this.seen.has(id) && this.seen.size >= MODELS_KEPT) {
+    this.builtCharacter = charId;
+    const key = charId ? `${charId}+${id}` : id;
+    if (!this.seen.has(key) && this.seen.size >= MODELS_KEPT) {
       releaseShared();
       this.seen.clear();
     }
-    this.seen.add(id);
+    this.seen.add(key);
+
+    if (charId) {
+      const rigGroup = new THREE.Group();
+      this.characterNode = this.library.node(charId);
+      this.units = [this.library.node(id), this.library.node(id)];
+      rigGroup.add(this.characterNode, ...this.units);
+      this.table.add(rigGroup);
+      this.witchView = new WitchView(this.characterNode, this.units, [], null, 'still', 0, 0.4);
+      this.witchView.update(PREVIEW_FLYER, 0.016);
+      this.units.forEach((unit) => {
+        const flame = unit.getObjectByName('exhaust');
+        if (flame) flame.scale.y = IDLE_FLAME;
+      });
+      this.reach = { radius: 1.05, height: 0.48 };
+      return;
+    }
+
     this.units = [this.library.node(id), this.library.node(id)];
     const box = new THREE.Box3();
     // The flame and the thrust ring do not count: they would push the hull off the middle.

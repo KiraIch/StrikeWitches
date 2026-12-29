@@ -15,7 +15,7 @@
       "shieldHalfAngleDeg": 70,
       "gripLimitKg": 100,
       "strengthOffset": 0.9,
-      "tags": [
+      "tags": ["weapon.dual", 
         "strength.superhuman"
       ],
       "ability": {

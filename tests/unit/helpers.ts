@@ -41,7 +41,12 @@ export const testRegistry = createRegistry({
     schemaVersion: 1,
     // The golden shield figures of 02 use the plain multiplier; the trait is tested in unlocks.test.ts.
     items: [
-      ...(rawData.characters as { items: Record<string, unknown>[] }).items.map((c) => ({ ...c, shieldMpMul: 1 })),
+      ...(rawData.characters as { items: { id: string; tags: string[] }[] }).items.map((c) => ({
+        ...c,
+        shieldMpMul: 1,
+        // The golden dual wield cases of 02 are flown by Yoshika, who may not do so in the shipped game.
+        tags: c.id === 'miyafuji_yoshika' ? [...c.tags, 'weapon.dual'] : c.tags,
+      })),
       fixtureCharacter,
     ],
   },

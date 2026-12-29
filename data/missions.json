@@ -8387,6 +8387,377 @@
         "b": 900
       },
       "bgmId": "bgm.mission_02"
+    },
+    {
+      "id": "mission_side_charlotte_01",
+      "displayName": "試飛：野馬升空",
+      "chapter": "支線・夏莉的高速截擊",
+      "briefing": "後勤送來一具借調的 P-51D，交給夏莉單機進行高速航線校準。這具機體巡航穩健、加速滑順，善用超加速與 Boost 就能快速掠過空域。依序飛過三處量測空域，順手清掉闖入的稜片。",
+      "order": 41,
+      "prerequisiteMissionId": "mission_26",
+      "environment": "channel_day",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [
+        0,
+        900,
+        500
+      ],
+      "enemyHpMul": 0.4,
+      "enemyDamageMul": 0.2,
+      "enemySpeedMul": 0.82,
+      "enemyFireRateMul": 0.53,
+      "enemyBoltSpeedMul": 0.82,
+      "objective": {
+        "type": "recon",
+        "targetEnemyId": null,
+        "reconPoints": [
+          {
+            "centerM": [
+              -1600,
+              800,
+              -1600
+            ],
+            "radiusM": 240
+          },
+          {
+            "centerM": [
+              1700,
+              1000,
+              -2200
+            ],
+            "radiusM": 240
+          },
+          {
+            "centerM": [
+              1500,
+              700,
+              1500
+            ],
+            "radiusM": 240
+          }
+        ],
+        "reconDwellSec": 4
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [
+          0,
+          600,
+          1900
+        ],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 3,
+              "formation": "vee",
+              "centerM": [
+                0,
+                900,
+                -1300
+              ],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "elapsed",
+          "delaySec": 45,
+          "callout": "量測空域附近出現疾行體",
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 2,
+              "formation": "line",
+              "centerM": [
+                1200,
+                900,
+                -1400
+              ],
+              "spacingM": 50
+            }
+          ]
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 6000,
+        "coreSalvage": 20
+      },
+      "rankTimeSec": {
+        "s": 120,
+        "a": 180,
+        "b": 270
+      },
+      "chainPar": 4,
+      "bonusObjectives": [
+        {
+          "type": "hp_above",
+          "value": 0.6
+        }
+      ],
+      "bgmId": "bgm.mission_01",
+      "sideStory": true,
+      "restrictions": {
+        "leaderIds": [
+          "charlotte_yeager"
+        ],
+        "wingmen": {
+          "max": 0
+        },
+        "loanStrikerId": "p51d"
+      }
+    },
+    {
+      "id": "mission_side_charlotte_02",
+      "displayName": "追擊：疾行體",
+      "chapter": "支線・夏莉的高速截擊",
+      "briefing": "校準隔天，一群高速疾行體沿海岸低空掠過。夏莉駕駛借調的 P-51D 單機迎擊。善用超加速縮短距離，以 Boost 穩定咬住尾流，在牠們逃離空域前擊落八架。",
+      "order": 42,
+      "prerequisiteMissionId": "mission_side_charlotte_01",
+      "environment": "channel_overcast",
+      "arenaRadiusM": 4000,
+      "playerSpawnM": [
+        0,
+        900,
+        500
+      ],
+      "enemyHpMul": 0.4,
+      "enemyDamageMul": 0.2,
+      "enemySpeedMul": 1.35,
+      "enemyFireRateMul": 0.53,
+      "enemyBoltSpeedMul": 0.82,
+      "objective": {
+        "type": "hunt",
+        "targetEnemyId": "neuroi_runner_s",
+        "targetCount": 8
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [
+          0,
+          600,
+          1900
+        ],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [
+        {
+          "id": "wave_1",
+          "trigger": "mission_start",
+          "delaySec": 4,
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 3,
+              "formation": "line",
+              "centerM": [
+                0,
+                900,
+                -1800
+              ],
+              "spacingM": 60
+            }
+          ]
+        },
+        {
+          "id": "wave_2",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "callout": "第二群疾行體從側翼切入",
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 3,
+              "formation": "line",
+              "centerM": [
+                -1800,
+                900,
+                -600
+              ],
+              "spacingM": 60
+            },
+            {
+              "enemyId": "neuroi_drone_s",
+              "count": 2,
+              "formation": "line",
+              "centerM": [
+                -1500,
+                900,
+                -900
+              ],
+              "spacingM": 40
+            }
+          ]
+        },
+        {
+          "id": "wave_3",
+          "trigger": "previous_wave_cleared",
+          "delaySec": 3,
+          "callout": "最後一群疾行體高速接近",
+          "spawns": [
+            {
+              "enemyId": "neuroi_runner_s",
+              "count": 4,
+              "formation": "vee",
+              "centerM": [
+                1800,
+                1000,
+                -1200
+              ],
+              "spacingM": 60
+            },
+            {
+              "enemyId": "neuroi_fighter_m",
+              "count": 1,
+              "formation": "single",
+              "centerM": [
+                1500,
+                1000,
+                -900
+              ],
+              "spacingM": 0
+            }
+          ]
+        }
+      ],
+      "clearReward": {
+        "supplyPoints": 7500,
+        "coreSalvage": 26
+      },
+      "rankTimeSec": {
+        "s": 110,
+        "a": 170,
+        "b": 250
+      },
+      "chainPar": 6,
+      "bonusObjectives": [
+        {
+          "type": "hp_above",
+          "value": 0.5
+        }
+      ],
+      "bgmId": "bgm.mission_02",
+      "sideStory": true,
+      "restrictions": {
+        "leaderIds": [
+          "charlotte_yeager"
+        ],
+        "wingmen": {
+          "max": 0
+        },
+        "loanStrikerId": "p51d"
+      }
+    },
+    {
+      "id": "mission_side_charlotte_03",
+      "displayName": "極速對決：試製噴射腳",
+      "chapter": "支線・夏莉的高速截擊",
+      "briefing": "卡爾斯蘭送來一具尚不穩定的「試製 Me 262 V1」，由巴克霍隆親自穿上與夏莉的 P-51D 進行極速對決。試製噴射機爆發力驚人，但全開推進不久就會過熱失速；抓準對手熄火的空檔發動超加速與 Boost，率先穿過五個空中檢查點！",
+      "order": 43,
+      "prerequisiteMissionId": "mission_side_charlotte_02",
+      "environment": "sea_dusk",
+      "arenaRadiusM": 4800,
+      "playerSpawnM": [
+        0,
+        900,
+        1200
+      ],
+      "timeLimitSec": 300,
+      "enemyHpMul": 0.4,
+      "enemyDamageMul": 0.2,
+      "enemySpeedMul": 1,
+      "enemyFireRateMul": 0.5,
+      "enemyBoltSpeedMul": 0.8,
+      "objective": {
+        "type": "race",
+        "targetEnemyId": null,
+        "checkpoints": [
+          {
+            "centerM": [0, 1000, -1000],
+            "radiusM": 220
+          },
+          {
+            "centerM": [1900, 1150, -2400],
+            "radiusM": 220
+          },
+          {
+            "centerM": [2700, 950, 100],
+            "radiusM": 220
+          },
+          {
+            "centerM": [700, 1200, 2200],
+            "radiusM": 220
+          },
+          {
+            "centerM": [-1400, 1000, 800],
+            "radiusM": 220
+          }
+        ],
+        "rival": {
+          "characterId": "gertrud_barkhorn",
+          "strikerId": "me262v1",
+          "spawnOffsetM": [45, 0, 0],
+          "cruiseSpeedMps": 93,
+          "boostSpeedMps": 120,
+          "burstSec": 11,
+          "faultSec": 5,
+          "faultSpeedMps": 45,
+          "gateRadiusM": 220
+        }
+      },
+      "convoy": null,
+      "resupplyZone": {
+        "centerM": [
+          0,
+          600,
+          1900
+        ],
+        "radiusM": 130,
+        "dwellSec": 6,
+        "uses": 3
+      },
+      "miasmaZones": [],
+      "waves": [],
+      "clearReward": {
+        "supplyPoints": 9500,
+        "coreSalvage": 34
+      },
+      "rankTimeSec": {
+        "s": 120,
+        "a": 150,
+        "b": 200
+      },
+      "chainPar": 1,
+      "bonusObjectives": [
+        {
+          "type": "time_under",
+          "value": 130
+        }
+      ],
+      "bgmId": "bgm.mission_03",
+      "sideStory": true,
+      "restrictions": {
+        "leaderIds": [
+          "charlotte_yeager"
+        ],
+        "wingmen": {
+          "max": 0
+        },
+        "loanStrikerId": "p51d"
+      }
     }
   ]
 }

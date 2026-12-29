@@ -25,20 +25,20 @@
     }
   },
   {
-    "families": "^(ta183|p1101|me262hg3|j7w|so8000)",
+    "families": "^(ta183|p1101|me262hg3|j7w|so8000|me163|j8m|ki202|me263|ta283|xp56)",
     "form": {
       "wing": "swept"
     }
   },
   {
-    "families": "^ho229",
+    "families": "^(ho229|xp79b)",
     "form": {
       "wing": "flying",
       "tail": "none"
     }
   },
   {
-    "families": "^(p38|f4_lightning|f5_lightning|fw189|p61|vampire|xp82|so8000)",
+    "families": "^(p38|f4_lightning|f5_lightning|fw189|p61|vampire|xp82|so8000|j4m)",
     "form": {
       "tail": "booms"
     }
@@ -74,7 +74,7 @@
     }
   },
   {
-    "families": "^(me262|ar234|meteor|kikka|ki201|r2y2|p59)",
+    "families": "^(me262|ar234|meteor|kikka|ki201|r2y2|p59|he280)",
     "form": {
       "jets": "wing"
     }

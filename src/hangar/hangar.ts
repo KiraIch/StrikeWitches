@@ -7,13 +7,19 @@ import { savedPanel, type Panel } from './panel';
 import { defaultSavedLoadout } from '../save/save';
 import { applySettlement } from './settlement';
 import { loadoutErrors, selectionOf, unlockedAmmo, type LoadoutError } from './rules';
+import { flownLoadout, missionErrors, sortieLeader, type MissionError } from './sortieRules';
 import { unlock, upgrade, type TransactionResult, type UnlockKind } from './transactions';
 
 export interface SortieCheck {
-  errors: LoadoutError[];
+  /** Restrictions of the mission first, then the loadout rules. */
+  errors: (MissionError | LoadoutError)[];
   /** Allowed, but the player confirms it first. */
   overload: boolean;
   selection: Selection | null;
+  /** Who flies: the active character, or the one the mission calls for. */
+  characterId: string;
+  /** Stats of what is flown, lent unit included. */
+  panel: Panel | null;
 }
 
 /** A loadout with a change applied and the fields that depend on it brought in line. */
@@ -116,13 +122,28 @@ export class Hangar {
     return result;
   }
 
-  sortie(): SortieCheck {
-    const errors = loadoutErrors(this.registry, this.save, this.characterId, this.loadout);
-    if (errors.length > 0) return { errors, overload: false, selection: null };
+  /**
+   * The check before a sortie. With a mission its restrictions apply: a leader it calls for flies her own
+   * saved loadout and a lent unit replaces the saved one, for this sortie only; the save is not changed.
+   */
+  sortie(missionId?: string): SortieCheck {
+    const mission = missionId === undefined ? null : this.registry.mission(missionId);
+    const characterId = (mission && sortieLeader(mission, this.save.unlocked.characterIds, this.characterId)) ?? this.characterId;
+    const saved = this.save.loadouts[characterId] ?? this.loadout;
+    const loadout = mission ? flownLoadout(mission, saved) : saved;
+    const lent = mission?.restrictions?.loanStrikerId ?? null;
+    const errors = [
+      ...(mission ? missionErrors(mission, characterId, loadout.strikerId) : []),
+      ...loadoutErrors(this.registry, this.save, characterId, loadout, lent),
+    ];
+    if (errors.length > 0) return { errors, overload: false, selection: null, characterId, panel: null };
+    const panel = savedPanel(this.registry, this.save, characterId, loadout);
     return {
       errors,
-      overload: this.panel().stats.loadState === 'OVERLOAD',
-      selection: selectionOf(this.registry, this.save, this.characterId, this.loadout),
+      overload: panel.stats.loadState === 'OVERLOAD',
+      selection: selectionOf(this.registry, this.save, characterId, loadout),
+      characterId,
+      panel,
     };
   }
 }

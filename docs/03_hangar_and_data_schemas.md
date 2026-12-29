@@ -460,7 +460,7 @@
 }
 ```
 
-`jetEngine` 另有選填 `spoolSec`（0–8）與 `wearPerFault`（0–20），機制見 `02` 增補。上列資料驗證：
+`jetEngine` 另有選填 `spoolSec`（0–8）與 `wearPerFault`（0–20），機制見 `02` 增補。選填 `loanOnly: true` 表示任務借用限定：不進研發樹、不可購買或改裝、不寫入存檔，只能由任務 `restrictions.loanStrikerId` 出借（V-19 要求它沒有前置、關卡門檻與 `variantOf`，也不得當其他機型的前置或角色預設機）。上列資料驗證：
 
 - V-05：前置機型 `tier` 須低於本機型；有 `variantOf` 的機體可以同階。
 - V-18（改型）：`variantOf` 須存在、同國，且母型本身沒有 `variantOf`；改型恰有一個前置，且是母型或同母型的改型；任何機體都不得以部隊機／王牌機為前置（它們是母型旁的分支）；非改型可以要求一般改型；`refit`／`unit`／`ace` 必須有 `variantOf`（`paper` 可以沒有）；`pilotBonus.characterIds` 須是已知角色且同一機體內不重複。
@@ -599,7 +599,7 @@
 
 取捨：艦載機迴轉與續航佳；陸軍機推力與載重佳；水偵／夜戰有雷達但慢；噴射／火箭極快但耗魔大且會熄火。
 
-科技樹 `[設計假設]`：`nationality` 為樹、`category` 為分支；`tier` 1–10 只依年代（原型、噴射各 +1），前置年份不得晚於後者，價格隨階級與年份遞增。完整規則、例外（震電）與前置指定表見 `docs/10` §11。純火箭機已移除（存檔版本 3 退還費用）。新機型不要求關卡（震電等例外），噴射機不要求 `pilot.jet_test`（以魔力門檻限制）。
+科技樹 `[設計假設]`：`nationality` 為樹、`category` 為分支；`tier` 1–10 只依年代（原型、噴射各 +1），前置年份不得晚於後者，價格隨階級與年份遞增。完整規則、例外（震電）與前置指定表見 `docs/10` §11。純火箭機（類別 `rocket`）曾移除（存檔版本 3 退還費用），現以研究案／架空機型的形式重新收錄，皆帶關卡門檻。新機型不要求關卡（震電等例外），噴射機不要求 `pilot.jet_test`（以魔力門檻限制）。
 
 **跨國相容**：索穆斯機型帶 `universalAffinity`，任何角色使用都享有同國籍補正；索穆斯角色使用任何國籍機型也享有該補正。
 
@@ -1117,12 +1117,46 @@
 | `E_NOT_UNLOCKED` | 角色、機型、武器或所選彈種尚未解鎖 |
 | `E_RESERVED_CHARACTER` | 角色為 `reserved` |
 | `E_SLOT_MISMATCH` | 武器的 `slots` 不含該欄位 |
-| `E_DUAL_NOT_ALLOWED` | `dualWield = true` 但主武器不可雙持 |
+| `E_DUAL_NOT_ALLOWED` | `dualWield = true` 但主武器不可雙持，或角色沒有 `weapon.dual` 標籤 |
 | `E_TAG_REQUIRED` | 角色缺少 `requiredCharacterTag` |
 | `E_SECONDARY_AMMO` | 副武器為槍械但 `secondaryAmmoType` 為 `null`，或近戰／空欄卻有彈種 |
 | `E_TWR_TOO_LOW` | `TWR < flight.twrMinSortie` |
 
 主武器與副武器可以是同一型號，視為兩件獨立裝備；它不是雙持。魔力過載不是錯誤，只需玩家確認一次警告。`TWR` 在 1.0 至 1.3 間可以出擊，面板顯示「沉重」。
+
+### 任務出擊限定（`missions.json` 選填 `restrictions`）`[設計假設]`
+
+省略的欄位不限制；`src/hangar/sortieRules.ts` 為唯一判定處。
+
+| 欄位 | 意義 |
+|---|---|
+| `leaderIds` | 可出戰的主角。目前角色在名單內就由她出擊，否則改由名單中第一位已加入者，使用她自己保存的配裝 |
+| `wingmen.max` | 僚機上限，0 為單機出擊；省略 `wingmen` 時照一般規則（`chooseWingmen`） |
+| `wingmen.fixedIds` | 必定同行，主角本人除外；不需已加入，也不受「僚機同行」設定影響 |
+| `wingmen.poolIds` | 補滿上限時可選的已加入角色；省略為一般人選，`[]` 為只帶固定僚機 |
+| `strikerIds` | 只能使用這些已擁有的機型 |
+| `loanStrikerId` | 任務借用：出擊時強制換上，不需解鎖、不寫入解鎖清單、改裝紀錄與配裝；與 `strikerIds` 互斥 |
+
+例：利巴烏的三羽烏可寫成 `leaderIds` 與 `wingmen.fixedIds` 都是三人、`max: 2`、`poolIds: []`，任一人當主角時另外兩人就是僅有的僚機。
+
+出擊前先檢查限定，再檢查配裝（借用機視為已擁有）：
+
+| 錯誤碼 | 條件 |
+|---|---|
+| `E_LEADER_RESTRICTED` | 主角不在 `leaderIds`，或名單中沒有已加入的角色 |
+| `E_STRIKER_RESTRICTED` | 實際出擊的機型不是借用機，或不在 `strikerIds` |
+
+整備庫簡報、再次出擊、下一關與開發用網址都經同一檢查；`main.ts` 啟動模擬前再檢查一次，不符就拒絕出擊並顯示原因。任務卡片與簡報列出每條限定。
+
+`sideStory: true` 的任務為角色支線：任務頁以支線分頁獨立顯示，不進主線章節、`nextMission`、訓練加成與角色加入；「下一關」只在同一條支線內前進。V-19：支線的 `prerequisiteMissionId` 不可為空、不可為無盡模式，主線任務不可以支線為前置，角色、機型與奧義的 `requiresMissionId` 不可指向支線；`restrictions` 的角色與機型須存在，`leaderIds`、`poolIds` 須為 `mvp`，固定僚機扣掉主角後不超過 `max`，限定主角須能使用借用機（`requiredCharacterTag`）。
+
+| 支線 | 任務 | 內容 |
+|---|---|---|
+| 夏莉的高速截擊（`mission_26` 通關後開放，依序解鎖；限定夏莉、單機、借用 XJ-46） | `mission_side_charlotte_01` 試飛：野兔離地 | 偵察三點，熟悉推力延遲與過熱 |
+| | `mission_side_charlotte_02` 追擊：疾行體 | 敵速 ×1.35，擊落 8 架疾行體 |
+| | `mission_side_charlotte_03` 截擊：高速轟炸體 | 敵速 ×1.8，擊落 2 架層艙轟炸體 |
+
+劇情為本作原創，只參考原作第三季第 4 話高速轟炸型的氛圍。可通關性由 `tests/unit/sideStory.test.ts` 的簡易機器人確認（瞄準誤差 2.3°、不用護盾與閃避，三個亂數種子都在 B 評價時間的 1.5 倍內通關）。
 
 ### 交易
 

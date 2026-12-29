@@ -223,6 +223,25 @@ describe('save file', () => {
     expect(loaded.save.activeCharacterId).toBe(HEALER);
   });
 
+  it('drops only the dual wield of a character who may not use it', () => {
+    const save = everything();
+    save.loadouts[HEALER] = loadoutOf({ mainWeaponId: 'mg42', dualWield: true });
+    const repaired = repairSave(registry, save);
+    expect(repaired.save.loadouts[HEALER]).toEqual({ ...save.loadouts[HEALER], dualWield: false });
+    expect(repaired.repairs).toContain(`取消雙持 ${HEALER}`);
+  });
+
+  it('drops the dual wield of a character who has not joined yet', () => {
+    const save = fresh();
+    const waiting = registry.characters.find((c) => c.requiresMissionId && !save.unlocked.characterIds.includes(c.id))!;
+    save.loadouts[waiting.id] = loadoutOf({ mainWeaponId: 'mg42', dualWield: true });
+    expect(repairSave(registry, save).save.loadouts[waiting.id]).toEqual({ ...save.loadouts[waiting.id], dualWield: false });
+  });
+
+  it('lets only Barkhorn dual wield', () => {
+    expect(registry.characters.filter((c) => c.tags.includes('weapon.dual')).map((c) => c.id)).toEqual(['gertrud_barkhorn']);
+  });
+
   it('keeps a loadout that is only too heavy', () => {
     // testRegistry: the golden striker numbers, under which this loadout is too heavy.
     const save = everything(testRegistry);
@@ -446,7 +465,8 @@ describe('sortie checks (03 §3.7)', () => {
     }
     expect(blocked).toBeGreaterThan(0);
     const heavy = loadoutOf({ mainWeaponId: 'mg151_20', dualWield: true });
-    expect(check(heavy, save)).toEqual([]);
+    expect(loadoutErrors(testRegistry, save, HEALER, heavy)).toEqual([]);
+    expect(check(heavy, save)).toEqual(['E_DUAL_NOT_ALLOWED']);
     const tooHeavy = { ...heavy, secondaryWeaponId: 'type99_2_2_kai', secondaryAmmoType: 'ball' as AmmoType };
     expect(deriveLoadout(testRegistry, selectionOf(testRegistry, save, HEALER, tooHeavy)).twr).toBeCloseTo(0.9218, 3);
     expect(loadoutErrors(testRegistry, save, HEALER, tooHeavy)).toEqual(['E_TWR_TOO_LOW']);
